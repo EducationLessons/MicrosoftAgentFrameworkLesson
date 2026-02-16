@@ -51,7 +51,7 @@ Your `.csproj` should look like this:
 ### Key Packages
 
 | Package | Purpose |
-|---|---|
+| --- | --- |
 | `Microsoft.Agents.AI` | The Microsoft Agent Framework — provides `ChatClientAgent`, `ChatClientAgentOptions`, and the `AsAIAgent()` extension method. |
 | `Microsoft.Extensions.AI.OpenAI` | Bridges the OpenAI SDK with the `IChatClient` abstraction from `Microsoft.Extensions.AI`. |
 
@@ -133,7 +133,7 @@ If you run the code and see the "Please set the environment variable" message, c
 While you could use a raw `IChatClient` or even a plain `HttpClient` to call OpenAI, the Microsoft Agent Framework provides several professional advantages:
 
 | Advantage | Description |
-|---|---|
+| --- | --- |
 | **Abstraction** | The `IChatClient` interface lets you swap between OpenAI, Azure OpenAI, or any other provider without changing your agent logic. |
 | **Agent Identity** | Each agent has a `Name`, `Description`, and `Instructions` — making it a first-class, reusable component rather than a one-off prompt call. |
 | **Separation of Concerns** | System instructions (agent behavior) are decoupled from user messages. The same `TaskOrganizer` agent can handle any task without modifying the prompt. |
@@ -146,7 +146,7 @@ While you could use a raw `IChatClient` or even a plain `HttpClient` to call Ope
 For those familiar with Semantic Kernel, here is a quick comparison:
 
 | Aspect | Semantic Kernel | Microsoft Agent Framework |
-|---|---|---|
+| --- | --- | --- |
 | Chat service | `OpenAIChatCompletionService` | `IChatClient` via `Microsoft.Extensions.AI` |
 | System prompt | Embedded in the prompt string | `ChatOptions.Instructions` (structured) |
 | Invocation | `GetChatMessageContentAsync(prompt)` | `agent.RunAsync(message)` |

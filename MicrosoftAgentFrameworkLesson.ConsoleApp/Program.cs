@@ -22,18 +22,19 @@ ChatClientAgent agent = chatClient.AsAIAgent(new ChatClientAgentOptions
     ChatOptions = new ChatOptions
     {
         Instructions = """
-            You are an AI assistant helping to organize daily tasks.
-            Your task is to break down complex activities into simple, 
-            actionable steps.
-            Provide only the step-by-step breakdown without any additional 
-            explanations.
-            """
+                       You are an AI assistant helping to organize daily tasks.
+                       Your task is to break down complex activities into simple, 
+                       actionable steps.
+                       Provide only the step-by-step breakdown without any additional 
+                       explanations.
+                       """
     }
 });
 
 // 4. Executing the request via the Agent Framework
 var response = await agent.RunAsync(
     "Prepare a healthy breakfast with coffee and clean up the kitchen afterwards.");
+
 
 Console.WriteLine("--- Daily Task Breakdown ---");
 Console.WriteLine(response.Text);
