@@ -1,67 +1,275 @@
-<h1>Streaming vs. Non-Streaming with Microsoft Agent Framework in .NET</h1>
+<h1>Response Types in the Microsoft Agent Framework</h1>
 
-<p>The Microsoft Agent Framework provides two ways to run an agent: <strong>non-streaming</strong> and <strong>streaming</strong>. The difference is simple &#8212; non-streaming waits for the entire response before returning it, while streaming delivers the response in real-time chunks as the model generates them.</p>
+<p>
+    When you call an agent in the Microsoft Agent Framework, the response carries
+    <strong>all content</strong> the agent produced &mdash; not just the final answer.
+    This includes text results, function tool calls, function results, usage data,
+    reasoning text, and more.
+    Understanding how to navigate these response types is essential to building robust
+    agent-powered applications.
+</p>
 
-<h2>The Setup (Shared)</h2>
+<h2>Why Does This Matter?</h2>
 
-<p>Both approaches use the same agent configuration. We create a <code>ChatClientAgent</code> with system instructions via <code>ChatOptions.Instructions</code>:</p>
+<p>
+    Consider a scenario where the agent calls a weather API tool before answering
+    your question. The response will contain:
+</p>
 
-<pre><code class="language-csharp">using Microsoft.Agents.AI;
-using Microsoft.Extensions.AI;
-using OpenAI;
+<ol>
+    <li>A <code>FunctionCallContent</code> &mdash; the agent&rsquo;s request to call the tool</li>
+    <li>A <code>FunctionResultContent</code> &mdash; the result from that tool call</li>
+    <li>A <code>TextContent</code> &mdash; the actual answer the user sees</li>
+    <li>A <code>UsageContent</code> &mdash; token consumption data</li>
+</ol>
 
-var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY");
+<p>
+    If you treat the entire response as the &ldquo;answer,&rdquo; you&rsquo;ll get noise.
+    The framework gives you a convenient <code>.Text</code> property that aggregates
+    only the <code>TextContent</code> items, but you can also inspect every content item
+    individually.
+</p>
 
-if (string.IsNullOrWhiteSpace(apiKey))
-{
-    Console.WriteLine("Please set the OPEN_AI_KEY environment variable.");
-    return;
-}
+<hr />
 
-IChatClient chatClient = new OpenAIClient(apiKey).GetChatClient("gpt-4o").AsIChatClient();
+<h2>Non-Streaming: <code>AgentResponse</code></h2>
 
-ChatClientAgent agent = chatClient.AsAIAgent(new ChatClientAgentOptions
-{
-    Name = "TaskOrganizer",
-    Description = "An AI assistant that breaks down complex activities into simple, actionable steps.",
-    ChatOptions = new ChatOptions
-    {
-        Instructions = """
-            You are an AI assistant helping to organize daily tasks.
-            Your task is to break down complex activities into simple,
-            actionable steps.
-            Provide only the step-by-step breakdown without any additional
-            explanations.
-            """
-    }
-});</code></pre>
+<p>
+    <code>RunAsync</code> waits for the model to finish generating and returns a single
+    <code>AgentResponse</code> object. This is the simplest approach.
+</p>
 
-<h2>Non-Streaming: <code>RunAsync</code></h2>
+<h3>Getting the Text Result</h3>
 
-<p>The <code>RunAsync</code> method sends the user message to the model and waits for the <strong>complete response</strong> before returning. The result is an <code>AgentResponse</code> object whose <code>.Text</code> property contains the full output.</p>
+<pre><code class="language-csharp">AgentResponse response = await agent.RunAsync("What is the weather like in Amsterdam?");
 
-<pre><code class="language-csharp">Console.WriteLine("--- Non-Streaming ---");
-var response = await agent.RunAsync(
-    "Prepare a healthy breakfast with coffee and clean up the kitchen afterwards.");
+// The easy way — .Text aggregates all TextContent from all messages
 Console.WriteLine(response.Text);</code></pre>
 
-<p><strong>When to use:</strong> When you need the full response at once &#8212; for example, to parse it, store it, or pass it to another agent.</p>
+<p>
+    Under the hood, <code>.Text</code> iterates over every <code>ChatMessage</code> in
+    <code>response.Messages</code>, collects all <code>TextContent</code> items, and
+    concatenates their text. You can do the same manually:
+</p>
 
-<h2>Streaming: <code>RunStreamingAsync</code></h2>
-
-<p>The <code>RunStreamingAsync</code> method returns an <code>IAsyncEnumerable&lt;AgentResponseUpdate&gt;</code>. Each <code>update</code> contains a small text chunk that you can write to the console (or send to a client) immediately.</p>
-
-<pre><code class="language-csharp">Console.WriteLine("--- Streaming ---");
-await foreach (var update in agent.RunStreamingAsync(
-    "Prepare a healthy breakfast with coffee and clean up the kitchen afterwards."))
+<pre><code class="language-csharp">var manualText = new StringBuilder();
+foreach (var msg in response.Messages)
 {
-    Console.Write(update);
+    foreach (var content in msg.Contents)
+    {
+        if (content is TextContent textContent)
+        {
+            manualText.Append(textContent.Text);
+        }
+    }
+}
+Console.WriteLine(manualText.ToString());
+Console.WriteLine($"Matches? {manualText.ToString() == response.Text}"); // True</code></pre>
+
+<h3>Inspecting Messages and Content Items</h3>
+
+<p>
+    <code>response.Messages</code> gives you access to every <code>ChatMessage</code>
+    produced during the agent&rsquo;s run. Each message has a <code>Role</code>
+    (e.g., <em>assistant</em>) and a <code>Contents</code> collection of typed items:
+</p>
+
+<pre><code class="language-csharp">Console.WriteLine($"Total messages: {response.Messages.Count}");
+
+foreach (var message in response.Messages)
+{
+    Console.WriteLine($"  Role : {message.Role}");
+    Console.WriteLine($"  Items: {message.Contents.Count}");
+
+    foreach (var content in message.Contents)
+    {
+        switch (content)
+        {
+            case TextContent tc:
+                Console.WriteLine($"    TextContent        : {tc.Text}");
+                break;
+            case FunctionCallContent fc:
+                Console.WriteLine($"    FunctionCallContent: {fc.Name}({fc.Arguments})");
+                break;
+            case FunctionResultContent fr:
+                Console.WriteLine($"    FunctionResult     : {fr.Result}");
+                break;
+            case UsageContent uc:
+                Console.WriteLine($"    UsageContent       : In={uc.Details.InputTokenCount}, Out={uc.Details.OutputTokenCount}");
+                break;
+            default:
+                Console.WriteLine($"    {content.GetType().Name}");
+                break;
+        }
+    }
+}</code></pre>
+
+<h3>Metadata and Token Usage</h3>
+
+<pre><code class="language-csharp">// Response metadata
+Console.WriteLine($"CreatedAt  : {response.CreatedAt}");
+Console.WriteLine($"ResponseId : {response.ResponseId}");
+
+// Token usage
+if (response.Usage is { } usage)
+{
+    Console.WriteLine($"InputTokens  : {usage.InputTokenCount}");
+    Console.WriteLine($"OutputTokens : {usage.OutputTokenCount}");
+    Console.WriteLine($"TotalTokens  : {usage.TotalTokenCount}");
+}</code></pre>
+
+<hr />
+
+<h2>Streaming: <code>AgentResponseUpdate</code></h2>
+
+<p>
+    <code>RunStreamingAsync</code> returns an
+    <code>IAsyncEnumerable&lt;AgentResponseUpdate&gt;</code>. Each update is a
+    small chunk that may contain a text fragment, a function call, usage data, or
+    other content. Text arrives token-by-token, giving the user a real-time
+    experience.
+</p>
+
+<h3>Simple Streaming</h3>
+
+<pre><code class="language-csharp">await foreach (var update in agent.RunStreamingAsync("What is the weather like in Amsterdam?"))
+{
+    // update.Text is the text portion of this single chunk
+    Console.Write(update.Text);
 }
 Console.WriteLine();</code></pre>
 
-<p><strong>When to use:</strong> When you want a responsive user experience &#8212; the user sees text appearing token by token instead of waiting for the full generation to finish. This is the same behavior you see in ChatGPT&#39;s web interface.</p>
+<p>
+    Most chunks carry a small piece of text.
+    Some chunks may have an empty <code>Text</code> &mdash; they contain only
+    metadata or non-text content items.
+</p>
 
-<h2>Key Differences</h2>
+<h3>Detailed Chunk Inspection</h3>
+
+<p>
+    Just like the non-streaming case, each <code>AgentResponseUpdate</code> has a
+    <code>Contents</code> collection where you can pattern-match individual items:
+</p>
+
+<pre><code class="language-csharp">int chunkIndex = 0;
+int textChunks = 0;
+int nonTextChunks = 0;
+var fullText = new StringBuilder();
+
+await foreach (AgentResponseUpdate update in agent.RunStreamingAsync("What is the weather like in Amsterdam?"))
+{
+    // Accumulate text fragments
+    if (!string.IsNullOrEmpty(update.Text))
+    {
+        fullText.Append(update.Text);
+        textChunks++;
+    }
+
+    // Inspect content items
+    foreach (var content in update.Contents)
+    {
+        switch (content)
+        {
+            case TextContent tc:
+                Console.Write(tc.Text);
+                break;
+            case FunctionCallContent fc:
+                nonTextChunks++;
+                Console.Write($"\n  [Chunk #{chunkIndex}] FunctionCall: {fc.Name}");
+                break;
+            case FunctionResultContent fr:
+                nonTextChunks++;
+                Console.Write($"\n  [Chunk #{chunkIndex}] FunctionResult: {fr.Result}");
+                break;
+            case UsageContent uc:
+                nonTextChunks++;
+                Console.Write($"\n  [Chunk #{chunkIndex}] Usage: In={uc.Details.InputTokenCount}, Out={uc.Details.OutputTokenCount}");
+                break;
+        }
+    }
+
+    chunkIndex++;
+}
+
+Console.WriteLine($"\nTotal chunks: {chunkIndex}");
+Console.WriteLine($"Text chunks: {textChunks}, Non-text chunks: {nonTextChunks}");
+Console.WriteLine($"Full assembled text:\n{fullText}");</code></pre>
+
+<hr />
+
+<h2>Measuring Performance: Time-to-First-Token</h2>
+
+<p>
+    One key advantage of streaming is <strong>lower perceived latency</strong>.
+    While the total generation time is similar, the user sees the first token almost
+    immediately. Here&rsquo;s how to measure both:
+</p>
+
+<pre><code class="language-csharp">// Non-streaming: user waits for the full response
+var sw = System.Diagnostics.Stopwatch.StartNew();
+var nsResponse = await agent.RunAsync(prompt);
+sw.Stop();
+Console.WriteLine($"Non-streaming total time: {sw.ElapsedMilliseconds} ms");
+
+// Streaming: measure time-to-first-token
+sw.Restart();
+long firstTokenMs = 0;
+var streamResult = new StringBuilder();
+
+await foreach (var update in agent.RunStreamingAsync(prompt))
+{
+    if (!string.IsNullOrEmpty(update.Text))
+    {
+        if (firstTokenMs == 0)
+            firstTokenMs = sw.ElapsedMilliseconds;
+        streamResult.Append(update.Text);
+    }
+}
+sw.Stop();
+
+Console.WriteLine($"Streaming time-to-first-token: {firstTokenMs} ms");
+Console.WriteLine($"Streaming total time: {sw.ElapsedMilliseconds} ms");</code></pre>
+
+<hr />
+
+<h2>Content Types at a Glance</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Type</th>
+            <th>What It Represents</th>
+            <th>Included in <code>.Text</code>?</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>TextContent</code></td>
+            <td>The actual text answer from the model</td>
+            <td>Yes</td>
+        </tr>
+        <tr>
+            <td><code>FunctionCallContent</code></td>
+            <td>The agent requesting a tool/function call</td>
+            <td>No</td>
+        </tr>
+        <tr>
+            <td><code>FunctionResultContent</code></td>
+            <td>The result returned from a tool/function call</td>
+            <td>No</td>
+        </tr>
+        <tr>
+            <td><code>UsageContent</code></td>
+            <td>Token usage information (input/output counts)</td>
+            <td>No</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr />
+
+<h2>Non-Streaming vs Streaming: When to Use Which?</h2>
 
 <table>
     <thead>
@@ -88,11 +296,48 @@ Console.WriteLine();</code></pre>
             <td>Real-time UI, chat interfaces, long responses</td>
         </tr>
         <tr>
-            <td>Print method</td>
-            <td><code>Console.WriteLine(response.Text)</code></td>
-            <td><code>Console.Write(update)</code> inside <code>await foreach</code></td>
+            <td>Text extraction</td>
+            <td><code>response.Text</code></td>
+            <td>Accumulate <code>update.Text</code> in a loop</td>
+        </tr>
+        <tr>
+            <td>Content inspection</td>
+            <td><code>message.Contents</code> per message</td>
+            <td><code>update.Contents</code> per chunk</td>
+        </tr>
+        <tr>
+            <td>Perceived latency</td>
+            <td>Higher (waits for complete response)</td>
+            <td>Lower (first token arrives quickly)</td>
         </tr>
     </tbody>
 </table>
 
-<p>Both methods use the same agent, the same instructions, and the same underlying model &#8212; the only difference is <em>how</em> the response is delivered to your code.</p>
+<hr />
+
+<h2>Key Takeaways</h2>
+
+<ul>
+    <li>
+        <strong><code>.Text</code> is your shortcut</strong> &mdash; both
+        <code>AgentResponse</code> and <code>AgentResponseUpdate</code> have a
+        <code>.Text</code> property that extracts only the text result, filtering out
+        tool calls, usage data, and other non-result content.
+    </li>
+    <li>
+        <strong>Not all content is the answer</strong> &mdash; responses may include
+        <code>FunctionCallContent</code>, <code>FunctionResultContent</code>,
+        <code>UsageContent</code>, and more. Use pattern matching on
+        <code>.Contents</code> to inspect them.
+    </li>
+    <li>
+        <strong>Both approaches produce the same result</strong> &mdash; the only
+        difference is <em>how</em> the response is delivered. Non-streaming returns
+        everything at once; streaming delivers it chunk by chunk.
+    </li>
+    <li>
+        <strong>Streaming reduces perceived latency</strong> &mdash; the user
+        sees text appearing immediately instead of waiting for the full generation.
+        This is especially valuable for long responses and real-time chat interfaces.
+    </li>
+</ul>
