@@ -31,10 +31,18 @@ ChatClientAgent agent = chatClient.AsAIAgent(new ChatClientAgentOptions
     }
 });
 
-// 4. Executing the request via the Agent Framework
+// 4a. Non-Streaming: waits for the full response before printing
+Console.WriteLine("--- Non-Streaming ---");
 var response = await agent.RunAsync(
     "Prepare a healthy breakfast with coffee and clean up the kitchen afterwards.");
-
-
-Console.WriteLine("--- Daily Task Breakdown ---");
 Console.WriteLine(response.Text);
+
+// 4b. Streaming: prints each chunk as it arrives from the model
+Console.WriteLine();
+Console.WriteLine("--- Streaming ---");
+await foreach (var update in agent.RunStreamingAsync(
+    "Prepare a healthy breakfast with coffee and clean up the kitchen afterwards."))
+{
+    Console.Write(update);
+}
+Console.WriteLine();
