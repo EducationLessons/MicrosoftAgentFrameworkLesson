@@ -1,42 +1,74 @@
-﻿using MicrosoftAgentFrameworkLesson.ConsoleApp;
+﻿using MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson4;
 
 // ╔═══════════════════════════════════════════════════════════════════╗
-// ║  Microsoft Agent Framework - Interactive Lessons                 ║
+// ║  Lesson 4 — Structured Output with Agents                        ║
 // ║                                                                   ║
-// ║  Learn the Microsoft Agent Framework through hands-on examples.   ║
+// ║  This lesson demonstrates how to produce structured output        ║
+// ║  from agents using JSON schema-based response formatting.         ║
+// ║                                                                   ║
+// ║  Key concepts:                                                    ║
+// ║    • ChatResponseFormat configuration                             ║
+// ║    • AIJsonUtilities.CreateJsonSchema                             ║
+// ║    • response.Deserialize<T>()                                    ║
+// ║    • Streaming with structured output                             ║
+// ║    • Complex nested structures                                    ║
 // ╚═══════════════════════════════════════════════════════════════════╝
 
-Console.WriteLine("╔═══════════════════════════════════════════════════════╗");
-Console.WriteLine("║   Microsoft Agent Framework - Interactive Lessons    ║");
-Console.WriteLine("╚═══════════════════════════════════════════════════════╝");
+var chatClient = StructuredOutputSetup.CreateChatClient();
 
 while (true)
 {
-    Console.WriteLine("\n═══════════════════════════════════════════════════");
-    Console.WriteLine("  Select a Lesson:");
-    Console.WriteLine("═══════════════════════════════════════════════════");
-    Console.WriteLine("  3. Lesson 3 — Message Types");
-    Console.WriteLine("  4. Lesson 4 — Structured Output");
+    Console.WriteLine("\n══════════════════════════════════════════════════");
+    Console.WriteLine("  Lesson 4 — Structured Output Demos");
+    Console.WriteLine("══════════════════════════════════════════════════");
+    Console.WriteLine("  1. Product Information Extraction");
+    Console.WriteLine("  2. Event Planning");
+    Console.WriteLine("  3. Recipe Parsing");
+    Console.WriteLine("  4. Streaming Structured Output");
+    Console.WriteLine("  5. Complex Nested Structures");
+    Console.WriteLine("  A. Run ALL demos");
     Console.WriteLine("  Q. Quit");
-    Console.WriteLine("═══════════════════════════════════════════════════");
+    Console.WriteLine("══════════════════════════════════════════════════");
     Console.Write("  Choice: ");
 
     var choice = Console.ReadLine()?.Trim().ToUpperInvariant();
     Console.WriteLine();
 
-    switch (choice)
+    try
     {
-        case "3":
-            await Lesson3Program.RunAsync();
-            break;
-        case "4":
-            await Lesson4Program.RunAsync();
-            break;
-        case "Q":
-            Console.WriteLine("Goodbye!");
-            return;
-        default:
-            Console.WriteLine("  Invalid choice. Please try again.");
-            break;
+        switch (choice)
+        {
+            case "1":
+                await Demo1_ProductExtraction.RunAsync(chatClient);
+                break;
+            case "2":
+                await Demo2_EventPlanning.RunAsync(chatClient);
+                break;
+            case "3":
+                await Demo3_RecipeParsing.RunAsync(chatClient);
+                break;
+            case "4":
+                await Demo4_StreamingStructuredOutput.RunAsync(chatClient);
+                break;
+            case "5":
+                await Demo5_ComplexNestedStructures.RunAsync(chatClient);
+                break;
+            case "A":
+                await Demo1_ProductExtraction.RunAsync(chatClient);
+                await Demo2_EventPlanning.RunAsync(chatClient);
+                await Demo3_RecipeParsing.RunAsync(chatClient);
+                await Demo4_StreamingStructuredOutput.RunAsync(chatClient);
+                await Demo5_ComplexNestedStructures.RunAsync(chatClient);
+                break;
+            case "Q":
+                return;
+            default:
+                Console.WriteLine("  Invalid choice. Please try again.");
+                break;
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"\n  Error: {ex.Message}");
     }
 }
