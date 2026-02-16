@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microsoft Agent Framework - Structured Output</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        h2 {
+            color: #1e3c72;
+            margin: 40px 0 20px 0;
+            font-size: 2em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        h3 {
+            color: #2a5298;
+            margin: 30px 0 15px 0;
+            font-size: 1.5em;
+        }
+        
+        h4 {
+            color: #444;
+            margin: 20px 0 10px 0;
+            font-size: 1.2em;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        .info-box {
+            background: #e8f4fd;
+            border-left: 5px solid #2196F3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .success-box {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border: 1px solid #444;
+        }
+        
+        code {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        .code-inline {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #e83e8c;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+        
+        ul, ol {
+            margin-left: 40px;
+            margin-bottom: 20px;
+        }
+        
+        li {
+            margin-bottom: 10px;
+        }
+        
+        .demo-section {
+            background: #f8f9fa;
+            padding: 25px;
+            margin: 30px 0;
+            border-radius: 10px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .demo-section h3 {
+            color: #495057;
+            margin-top: 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        
+        th {
+            background: #2a5298;
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        
+        footer {
+            background: #2d2d2d;
+            color: white;
+            text-align: center;
+            padding: 30px;
+            margin-top: 40px;
+        }
+        
+        .key-points {
+            background: linear-gradient(135deg, #667eea22 0%, #764ba222 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin: 25px 0;
+        }
+        
+        .key-points ul {
+            list-style-type: none;
+            margin-left: 0;
+        }
+        
+        .key-points li:before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 Microsoft Agent Framework</h1>
+        <p>Lesson 4: Structured Output</p>
+        <div class="content">
+            <h2>📋 Introduction</h2>
+            <p>
+                Getting <strong>structured output</strong> from AI agents you develop with the Microsoft Agent Framework 
+                enables you to obtain consistent and processable data in your applications. In this lesson, you'll learn 
+                how to get outputs from agents that conform to a specific JSON schema.
+            </p>
+            
+            <div class="info-box">
+                <h4>💡 What is Structured Output?</h4>
+                <p>
+                    Structured output is the process of returning AI agent responses in a format that conforms to a 
+                    predefined data structure (schema). This allows the agent to produce data in JSON format that can 
+                    be directly converted to C# objects, rather than free-form text.
+                </p>
+            </div>
+
+            <h2>🎯 Why Use Structured Output?</h2>
+            <div class="key-points">
+                <ul>
+                    <li><strong>Type Safety:</strong> AI outputs are directly deserialized into C# objects.</li>
+                    <li><strong>Consistency:</strong> You always receive data in the same format.</li>
+                    <li><strong>Validation:</strong> Data that doesn't conform to the schema is automatically rejected.</li>
+                    <li><strong>No Parsing Required:</strong> Direct object usage instead of text parsing.</li>
+                    <li><strong>Easy Integration:</strong> Simple integration with databases, APIs, and other systems.</li>
+                </ul>
+            </div>
+
+            <h2>🔧 Core Concepts</h2>
+            
+            <h3>1. ChatResponseFormat Types</h3>
+            <p>There are three main formats you can use when receiving responses from agents:</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Format</th>
+                        <th>Description</th>
+                        <th>Use Case</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code class="code-inline">ChatResponseFormat.Text</code></td>
+                        <td>Plain text response</td>
+                        <td>Normal chat, explanations, storytelling</td>
+                    </tr>
+                    <tr>
+                        <td><code class="code-inline">ChatResponseFormat.Json</code></td>
+                        <td>Schema-less JSON</td>
+                        <td>Flexible JSON structures, dynamic data</td>
+                    </tr>
+                    <tr>
+                        <td><code class="code-inline">ChatResponseFormat.ForJsonSchema()</code></td>
+                        <td>Schema-based JSON</td>
+                        <td>Structured data, when type safety is needed</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>2. AIJsonUtilities.CreateJsonSchema</h3>
+            <p>
+                Used to automatically generate JSON schemas from C# types. This eliminates the hassle of writing schemas manually.
+            </p>
+            
+            <pre><code>public class ProductInfo
+{
+    public string? Name { get; set; }
+    public decimal? Price { get; set; }
+    public List&lt;string&gt;? Features { get; set; }
+}
+
+// Auto-generate schema
+JsonElement schema = AIJsonUtilities.CreateJsonSchema(typeof(ProductInfo));</code></pre>
+
+            <h3>3. response.Deserialize&lt;T&gt;()</h3>
+            <p>
+                Converts the JSON response from the agent into the C# type you specify.
+            </p>
+            
+            <pre><code>var response = await agent.RunAsync("Extract product info...");
+var product = response.Deserialize&lt;ProductInfo&gt;(JsonSerializerOptions.Web);
+
+Console.WriteLine($"Product: {product.Name}");
+Console.WriteLine($"Price: ${product.Price}");</code></pre>
+
+            <h2>🚀 Creating a Structured Output Agent</h2>
+            
+            <h3>Step 1: Define the Model Class</h3>
+            <p>First, define the data structure you want as a C# class:</p>
+            
+            <pre><code>using System.Text.Json.Serialization;
+
+public class ProductInfo
+{
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    [JsonPropertyName("brand")]
+    public string? Brand { get; set; }
+
+    [JsonPropertyName("price")]
+    public decimal? Price { get; set; }
+
+    [JsonPropertyName("category")]
+    public string? Category { get; set; }
+
+    [JsonPropertyName("features")]
+    public List&lt;string&gt;? Features { get; set; }
+}</code></pre>
+
+            <div class="warning-box">
+                <h4>⚠️ Important Notes</h4>
+                <ul>
+                    <li>Use <code class="code-inline">[JsonPropertyName]</code> attributes to specify JSON field names.</li>
+                    <li>It's recommended to use nullable types (<code class="code-inline">string?</code>, <code class="code-inline">decimal?</code>).</li>
+                    <li>Properties must be public and have getters/setters.</li>
+                </ul>
+            </div>
+
+            <h3>Step 2: Configure Schema with ChatOptions</h3>
+            <pre><code>JsonElement schema = AIJsonUtilities.CreateJsonSchema(typeof(ProductInfo));
+
+var chatOptions = new ChatOptions
+{
+    ResponseFormat = ChatResponseFormat.ForJsonSchema(
+        schema: schema,
+        schemaName: "ProductInfo",
+        schemaDescription: "Product information with name, brand, price, category, and features")
+};</code></pre>
+
+            <h3>Step 3: Create the Agent</h3>
+            <pre><code>var chatClient = new OpenAIClient(apiKey)
+    .GetChatClient("gpt-4o")
+    .AsIChatClient();
+
+var agent = chatClient.AsAIAgent(new ChatClientAgentOptions
+{
+    Name = "ProductExtractor",
+    Description = "Extracts structured product information from text.",
+    ChatOptions = chatOptions
+});</code></pre>
+
+            <h3>Step 4: Use the Agent and Deserialize</h3>
+            <pre><code>const string productText = """
+    The Dell XPS 15 is a premium laptop featuring an Intel Core i7,
+    16GB RAM, and 4K OLED display. Priced at $1,899.
+    """;
+
+var response = await agent.RunAsync(productText);
+var product = response.Deserialize&lt;ProductInfo&gt;(JsonSerializerOptions.Web);
+
+Console.WriteLine($"Name: {product.Name}");
+Console.WriteLine($"Brand: {product.Brand}");
+Console.WriteLine($"Price: ${product.Price}");
+Console.WriteLine($"Features: {string.Join(", ", product.Features ?? [])}");</code></pre>
+
+            <h2>📚 Demo Examples</h2>
+            
+            <div class="demo-section">
+                <h3>Demo 1: Product Information Extraction</h3>
+                <p>
+                    Extract structured information from product descriptions. Automatically identifies product name, 
+                    brand, price, category, and features.
+                </p>
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Product cataloging in e-commerce sites</li>
+                    <li>Price comparison applications</li>
+                    <li>Product data collection and analysis</li>
+                </ul>
+            </div>
+
+            <div class="demo-section">
+                <h3>Demo 2: Event Planning</h3>
+                <p>
+                    Generate structured event plans from natural language event requests. Extracts title, date, 
+                    location, attendee count, budget, and activity list.
+                </p>
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Corporate event management</li>
+                    <li>Training and seminar organization</li>
+                    <li>Social event planning assistants</li>
+                </ul>
+            </div>
+
+            <div class="demo-section">
+                <h3>Demo 3: Recipe Parsing</h3>
+                <p>
+                    Extract structured recipe information from text-format recipes. Lists recipe name, cuisine type, 
+                    preparation time, servings, ingredients, and steps.
+                </p>
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Recipe applications</li>
+                    <li>Diet and nutrition tracking</li>
+                    <li>Kitchen assistant chatbots</li>
+                </ul>
+            </div>
+
+            <div class="demo-section">
+                <h3>Demo 4: Streaming with Structured Output</h3>
+                <p>
+                    Get structured output in streaming mode. Real-time display combined with final object conversion.
+                </p>
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Long-running data extraction operations</li>
+                    <li>Showing progress to users</li>
+                    <li>Real-time data visualization</li>
+                </ul>
+                <pre><code>await foreach (var update in agent.RunStreamingAsync(text))
+{
+    Console.Write(update.Text); // Show progress
+}
+
+var finalResponse = await agent.RunStreamingAsync(text).ToAgentResponseAsync();
+var result = finalResponse.Deserialize&lt;ProductInfo&gt;(JsonSerializerOptions.Web);</code></pre>
+            </div>
+
+            <div class="demo-section">
+                <h3>Demo 5: Complex Nested Structures</h3>
+                <p>
+                    Complex data structures containing nested objects and collections. Book information with related 
+                    data such as author details and reviews.
+                </p>
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Book and media cataloging</li>
+                    <li>Product reviews and ratings</li>
+                    <li>Hierarchical data structures</li>
+                </ul>
+                <pre><code>public class BookInfo
+{
+    public string? Title { get; set; }
+    public AuthorInfo? Author { get; set; }  // Nested object
+    public List&lt;Review&gt;? Reviews { get; set; }  // Collection
+}
+
+public class AuthorInfo
+{
+    public string? Name { get; set; }
+    public string? Nationality { get; set; }
+}
+
+public class Review
+{
+    public string? Reviewer { get; set; }
+    public int? Rating { get; set; }
+}</code></pre>
+            </div>
+
+            <h2>⚡ Best Practices</h2>
+            
+            <div class="success-box">
+                <h4>✅ Do's</h4>
+                <ul>
+                    <li>Use clear and meaningful property names</li>
+                    <li>Specify snake_case JSON names with <code class="code-inline">[JsonPropertyName]</code></li>
+                    <li>Provide flexibility by using nullable types</li>
+                    <li>Write detailed schema descriptions</li>
+                    <li>Add model validations (DataAnnotations)</li>
+                    <li>Implement error handling (try-catch)</li>
+                </ul>
+            </div>
+
+            <div class="warning-box">
+                <h4>❌ Don'ts</h4>
+                <ul>
+                    <li>Don't create overly complex nested structures (more than 3 levels)</li>
+                    <li>Don't write conflicting schema definitions and instructions</li>
+                    <li>Don't request large lists/arrays (performance issues)</li>
+                    <li>Don't use the same schema for every agent, customize as needed</li>
+                </ul>
+            </div>
+
+            <h2>🔍 Debugging and Troubleshooting</h2>
+            
+            <h4>Problem: Cannot deserialize</h4>
+            <p><strong>Solution:</strong> Ensure JSON property names match C# properties. 
+                Check <code class="code-inline">[JsonPropertyName]</code> usage.</p>
+            
+            <h4>Problem: Missing fields</h4>
+            <p><strong>Solution:</strong> Write your schema description in more detail. Emphasize the importance of each field in instructions.</p>
+            
+            <h4>Problem: Wrong types returned</h4>
+            <p><strong>Solution:</strong> Use nullable types and add JsonConverters.</p>
+
+            <h2>💻 Code Organization</h2>
+            <p>The project structure we created in this lesson:</p>
+            
+            <pre><code>MicrosoftAgentFrameworkLesson.ConsoleApp/
+├── Models/
+│   └── StructuredOutputModels.cs      # All model classes
+├── Lesson4/
+│   ├── StructuredOutputSetup.cs       # Helper functions
+│   ├── Demo1_ProductExtraction.cs     # Product extraction
+│   ├── Demo2_EventPlanning.cs         # Event planning
+│   ├── Demo3_RecipeParsing.cs         # Recipe parsing
+│   ├── Demo4_StreamingStructuredOutput.cs  # Streaming
+│   └── Demo5_ComplexNestedStructures.cs    # Nested structures
+├── Lesson4Program.cs                  # Lesson 4 menu
+├── Lesson3Program.cs                  # Lesson 3 menu
+└── Program.cs                         # Main menu</code></pre>
+
+            <h2>🎓 Summary</h2>
+            <p>
+                In this lesson, we learned the fundamentals of getting structured output with the Microsoft Agent Framework:
+            </p>
+            <ul>
+                <li>✅ Schema creation with <code class="code-inline">AIJsonUtilities.CreateJsonSchema</code></li>
+                <li>✅ Agent configuration with <code class="code-inline">ChatResponseFormat.ForJsonSchema</code></li>
+                <li>✅ Type conversion with <code class="code-inline">response.Deserialize&lt;T&gt;()</code></li>
+                <li>✅ Using structured output with streaming</li>
+                <li>✅ Creating complex nested structures</li>
+            </ul>
+
+            <div class="info-box">
+                <h4>🔗 Useful Resources</h4>
+                <ul>
+                    <li><a href="https://learn.microsoft.com/en-us/agent-framework/agents/structured-output" target="_blank" rel="noopener">
+                        Official Documentation - Structured Output</a></li>
+                    <li><a href="https://github.com/microsoft/agent-framework" target="_blank" rel="noopener">
+                        Microsoft Agent Framework GitHub</a></li>
+                    <li><a href="https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.ai" target="_blank" rel="noopener">
+                        Microsoft.Extensions.AI API Reference</a></li>
+                </ul>
+            </div>
+
+            <h2>🏃‍♂️ Running the Application</h2>
+            <pre><code># Set the OPEN_AI_KEY environment variable
+$env:OPEN_AI_KEY = "your-api-key-here"
+
+# Run the project
+dotnet run
+
+# Select Lesson 4 from the menu
+# Then try one of the demos</code></pre>
+
+            <div class="success-box">
+                <h4>✨ Next Steps</h4>
+                <p>
+                    Now that you've learned structured output:
+                </p>
+                <ul>
+                    <li>Create your own domain models</li>
+                    <li>Integrate with real-world data sources</li>
+                    <li>Combine with function calling</li>
+                    <li>Use in multi-agent systems</li>
+                </ul>
+            </div>
+        </div>
+        
+        <footer>
+            <p>&copy; 2026 Microsoft Agent Framework Lessons | Lesson 4: Structured Output</p>
+            <p>Created with ❤️ for developers learning AI agent development</p>
+        </footer>
+    </div>
+</body>
+</html>

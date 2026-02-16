@@ -1,45 +1,24 @@
 ﻿using MicrosoftAgentFrameworkLesson.ConsoleApp;
 
 // ╔═══════════════════════════════════════════════════════════════════╗
-// ║  Lesson 3 — Message Types in the Microsoft Agent Framework        ║
+// ║  Microsoft Agent Framework - Interactive Lessons                 ║
 // ║                                                                   ║
-// ║  Input and output from agents are represented as messages.        ║
-// ║  Messages are subdivided into content items.                      ║
-// ║                                                                   ║
-// ║  The framework uses the ChatMessage class from                    ║
-// ║  Microsoft.Extensions.AI. All content classes inherit from the    ║
-// ║  base AIContent class.                                            ║
-// ║                                                                   ║
-// ║  Key content types:                                               ║
-// ║    • TextContent            – text input/output                   ║
-// ║    • DataContent            – binary (image, audio, video)        ║
-// ║    • UriContent             – URL pointing at hosted content      ║
-// ║    • FunctionCallContent    – tool invocation request             ║
-// ║    • FunctionResultContent  – tool invocation result              ║
+// ║  Learn the Microsoft Agent Framework through hands-on examples.   ║
 // ╚═══════════════════════════════════════════════════════════════════╝
 
-// ──────────────────────────────────────────────────────────
-// Setup
-// ──────────────────────────────────────────────────────────
-var chatClient = AgentSetup.CreateChatClient();
-var agent = AgentSetup.CreateWeatherAgent(chatClient);
+Console.WriteLine("╔═══════════════════════════════════════════════════════╗");
+Console.WriteLine("║   Microsoft Agent Framework - Interactive Lessons    ║");
+Console.WriteLine("╚═══════════════════════════════════════════════════════╝");
 
-// ──────────────────────────────────────────────────────────
-// Menu
-// ──────────────────────────────────────────────────────────
 while (true)
 {
-    Console.WriteLine("\n══════════════════════════════════════════════════");
-    Console.WriteLine("  Lesson 3 — Message Types Demos");
-    Console.WriteLine("══════════════════════════════════════════════════");
-    Console.WriteLine("  1. ChatMessage Structure           (no API call)");
-    Console.WriteLine("  2. TextContent in Agent Responses");
-    Console.WriteLine("  3. Inspecting All Content Types");
-    Console.WriteLine("  4. Content Types in Streaming");
-    Console.WriteLine("  5. Custom Input Messages");
-    Console.WriteLine("  A. Run ALL demos");
+    Console.WriteLine("\n═══════════════════════════════════════════════════");
+    Console.WriteLine("  Select a Lesson:");
+    Console.WriteLine("═══════════════════════════════════════════════════");
+    Console.WriteLine("  3. Lesson 3 — Message Types");
+    Console.WriteLine("  4. Lesson 4 — Structured Output");
     Console.WriteLine("  Q. Quit");
-    Console.WriteLine("══════════════════════════════════════════════════");
+    Console.WriteLine("═══════════════════════════════════════════════════");
     Console.Write("  Choice: ");
 
     var choice = Console.ReadLine()?.Trim().ToUpperInvariant();
@@ -47,29 +26,14 @@ while (true)
 
     switch (choice)
     {
-        case "1":
-            Demo1_ChatMessageStructure.Run();
-            break;
-        case "2":
-            await Demo2_TextContentInResponses.RunAsync(agent);
-            break;
         case "3":
-            await Demo3_InspectingAllContentTypes.RunAsync(agent);
+            await Lesson3Program.RunAsync();
             break;
         case "4":
-            await Demo4_StreamingContentTypes.RunAsync(agent);
-            break;
-        case "5":
-            await Demo5_CustomInputMessages.RunAsync(agent);
-            break;
-        case "A":
-            Demo1_ChatMessageStructure.Run();
-            await Demo2_TextContentInResponses.RunAsync(agent);
-            await Demo3_InspectingAllContentTypes.RunAsync(agent);
-            await Demo4_StreamingContentTypes.RunAsync(agent);
-            await Demo5_CustomInputMessages.RunAsync(agent);
+            await Lesson4Program.RunAsync();
             break;
         case "Q":
+            Console.WriteLine("Goodbye!");
             return;
         default:
             Console.WriteLine("  Invalid choice. Please try again.");
