@@ -1,55 +1,108 @@
-<h1>Response Types in the Microsoft Agent Framework</h1>
+<h1>Message Types in the Microsoft Agent Framework</h1>
 
 <p>
-    When you call an agent in the Microsoft Agent Framework, the response carries
-    <strong>all content</strong> the agent produced &mdash; not just the final answer.
-    This includes text results, function tool calls, function results, usage data,
-    reasoning text, and more.
-    Understanding how to navigate these response types is essential to building robust
-    agent-powered applications.
+    Input and output from agents in the Microsoft Agent Framework are represented as
+    <strong>messages</strong>. Each message is subdivided into <strong>content items</strong>.
+    The framework uses the <code>ChatMessage</code> class and the <code>AIContent</code>
+    hierarchy from the <code>Microsoft.Extensions.AI</code> abstractions.
 </p>
 
-<h2>Why Does This Matter?</h2>
-
 <p>
-    Consider a scenario where the agent calls a weather API tool before answering
-    your question. The response will contain:
-</p>
-
-<ol>
-    <li>A <code>FunctionCallContent</code> &mdash; the agent&rsquo;s request to call the tool</li>
-    <li>A <code>FunctionResultContent</code> &mdash; the result from that tool call</li>
-    <li>A <code>TextContent</code> &mdash; the actual answer the user sees</li>
-    <li>A <code>UsageContent</code> &mdash; token consumption data</li>
-</ol>
-
-<p>
-    If you treat the entire response as the &ldquo;answer,&rdquo; you&rsquo;ll get noise.
-    The framework gives you a convenient <code>.Text</code> property that aggregates
-    only the <code>TextContent</code> items, but you can also inspect every content item
-    individually.
+    Understanding these types is essential because agents don&rsquo;t just return plain text
+    &mdash; responses may contain tool calls, binary data, URIs, and more. Knowing how to
+    construct input messages and inspect output content items is the foundation of working
+    with the framework.
 </p>
 
 <hr />
 
-<h2>Non-Streaming: <code>AgentResponse</code></h2>
+<h2><code>ChatMessage</code> &mdash; The Message Container</h2>
 
 <p>
-    <code>RunAsync</code> waits for the model to finish generating and returns a single
-    <code>AgentResponse</code> object. This is the simplest approach.
+    Every interaction with an agent revolves around <code>ChatMessage</code> objects.
+    A <code>ChatMessage</code> has two key properties:
 </p>
 
-<h3>Getting the Text Result</h3>
+<ul>
+    <li><strong><code>Role</code></strong> &mdash; who created the message (<code>ChatRole.User</code>, <code>ChatRole.Assistant</code>, <code>ChatRole.System</code>, <code>ChatRole.Tool</code>)</li>
+    <li><strong><code>Contents</code></strong> &mdash; a collection of <code>AIContent</code> items that make up the message&rsquo;s payload</li>
+</ul>
 
-<pre><code class="language-csharp">AgentResponse response = await agent.RunAsync("What is the weather like in Amsterdam?");
+<pre><code class="language-csharp">// A simple user message with text
+var message = new ChatMessage(ChatRole.User, "What is the weather like in Amsterdam?");
 
-// The easy way — .Text aggregates all TextContent from all messages
+Console.WriteLine(message.Role);          // "user"
+Console.WriteLine(message.Contents.Count); // 1 (a single TextContent)</code></pre>
+
+<hr />
+
+<h2><code>AIContent</code> &mdash; The Base Content Class</h2>
+
+<p>
+    All content items in a <code>ChatMessage</code> inherit from <code>AIContent</code>.
+    The framework provides several built-in subclasses, and providers can add their own.
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Direction</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>TextContent</code></td>
+            <td>Textual content &mdash; the most common type. Contains the text result from an agent or text input from a user.</td>
+            <td>Input &amp; Output</td>
+        </tr>
+        <tr>
+            <td><code>DataContent</code></td>
+            <td>Binary content for images, audio, or video data.</td>
+            <td>Input &amp; Output</td>
+        </tr>
+        <tr>
+            <td><code>UriContent</code></td>
+            <td>A URL pointing at hosted content such as an image, audio, or video.</td>
+            <td>Input &amp; Output</td>
+        </tr>
+        <tr>
+            <td><code>FunctionCallContent</code></td>
+            <td>A request by the model to invoke a function tool.</td>
+            <td>Output</td>
+        </tr>
+        <tr>
+            <td><code>FunctionResultContent</code></td>
+            <td>The result of a function tool invocation.</td>
+            <td>Output</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr />
+
+<h2><code>TextContent</code> &mdash; The Most Common Type</h2>
+
+<p>
+    <code>TextContent</code> is what you&rsquo;ll encounter most often. When you send a text
+    prompt, the framework wraps it in a <code>TextContent</code>. When the agent responds
+    with text, that&rsquo;s also a <code>TextContent</code>.
+</p>
+
+<pre><code class="language-csharp">// Input: a user message with TextContent
+var input = new ChatMessage(ChatRole.User, "What is the weather like in Amsterdam?");
+
+// Output: the agent's response contains TextContent
+AgentResponse response = await agent.RunAsync(input);
+
+// The .Text property aggregates ALL TextContent from ALL messages
 Console.WriteLine(response.Text);</code></pre>
 
 <p>
-    Under the hood, <code>.Text</code> iterates over every <code>ChatMessage</code> in
-    <code>response.Messages</code>, collects all <code>TextContent</code> items, and
-    concatenates their text. You can do the same manually:
+    The <code>.Text</code> shortcut works by iterating through every <code>ChatMessage</code>
+    in <code>response.Messages</code> and concatenating all <code>TextContent</code> items.
+    You can do this manually to understand what happens under the hood:
 </p>
 
 <pre><code class="language-csharp">var manualText = new StringBuilder();
@@ -57,258 +110,252 @@ foreach (var msg in response.Messages)
 {
     foreach (var content in msg.Contents)
     {
-        if (content is TextContent textContent)
+        if (content is TextContent tc)
         {
-            manualText.Append(textContent.Text);
+            manualText.Append(tc.Text);
         }
     }
 }
-Console.WriteLine(manualText.ToString());
-Console.WriteLine($"Matches? {manualText.ToString() == response.Text}"); // True</code></pre>
 
-<h3>Inspecting Messages and Content Items</h3>
+// manualText.ToString() == response.Text → true</code></pre>
+
+<hr />
+
+<h2><code>DataContent</code> &mdash; Binary Data</h2>
 
 <p>
-    <code>response.Messages</code> gives you access to every <code>ChatMessage</code>
-    produced during the agent&rsquo;s run. Each message has a <code>Role</code>
-    (e.g., <em>assistant</em>) and a <code>Contents</code> collection of typed items:
+    <code>DataContent</code> carries binary data with a MIME type. Use it to send images,
+    audio, or video to vision/audio-capable models:
 </p>
 
-<pre><code class="language-csharp">Console.WriteLine($"Total messages: {response.Messages.Count}");
+<pre><code class="language-csharp">byte[] imageBytes = File.ReadAllBytes("photo.png");
 
-foreach (var message in response.Messages)
+var message = new ChatMessage(ChatRole.User,
+[
+    new TextContent("What do you see in this image?"),
+    new DataContent(imageBytes, "image/png")
+]);
+
+// The message now has 2 content items: TextContent + DataContent</code></pre>
+
+<p>
+    <code>DataContent</code> is useful when you have the actual file bytes in memory. For
+    hosted content, prefer <code>UriContent</code> instead.
+</p>
+
+<hr />
+
+<h2><code>UriContent</code> &mdash; URLs to Hosted Content</h2>
+
+<p>
+    <code>UriContent</code> points at hosted resources like images or documents. The model
+    will fetch the content from the URL during processing:
+</p>
+
+<pre><code class="language-csharp">var message = new ChatMessage(ChatRole.User,
+[
+    new TextContent("Describe this photo:"),
+    new UriContent("https://example.com/amsterdam-canal.jpg", "image/jpeg")
+]);</code></pre>
+
+<p>
+    Use <code>UriContent</code> when working with hosted assets to avoid embedding large
+    binary data directly in the message.
+</p>
+
+<hr />
+
+<h2><code>FunctionCallContent</code> &amp; <code>FunctionResultContent</code> &mdash; Tool Interactions</h2>
+
+<p>
+    When an agent has access to function tools, responses may include
+    <code>FunctionCallContent</code> (a request to call a function) and
+    <code>FunctionResultContent</code> (the result of that call). These appear in the
+    <code>Contents</code> collection alongside <code>TextContent</code>.
+</p>
+
+<pre><code class="language-csharp">foreach (var message in response.Messages)
 {
-    Console.WriteLine($"  Role : {message.Role}");
-    Console.WriteLine($"  Items: {message.Contents.Count}");
+    foreach (var content in message.Contents)
+    {
+        switch (content)
+        {
+            case FunctionCallContent fc:
+                Console.WriteLine($"Tool call: {fc.Name}({fc.Arguments})");
+                Console.WriteLine($"Call ID: {fc.CallId}");
+                break;
+
+            case FunctionResultContent fr:
+                Console.WriteLine($"Tool result for call {fr.CallId}: {fr.Result}");
+                break;
+        }
+    }
+}</code></pre>
+
+<p>
+    These content types are <strong>not included</strong> in the <code>.Text</code> property.
+    If you only use <code>.Text</code>, you&rsquo;ll get the text result; tool call details
+    must be inspected separately through <code>.Contents</code>.
+</p>
+
+<hr />
+
+<h2>Inspecting All Content Types with Pattern Matching</h2>
+
+<p>
+    The recommended way to handle the full range of content types is C# pattern matching
+    with a <code>switch</code> expression:
+</p>
+
+<pre><code class="language-csharp">foreach (var message in response.Messages)
+{
+    Console.WriteLine($"Role: {message.Role}, Items: {message.Contents.Count}");
 
     foreach (var content in message.Contents)
     {
         switch (content)
         {
             case TextContent tc:
-                Console.WriteLine($"    TextContent        : {tc.Text}");
+                Console.WriteLine($"  TextContent: {tc.Text}");
+                break;
+            case DataContent dc:
+                Console.WriteLine($"  DataContent: {dc.MediaType}, {dc.Data.Length} bytes");
+                break;
+            case UriContent uc:
+                Console.WriteLine($"  UriContent: {uc.Uri}");
                 break;
             case FunctionCallContent fc:
-                Console.WriteLine($"    FunctionCallContent: {fc.Name}({fc.Arguments})");
+                Console.WriteLine($"  FunctionCallContent: {fc.Name}({fc.Arguments})");
                 break;
             case FunctionResultContent fr:
-                Console.WriteLine($"    FunctionResult     : {fr.Result}");
+                Console.WriteLine($"  FunctionResultContent: {fr.Result}");
                 break;
-            case UsageContent uc:
-                Console.WriteLine($"    UsageContent       : In={uc.Details.InputTokenCount}, Out={uc.Details.OutputTokenCount}");
+            case UsageContent us:
+                Console.WriteLine($"  UsageContent: In={us.Details.InputTokenCount}, Out={us.Details.OutputTokenCount}");
                 break;
             default:
-                Console.WriteLine($"    {content.GetType().Name}");
+                Console.WriteLine($"  {content.GetType().Name} (custom/unknown)");
                 break;
         }
     }
 }</code></pre>
 
-<h3>Metadata and Token Usage</h3>
-
-<pre><code class="language-csharp">// Response metadata
-Console.WriteLine($"CreatedAt  : {response.CreatedAt}");
-Console.WriteLine($"ResponseId : {response.ResponseId}");
-
-// Token usage
-if (response.Usage is { } usage)
-{
-    Console.WriteLine($"InputTokens  : {usage.InputTokenCount}");
-    Console.WriteLine($"OutputTokens : {usage.OutputTokenCount}");
-    Console.WriteLine($"TotalTokens  : {usage.TotalTokenCount}");
-}</code></pre>
-
 <hr />
 
-<h2>Streaming: <code>AgentResponseUpdate</code></h2>
+<h2>Content Types in Streaming Responses</h2>
 
 <p>
-    <code>RunStreamingAsync</code> returns an
-    <code>IAsyncEnumerable&lt;AgentResponseUpdate&gt;</code>. Each update is a
-    small chunk that may contain a text fragment, a function call, usage data, or
-    other content. Text arrives token-by-token, giving the user a real-time
-    experience.
+    Streaming chunks (<code>AgentResponseUpdate</code>) also carry content items via
+    <code>update.Contents</code>. Each chunk may contain a <code>TextContent</code>
+    fragment, a tool call, or other content:
 </p>
 
-<h3>Simple Streaming</h3>
+<pre><code class="language-csharp">var contentTypeCounts = new Dictionary&lt;string, int&gt;();
 
-<pre><code class="language-csharp">await foreach (var update in agent.RunStreamingAsync("What is the weather like in Amsterdam?"))
+await foreach (AgentResponseUpdate update in agent.RunStreamingAsync(prompt))
 {
-    // update.Text is the text portion of this single chunk
-    Console.Write(update.Text);
-}
-Console.WriteLine();</code></pre>
+    Console.Write(update.Text); // TextContent shortcut
 
-<p>
-    Most chunks carry a small piece of text.
-    Some chunks may have an empty <code>Text</code> &mdash; they contain only
-    metadata or non-text content items.
-</p>
-
-<h3>Detailed Chunk Inspection</h3>
-
-<p>
-    Just like the non-streaming case, each <code>AgentResponseUpdate</code> has a
-    <code>Contents</code> collection where you can pattern-match individual items:
-</p>
-
-<pre><code class="language-csharp">int chunkIndex = 0;
-int textChunks = 0;
-int nonTextChunks = 0;
-var fullText = new StringBuilder();
-
-await foreach (AgentResponseUpdate update in agent.RunStreamingAsync("What is the weather like in Amsterdam?"))
-{
-    // Accumulate text fragments
-    if (!string.IsNullOrEmpty(update.Text))
-    {
-        fullText.Append(update.Text);
-        textChunks++;
-    }
-
-    // Inspect content items
     foreach (var content in update.Contents)
     {
-        switch (content)
-        {
-            case TextContent tc:
-                Console.Write(tc.Text);
-                break;
-            case FunctionCallContent fc:
-                nonTextChunks++;
-                Console.Write($"\n  [Chunk #{chunkIndex}] FunctionCall: {fc.Name}");
-                break;
-            case FunctionResultContent fr:
-                nonTextChunks++;
-                Console.Write($"\n  [Chunk #{chunkIndex}] FunctionResult: {fr.Result}");
-                break;
-            case UsageContent uc:
-                nonTextChunks++;
-                Console.Write($"\n  [Chunk #{chunkIndex}] Usage: In={uc.Details.InputTokenCount}, Out={uc.Details.OutputTokenCount}");
-                break;
-        }
+        var typeName = content.GetType().Name;
+        contentTypeCounts[typeName] = contentTypeCounts.GetValueOrDefault(typeName) + 1;
     }
-
-    chunkIndex++;
 }
 
-Console.WriteLine($"\nTotal chunks: {chunkIndex}");
-Console.WriteLine($"Text chunks: {textChunks}, Non-text chunks: {nonTextChunks}");
-Console.WriteLine($"Full assembled text:\n{fullText}");</code></pre>
+// Print content type distribution
+foreach (var (type, count) in contentTypeCounts)
+    Console.WriteLine($"  {type}: {count}");</code></pre>
 
 <hr />
 
-<h2>Measuring Performance: Time-to-First-Token</h2>
+<h2>Building Multi-Content Input Messages</h2>
 
 <p>
-    One key advantage of streaming is <strong>lower perceived latency</strong>.
-    While the total generation time is similar, the user sees the first token almost
-    immediately. Here&rsquo;s how to measure both:
+    A <code>ChatMessage</code> can contain multiple content items. This is how you send
+    multimodal input (text + image) or provide conversation history:
 </p>
 
-<pre><code class="language-csharp">// Non-streaming: user waits for the full response
-var sw = System.Diagnostics.Stopwatch.StartNew();
-var nsResponse = await agent.RunAsync(prompt);
-sw.Stop();
-Console.WriteLine($"Non-streaming total time: {sw.ElapsedMilliseconds} ms");
+<h3>Multimodal Input</h3>
 
-// Streaming: measure time-to-first-token
-sw.Restart();
-long firstTokenMs = 0;
-var streamResult = new StringBuilder();
+<pre><code class="language-csharp">// Text + image via URL
+var message = new ChatMessage(ChatRole.User,
+[
+    new TextContent("Based on this photo, what season is it?"),
+    new UriContent("https://example.com/amsterdam.jpg", "image/jpeg")
+]);
 
-await foreach (var update in agent.RunStreamingAsync(prompt))
+// Text + image via binary data
+var message2 = new ChatMessage(ChatRole.User,
+[
+    new TextContent("What do you see?"),
+    new DataContent(imageBytes, "image/png")
+]);</code></pre>
+
+<h3>Conversation History</h3>
+
+<pre><code class="language-csharp">var history = new List&lt;ChatMessage&gt;
 {
-    if (!string.IsNullOrEmpty(update.Text))
-    {
-        if (firstTokenMs == 0)
-            firstTokenMs = sw.ElapsedMilliseconds;
-        streamResult.Append(update.Text);
-    }
-}
-sw.Stop();
+    new(ChatRole.User, "What is the weather in Amsterdam in December?"),
+};
 
-Console.WriteLine($"Streaming time-to-first-token: {firstTokenMs} ms");
-Console.WriteLine($"Streaming total time: {sw.ElapsedMilliseconds} ms");</code></pre>
+var firstResponse = await agent.RunAsync(history);
+
+// Add the agent's response and a follow-up question
+history.AddRange(firstResponse.Messages);
+history.Add(new ChatMessage(ChatRole.User, "Should I pack an umbrella?"));
+
+var followUp = await agent.RunAsync(history);</code></pre>
 
 <hr />
 
-<h2>Content Types at a Glance</h2>
+<h2>Content Type Reference</h2>
 
 <table>
     <thead>
         <tr>
             <th>Type</th>
-            <th>What It Represents</th>
-            <th>Included in <code>.Text</code>?</th>
+            <th>Key Properties</th>
+            <th>In <code>.Text</code>?</th>
+            <th>Typical Use</th>
         </tr>
     </thead>
     <tbody>
         <tr>
             <td><code>TextContent</code></td>
-            <td>The actual text answer from the model</td>
+            <td><code>.Text</code></td>
             <td>Yes</td>
+            <td>User prompts, agent answers</td>
+        </tr>
+        <tr>
+            <td><code>DataContent</code></td>
+            <td><code>.Data</code>, <code>.MediaType</code></td>
+            <td>No</td>
+            <td>Sending images/audio/video as bytes</td>
+        </tr>
+        <tr>
+            <td><code>UriContent</code></td>
+            <td><code>.Uri</code>, <code>.MediaType</code></td>
+            <td>No</td>
+            <td>Pointing at hosted resources</td>
         </tr>
         <tr>
             <td><code>FunctionCallContent</code></td>
-            <td>The agent requesting a tool/function call</td>
+            <td><code>.Name</code>, <code>.CallId</code>, <code>.Arguments</code></td>
             <td>No</td>
+            <td>Agent requests a tool invocation</td>
         </tr>
         <tr>
             <td><code>FunctionResultContent</code></td>
-            <td>The result returned from a tool/function call</td>
+            <td><code>.CallId</code>, <code>.Result</code></td>
             <td>No</td>
+            <td>Result of a tool invocation</td>
         </tr>
         <tr>
             <td><code>UsageContent</code></td>
-            <td>Token usage information (input/output counts)</td>
+            <td><code>.Details.InputTokenCount</code>, <code>.Details.OutputTokenCount</code></td>
             <td>No</td>
-        </tr>
-    </tbody>
-</table>
-
-<hr />
-
-<h2>Non-Streaming vs Streaming: When to Use Which?</h2>
-
-<table>
-    <thead>
-        <tr>
-            <th>Aspect</th>
-            <th>Non-Streaming (<code>RunAsync</code>)</th>
-            <th>Streaming (<code>RunStreamingAsync</code>)</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Return type</td>
-            <td><code>AgentResponse</code></td>
-            <td><code>IAsyncEnumerable&lt;AgentResponseUpdate&gt;</code></td>
-        </tr>
-        <tr>
-            <td>First output</td>
-            <td>After full generation completes</td>
-            <td>As soon as the first token arrives</td>
-        </tr>
-        <tr>
-            <td>Best for</td>
-            <td>Processing, storing, or chaining results</td>
-            <td>Real-time UI, chat interfaces, long responses</td>
-        </tr>
-        <tr>
-            <td>Text extraction</td>
-            <td><code>response.Text</code></td>
-            <td>Accumulate <code>update.Text</code> in a loop</td>
-        </tr>
-        <tr>
-            <td>Content inspection</td>
-            <td><code>message.Contents</code> per message</td>
-            <td><code>update.Contents</code> per chunk</td>
-        </tr>
-        <tr>
-            <td>Perceived latency</td>
-            <td>Higher (waits for complete response)</td>
-            <td>Lower (first token arrives quickly)</td>
+            <td>Token usage statistics</td>
         </tr>
     </tbody>
 </table>
@@ -319,25 +366,27 @@ Console.WriteLine($"Streaming total time: {sw.ElapsedMilliseconds} ms");</code><
 
 <ul>
     <li>
-        <strong><code>.Text</code> is your shortcut</strong> &mdash; both
-        <code>AgentResponse</code> and <code>AgentResponseUpdate</code> have a
-        <code>.Text</code> property that extracts only the text result, filtering out
-        tool calls, usage data, and other non-result content.
+        <strong>Messages are containers, content items are the payload</strong> &mdash;
+        a <code>ChatMessage</code> holds a <code>Role</code> and a collection of
+        <code>AIContent</code> items.
     </li>
     <li>
-        <strong>Not all content is the answer</strong> &mdash; responses may include
-        <code>FunctionCallContent</code>, <code>FunctionResultContent</code>,
-        <code>UsageContent</code>, and more. Use pattern matching on
-        <code>.Contents</code> to inspect them.
+        <strong><code>TextContent</code> is the most common type</strong> &mdash; it carries
+        both user input and agent output text. The <code>.Text</code> shortcut aggregates
+        all <code>TextContent</code> items.
     </li>
     <li>
-        <strong>Both approaches produce the same result</strong> &mdash; the only
-        difference is <em>how</em> the response is delivered. Non-streaming returns
-        everything at once; streaming delivers it chunk by chunk.
+        <strong><code>DataContent</code> and <code>UriContent</code> enable multimodal input</strong>
+        &mdash; send images, audio, or video to capable models via bytes or URLs.
     </li>
     <li>
-        <strong>Streaming reduces perceived latency</strong> &mdash; the user
-        sees text appearing immediately instead of waiting for the full generation.
-        This is especially valuable for long responses and real-time chat interfaces.
+        <strong><code>FunctionCallContent</code> and <code>FunctionResultContent</code>
+        represent tool interactions</strong> &mdash; these appear when the agent invokes
+        function tools and are <em>not</em> included in <code>.Text</code>.
+    </li>
+    <li>
+        <strong>Use pattern matching on <code>.Contents</code></strong> &mdash; C# pattern
+        matching is the idiomatic way to handle the different <code>AIContent</code>
+        subclasses in both non-streaming and streaming responses.
     </li>
 </ul>
