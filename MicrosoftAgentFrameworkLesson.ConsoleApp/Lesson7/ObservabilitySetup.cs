@@ -54,13 +54,10 @@ public sealed class ObservabilitySetup : IDisposable
         //   • gen_ai.client.operation.duration  (model call duration)
         //   • gen_ai.client.token.usage         (input/output token counts)
         _meterProvider = Sdk.CreateMeterProviderBuilder()
-            .SetResourceBuilder(resource)
+            .SetResourceBuilder(resource).AddMeter(SourceName)
             .AddMeter("*Microsoft.Agents.AI")
             .AddOtlpExporter()
             .Build();
-
-
-    
 
 
         // ── Logs ─────────────────────────────────────────────────────────────
