@@ -1,63 +1,24 @@
-using MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson6;
+using MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson7;
 
 // ╔═══════════════════════════════════════════════════════════════════╗
-// ║  Lesson 6 — Background Responses                                  ║
+// ║  Lesson 7 — Observability with OpenTelemetry and .NET Aspire      ║
 // ║                                                                   ║
-// ║  This lesson demonstrates how to handle long-running agent tasks  ║
-// ║  using background responses and continuation tokens.              ║
+// ║  This lesson demonstrates how to instrument an agent with         ║
+// ║  OpenTelemetry and forward traces, metrics, and logs to the       ║
+// ║  .NET Aspire Dashboard.                                           ║
 // ║                                                                   ║
 // ║  Key concepts:                                                    ║
-// ║    • AgentRunOptions.AllowBackgroundResponses                     ║
-// ║    • Continuation tokens for polling completion                   ║
-// ║    • Resuming interrupted streams with continuation tokens        ║
-// ║    • Exponential backoff polling strategy                         ║
+// ║    • UseOpenTelemetry() on the IChatClient pipeline               ║
+// ║    • WithOpenTelemetry() on the AIAgent                           ║
+// ║    • OTLP exporter → Aspire Dashboard                            ║
+// ║    • Traces: invoke_agent, chat spans                             ║
+// ║    • Metrics: token usage, operation duration                     ║
+// ║    • Logs: structured log records via ILoggerFactory              ║
 // ╚═══════════════════════════════════════════════════════════════════╝
 
-var agent = BackgroundResponsesSetup.CreateAgent();
+// ObservabilitySetup owns the TracerProvider, MeterProvider and LoggerFactory.
+// "using" ensures they are flushed and disposed before the process exits
+// so that no telemetry data is lost.
+using var setup = new ObservabilitySetup();
 
-while (true)
-{
-    Console.WriteLine("\n══════════════════════════════════════════════════");
-    Console.WriteLine("  Lesson 6 — Background Responses Demos");
-    Console.WriteLine("══════════════════════════════════════════════════");
-    Console.WriteLine("  1. Non-Streaming Background Response (Polling)");
-    Console.WriteLine("  2. Streaming with Interruption & Resumption");
-    Console.WriteLine("  3. Polling with Exponential Backoff");
-    Console.WriteLine("  A. Run ALL demos");
-    Console.WriteLine("  Q. Quit");
-    Console.WriteLine("══════════════════════════════════════════════════");
-    Console.Write("  Choice: ");
-
-    var choice = Console.ReadLine()?.Trim().ToUpperInvariant();
-    Console.WriteLine();
-
-    try
-    {
-        switch (choice)
-        {
-            case "1":
-                await Demo1_NonStreamingPolling.RunAsync(agent);
-                break;
-            case "2":
-                await Demo2_StreamingResumption.RunAsync(agent);
-                break;
-            case "3":
-                await Demo3_ExponentialBackoffPolling.RunAsync(agent);
-                break;
-            case "A":
-                await Demo1_NonStreamingPolling.RunAsync(agent);
-                await Demo2_StreamingResumption.RunAsync(agent);
-                await Demo3_ExponentialBackoffPolling.RunAsync(agent);
-                break;
-            case "Q":
-                return;
-            default:
-                Console.WriteLine("  Invalid choice. Please try again.");
-                break;
-        }
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"\n  Error: {ex.Message}");
-    }
-}
+await Demo1_BasicObservability.RunAsync(setup);
