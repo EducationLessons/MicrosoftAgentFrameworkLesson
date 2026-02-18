@@ -1,30 +1,28 @@
-﻿using MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson5;
+using MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson6;
 
 // ╔═══════════════════════════════════════════════════════════════════╗
-// ║  Lesson 5 — Multimodal (Using Images with Agents)                 ║
+// ║  Lesson 6 — Background Responses                                  ║
 // ║                                                                   ║
-// ║  This lesson demonstrates how to use images with agents.          ║
+// ║  This lesson demonstrates how to handle long-running agent tasks  ║
+// ║  using background responses and continuation tokens.              ║
 // ║                                                                   ║
 // ║  Key concepts:                                                    ║
-// ║    • ChatMessage with TextContent + UriContent                    ║
-// ║    • Single and multiple image analysis                           ║
-// ║    • Combining images with structured output                      ║
-// ║    • Multi-turn conversational image analysis                     ║
-// ║    • Streaming image analysis                                     ║
+// ║    • AgentRunOptions.AllowBackgroundResponses                     ║
+// ║    • Continuation tokens for polling completion                   ║
+// ║    • Resuming interrupted streams with continuation tokens        ║
+// ║    • Exponential backoff polling strategy                         ║
 // ╚═══════════════════════════════════════════════════════════════════╝
 
-var chatClient = MultimodalSetup.CreateChatClient();
+var agent = BackgroundResponsesSetup.CreateAgent();
 
 while (true)
 {
     Console.WriteLine("\n══════════════════════════════════════════════════");
-    Console.WriteLine("  Lesson 5 — Multimodal (Images) Demos");
+    Console.WriteLine("  Lesson 6 — Background Responses Demos");
     Console.WriteLine("══════════════════════════════════════════════════");
-    Console.WriteLine("  1. Basic Image Analysis");
-    Console.WriteLine("  2. Image Comparison");
-    Console.WriteLine("  3. Image + Structured Output");
-    Console.WriteLine("  4. Conversational Image Analysis");
-    Console.WriteLine("  5. Streaming Image Analysis");
+    Console.WriteLine("  1. Non-Streaming Background Response (Polling)");
+    Console.WriteLine("  2. Streaming with Interruption & Resumption");
+    Console.WriteLine("  3. Polling with Exponential Backoff");
     Console.WriteLine("  A. Run ALL demos");
     Console.WriteLine("  Q. Quit");
     Console.WriteLine("══════════════════════════════════════════════════");
@@ -38,26 +36,18 @@ while (true)
         switch (choice)
         {
             case "1":
-                await Demo1_BasicImageAnalysis.RunAsync(chatClient);
+                await Demo1_NonStreamingPolling.RunAsync(agent);
                 break;
             case "2":
-                await Demo2_ImageComparison.RunAsync(chatClient);
+                await Demo2_StreamingResumption.RunAsync(agent);
                 break;
             case "3":
-                await Demo3_ImageWithStructuredOutput.RunAsync(chatClient);
-                break;
-            case "4":
-                await Demo4_ConversationalImageAnalysis.RunAsync(chatClient);
-                break;
-            case "5":
-                await Demo5_StreamingImageAnalysis.RunAsync(chatClient);
+                await Demo3_ExponentialBackoffPolling.RunAsync(agent);
                 break;
             case "A":
-                await Demo1_BasicImageAnalysis.RunAsync(chatClient);
-                await Demo2_ImageComparison.RunAsync(chatClient);
-                await Demo3_ImageWithStructuredOutput.RunAsync(chatClient);
-                await Demo4_ConversationalImageAnalysis.RunAsync(chatClient);
-                await Demo5_StreamingImageAnalysis.RunAsync(chatClient);
+                await Demo1_NonStreamingPolling.RunAsync(agent);
+                await Demo2_StreamingResumption.RunAsync(agent);
+                await Demo3_ExponentialBackoffPolling.RunAsync(agent);
                 break;
             case "Q":
                 return;
