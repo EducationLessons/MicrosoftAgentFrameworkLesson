@@ -44,72 +44,167 @@
 
 <hr>
 
-<h2>Supported Agents</h2>
+<h2>Project Setup</h2>
 
 <p>
-  Not all agent types support background responses in the same way. The feature is
-  fully supported by agents that back the <strong>OpenAI Responses API</strong>
-  (Azure OpenAI Responses Agent and OpenAI Responses Agent). The
-  <code>ChatClientAgent</code> also supports the concept through the
-  <code>ChatClientAgentContinuationToken</code> mechanism, which serialises
-  conversation state locally so that the same API surface can be used regardless of
-  the underlying provider.
+  All three demos share a common agent factory defined in
+  <code>BackgroundResponsesSetup.cs</code>. This class reads the OpenAI API key from
+  the <code>OPEN_AI_KEY</code> environment variable and creates a
+  <code>ChatClientAgent</code> that supports background responses via
+  <code>ChatClientAgentContinuationToken</code>.
 </p>
 
-<hr>
+<h3>Required NuGet packages</h3>
 
-<h2>Enabling Background Responses</h2>
-
-<p>
-  Set <code>AllowBackgroundResponses = true</code> in an <code>AgentRunOptions</code>
-  instance and pass it to any of the <code>RunAsync</code> or
-  <code>RunStreamingAsync</code> overloads:
-</p>
-
-<pre><code>AgentRunOptions options = new()
-{
-    AllowBackgroundResponses = true
-};
+<pre><code>&lt;PackageReference Include="Microsoft.Agents.AI" Version="1.0.0-preview.*" /&gt;
+&lt;PackageReference Include="OpenAI" Version="2.*" /&gt;
 </code></pre>
 
-<p>
-  After the first call, inspect <code>AgentResponse.ContinuationToken</code>. If it
-  is <code>null</code> the operation completed immediately. If it is non-<code>null</code>
-  the operation is running in the background and you must poll.
-</p>
+<h3>BackgroundResponsesSetup.cs — shared agent factory</h3>
 
-<hr>
+<pre><code>using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+using OpenAI;
 
-<h2>Demo 1: Non-Streaming Polling</h2>
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson6;
 
-<p>
-  This is the simplest pattern. A single prompt is sent with background responses
-  enabled. If a continuation token is returned, the caller waits and then polls
-  until the token becomes <code>null</code>.
-</p>
-
-<pre><code>AgentRunOptions options = new() { AllowBackgroundResponses = true };
-AgentSession session = await agent.CreateSessionAsync();
-
-AgentResponse response = await agent.RunAsync("Write a very long story.", session, options);
-
-while (response.ContinuationToken is not null)
+/// &lt;summary&gt;
+/// Helper class for creating agents that support background responses.
+///
+/// Background responses are supported through AgentRunOptions.AllowBackgroundResponses.
+/// The ChatClientAgent (created via AsAIAgent()) implements continuation tokens using
+/// ChatClientAgentContinuationToken, which serializes conversation state for polling
+/// and stream resumption scenarios.
+/// &lt;/summary&gt;
+public static class BackgroundResponsesSetup
 {
-    await Task.Delay(TimeSpan.FromSeconds(2));
+    public static AIAgent CreateAgent(string modelName = "gpt-4o")
+    {
+        var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY");
+        if (string.IsNullOrWhiteSpace(apiKey))
+            throw new InvalidOperationException("Please set the OPEN_AI_KEY environment variable.");
 
-    options.ContinuationToken = response.ContinuationToken;
-    response = await agent.RunAsync(session, options); // poll — no new prompt needed
+        return new OpenAIClient(apiKey)
+            .GetChatClient(modelName)
+            .AsIChatClient()
+            .AsAIAgent(new ChatClientAgentOptions
+            {
+                Name = "BackgroundResponseAgent",
+                Description = "An agent that demonstrates background responses and continuation tokens."
+            });
+    }
 }
-
-Console.WriteLine(response.Text);
 </code></pre>
 
-<h3>Key Points</h3>
+<p>
+  The <code>.AsIChatClient()</code> adapter converts the OpenAI <code>ChatClient</code>
+  into the <code>IChatClient</code> interface required by <code>.AsAIAgent()</code>.
+  This is the correct construction chain for <code>ChatClientAgent</code>.
+</p>
+
+<hr>
+
+<h2>Demo 1: Non-Streaming Background Response with Polling</h2>
+
+<p>
+  This is the simplest pattern. A single prompt is sent with
+  <code>AllowBackgroundResponses = true</code>. The initial call may return immediately
+  (token is <code>null</code>) or may return a continuation token indicating the
+  operation is still in progress. If a token is returned, the caller waits 2 seconds
+  and polls until the token becomes <code>null</code>.
+</p>
+
+<h3>Demo1_NonStreamingPolling.cs</h3>
+
+<pre><code>using Microsoft.Agents.AI;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson6;
+
+/// &lt;summary&gt;
+/// DEMO 1 — Non-Streaming Background Response with Polling
+///
+/// Demonstrates how to start a potentially long-running agent task
+/// and poll for completion using a continuation token.
+///
+/// Key points:
+///   • Set AgentRunOptions.AllowBackgroundResponses = true
+///   • The initial RunAsync may return immediately (ContinuationToken == null)
+///     or may return a token indicating the operation is still in progress.
+///   • Poll by setting options.ContinuationToken and calling RunAsync again.
+///   • When ContinuationToken is null the operation is complete.
+/// &lt;/summary&gt;
+public static class Demo1_NonStreamingPolling
+{
+    public static async Task RunAsync(AIAgent agent)
+    {
+        Console.WriteLine("╔═══════════════════════════════════════════════╗");
+        Console.WriteLine("║  DEMO 1 — Non-Streaming Background Response   ║");
+        Console.WriteLine("╚═══════════════════════════════════════════════╝\n");
+
+        // Enable background responses in the run options
+        AgentRunOptions options = new()
+        {
+            AllowBackgroundResponses = true
+        };
+
+        // A session maintains conversation context across polling calls
+        AgentSession session = await agent.CreateSessionAsync();
+
+        const string prompt =
+            "Compare object-oriented, functional, and procedural programming paradigms. " +
+            "Include pros, cons, and real-world use cases for each.";
+
+        Console.WriteLine($"Prompt: {prompt}\n");
+        Console.WriteLine("Sending request (background responses enabled)...\n");
+
+        // Initial call — agent may complete immediately or start a background operation
+        AgentResponse response = await agent.RunAsync(prompt, session, options);
+
+        if (response.ContinuationToken is null)
+        {
+            // Agent completed without needing a background operation
+            Console.WriteLine("[Completed immediately — no polling needed]\n");
+        }
+        else
+        {
+            // Agent started a background operation; poll until complete
+            Console.WriteLine("[Background operation started — polling for completion]\n");
+            int pollCount = 0;
+
+            while (response.ContinuationToken is not null)
+            {
+                pollCount++;
+                Console.WriteLine($"  Poll #{pollCount} — waiting 2 seconds before next check...");
+                await Task.Delay(TimeSpan.FromSeconds(2));
+
+                // Pass the token from the previous response to continue
+                options.ContinuationToken = response.ContinuationToken;
+                response = await agent.RunAsync(session, options);
+            }
+
+            Console.WriteLine($"\n[Completed after {pollCount} poll(s)]\n");
+        }
+
+        Console.WriteLine("Response:\n");
+        Console.WriteLine(response.Text);
+        Console.WriteLine("\n\n✓ Demo 1 completed successfully!");
+    }
+}
+</code></pre>
+
+<h3>How to run Demo 1</h3>
+
+<pre><code>AIAgent agent = BackgroundResponsesSetup.CreateAgent();
+await Demo1_NonStreamingPolling.RunAsync(agent);
+</code></pre>
+
+<h3>Key points</h3>
 
 <ul>
-  <li>The initial call passes the user message. Subsequent polling calls pass only the session and options with the continuation token.</li>
-  <li>If <code>ContinuationToken</code> is <code>null</code> after the first call, the operation completed immediately and no polling is required.</li>
-  <li>Set a sensible delay between polls — 2 seconds is a good starting point.</li>
+  <li>The initial <code>RunAsync</code> call passes the user message along with the session and options.</li>
+  <li>Subsequent polling calls pass <strong>only</strong> the session and options — no new user message is needed.</li>
+  <li>If <code>ContinuationToken</code> is <code>null</code> after the first call, the operation completed immediately and no polling loop runs.</li>
+  <li>A fixed 2-second delay is used between polls. See Demo 3 for the production-ready exponential backoff variant.</li>
 </ul>
 
 <hr>
@@ -118,43 +213,108 @@ Console.WriteLine(response.Text);
 
 <p>
   In streaming mode every <code>AgentResponseUpdate</code> carries a
-  <code>ContinuationToken</code>. Storing the last received token allows you to
-  resume the stream if the connection is interrupted.
+  <code>ContinuationToken</code> that captures the exact position in the stream.
+  Storing the last received token before a break allows you to resume the stream
+  from exactly that position rather than re-running the full prompt from scratch.
 </p>
 
-<pre><code>AgentRunOptions options = new() { AllowBackgroundResponses = true };
-AgentSession session = await agent.CreateSessionAsync();
+<h3>Demo2_StreamingResumption.cs</h3>
 
-AgentResponseUpdate? lastUpdate = null;
+<pre><code>using Microsoft.Agents.AI;
 
-// First stream - read a few updates then simulate an interruption
-await foreach (var update in agent.RunStreamingAsync("Write a poem.", session, options))
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson6;
+
+/// &lt;summary&gt;
+/// DEMO 2 — Streaming with Interruption and Resumption
+///
+/// Demonstrates how background responses work in streaming mode.
+/// Every AgentResponseUpdate carries a ContinuationToken that captures
+/// the exact position in the stream. If the connection is interrupted,
+/// the stream can be resumed from the last received token.
+///
+/// Key points:
+///   • RunStreamingAsync yields AgentResponseUpdate items, each with a token.
+///   • Store the last received update's ContinuationToken before interruption.
+///   • Resume by setting options.ContinuationToken and calling RunStreamingAsync again.
+///   • When an update's ContinuationToken is null the stream is complete.
+/// &lt;/summary&gt;
+public static class Demo2_StreamingResumption
 {
-    Console.Write(update.Text);
-    lastUpdate = update;
-
-    if (ShouldSimulateInterruption())
-        break;
-}
-
-// Resume from the last received token
-if (lastUpdate?.ContinuationToken is not null)
-{
-    options.ContinuationToken = lastUpdate.ContinuationToken;
-
-    await foreach (var update in agent.RunStreamingAsync(session, options))
+    public static async Task RunAsync(AIAgent agent)
     {
-        Console.Write(update.Text); // continues from interruption point
+        Console.WriteLine("╔═══════════════════════════════════════════════╗");
+        Console.WriteLine("║  DEMO 2 — Streaming with Resumption           ║");
+        Console.WriteLine("╚═══════════════════════════════════════════════╝\n");
+
+        AgentRunOptions options = new()
+        {
+            AllowBackgroundResponses = true
+        };
+
+        AgentSession session = await agent.CreateSessionAsync();
+
+        const string prompt = "Write a short poem about the ocean and the stars.";
+        Console.WriteLine($"Prompt: {prompt}\n");
+        Console.WriteLine("Starting stream — will simulate an interruption after a few updates...\n");
+        Console.WriteLine("--- Stream output (Phase 1) ---");
+
+        AgentResponseUpdate? lastUpdate = null;
+        int updateCount = 0;
+        const int interruptAfter = 3; // simulate interruption after receiving 3 updates
+
+        // Phase 1: stream until simulated interruption
+        await foreach (var update in agent.RunStreamingAsync(prompt, session, options))
+        {
+            Console.Write(update.Text);
+            lastUpdate = update;
+            updateCount++;
+
+            if (updateCount &gt;= interruptAfter)
+            {
+                Console.WriteLine($"\n\n[Simulated network interruption after {updateCount} update(s)]\n");
+                break;
+            }
+        }
+
+        if (lastUpdate?.ContinuationToken is null)
+        {
+            // Stream finished before the simulated interruption was triggered
+            Console.WriteLine("[Stream already complete — no resumption required]\n");
+        }
+        else
+        {
+            // Phase 2: resume from the point of interruption
+            Console.WriteLine("[Resuming stream using continuation token...]\n");
+            Console.WriteLine("--- Stream output (Phase 2 — resumed) ---");
+
+            options.ContinuationToken = lastUpdate.ContinuationToken;
+
+            await foreach (var update in agent.RunStreamingAsync(session, options))
+            {
+                Console.Write(update.Text);
+            }
+
+            Console.WriteLine("\n\n[Resumed stream completed successfully]");
+        }
+
+        Console.WriteLine("\n\n✓ Demo 2 completed successfully!");
     }
 }
 </code></pre>
 
-<h3>Key Points</h3>
+<h3>How to run Demo 2</h3>
+
+<pre><code>AIAgent agent = BackgroundResponsesSetup.CreateAgent();
+await Demo2_StreamingResumption.RunAsync(agent);
+</code></pre>
+
+<h3>Key points</h3>
 
 <ul>
-  <li>Always store the <em>latest</em> received update before breaking out of the loop.</li>
+  <li>Always store the <em>latest</em> received <code>AgentResponseUpdate</code> before breaking out of the <code>await foreach</code> loop.</li>
   <li>The resumed stream continues from exactly the point where the interruption occurred — no content is repeated or skipped.</li>
-  <li>If the stream completes before you store a token, <code>ContinuationToken</code> is <code>null</code> and no resumption is needed.</li>
+  <li>The resumed call uses <code>RunStreamingAsync(session, options)</code> — no new user message is passed, only the session and options with the continuation token.</li>
+  <li>If the stream finishes in fewer than <code>interruptAfter</code> updates, <code>ContinuationToken</code> is <code>null</code> and no resumption is needed.</li>
 </ul>
 
 <hr>
@@ -163,31 +323,106 @@ if (lastUpdate?.ContinuationToken is not null)
 
 <p>
   In a production application it is important not to hammer the service with polling
-  requests. Exponential backoff doubles the delay on each unsuccessful poll up to a
-  configured maximum.
+  requests. This demo doubles the wait interval on each unsuccessful poll up to a
+  configurable maximum of 30 seconds. The formula is:
 </p>
 
-<pre><code>TimeSpan delay = TimeSpan.FromSeconds(1);
-const double maxDelaySeconds = 30.0;
+<pre><code>newDelay = Min(currentDelay * 2, maxDelaySeconds)
+</code></pre>
 
-while (response.ContinuationToken is not null)
+<p>
+  This means the sequence of delays is: 1s, 2s, 4s, 8s, 16s, 30s, 30s, 30s, …
+</p>
+
+<h3>Demo3_ExponentialBackoffPolling.cs</h3>
+
+<pre><code>using Microsoft.Agents.AI;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson6;
+
+/// &lt;summary&gt;
+/// DEMO 3 — Polling with Exponential Backoff
+///
+/// Demonstrates a production-ready polling strategy that doubles the wait
+/// interval on each poll attempt (up to a configurable maximum). This avoids
+/// hammering the service while still detecting completion reasonably quickly.
+///
+/// Key points:
+///   • Start with a short poll interval (e.g. 1 second).
+///   • Double the delay on each attempt: 1s → 2s → 4s → 8s → 16s → 30s (cap).
+///   • Stop polling when ContinuationToken becomes null.
+///   • Store continuation tokens persistently in real apps to survive restarts.
+/// &lt;/summary&gt;
+public static class Demo3_ExponentialBackoffPolling
 {
-    await Task.Delay(delay);
+    public static async Task RunAsync(AIAgent agent)
+    {
+        Console.WriteLine("╔═══════════════════════════════════════════════╗");
+        Console.WriteLine("║  DEMO 3 — Polling with Exponential Backoff    ║");
+        Console.WriteLine("╚═══════════════════════════════════════════════╝\n");
 
-    options.ContinuationToken = response.ContinuationToken;
-    response = await agent.RunAsync(session, options);
+        AgentRunOptions options = new()
+        {
+            AllowBackgroundResponses = true
+        };
 
-    // Double the delay, cap at maxDelaySeconds
-    delay = TimeSpan.FromSeconds(Math.Min(delay.TotalSeconds * 2, maxDelaySeconds));
+        AgentSession session = await agent.CreateSessionAsync();
+
+        const string prompt =
+            "Summarize the key milestones in the history of computing from 1940 to the present day.";
+
+        Console.WriteLine($"Prompt: {prompt}\n");
+        Console.WriteLine("Sending request with exponential backoff polling...\n");
+
+        AgentResponse response = await agent.RunAsync(prompt, session, options);
+
+        if (response.ContinuationToken is null)
+        {
+            Console.WriteLine("[Completed immediately — no polling needed]\n");
+        }
+        else
+        {
+            TimeSpan delay = TimeSpan.FromSeconds(1);
+            const double maxDelaySeconds = 30.0;
+            int pollCount = 0;
+
+            Console.WriteLine("[Background operation started]\n");
+
+            while (response.ContinuationToken is not null)
+            {
+                pollCount++;
+                Console.WriteLine($"  Poll #{pollCount}: waiting {delay.TotalSeconds:F1}s before next check...");
+                await Task.Delay(delay);
+
+                options.ContinuationToken = response.ContinuationToken;
+                response = await agent.RunAsync(session, options);
+
+                // Double the delay, capped at maxDelaySeconds
+                delay = TimeSpan.FromSeconds(Math.Min(delay.TotalSeconds * 2, maxDelaySeconds));
+            }
+
+            Console.WriteLine($"\n[Completed after {pollCount} poll(s)]\n");
+        }
+
+        Console.WriteLine("Response:\n");
+        Console.WriteLine(response.Text);
+        Console.WriteLine("\n\n✓ Demo 3 completed successfully!");
+    }
 }
 </code></pre>
 
-<h3>Why Exponential Backoff?</h3>
+<h3>How to run Demo 3</h3>
+
+<pre><code>AIAgent agent = BackgroundResponsesSetup.CreateAgent();
+await Demo3_ExponentialBackoffPolling.RunAsync(agent);
+</code></pre>
+
+<h3>Why exponential backoff?</h3>
 
 <ul>
-  <li>Short tasks complete quickly so the first poll interval is small.</li>
+  <li>Short tasks complete quickly so the first poll interval is small (1 second).</li>
   <li>Long tasks do not need frequent polling — backing off reduces unnecessary API calls.</li>
-  <li>Capping the delay prevents indefinitely long wait times between polls.</li>
+  <li>Capping the delay at 30 seconds prevents indefinitely long waits between polls.</li>
 </ul>
 
 <hr>
@@ -208,7 +443,7 @@ while (response.ContinuationToken is not null)
     </tr>
     <tr>
       <td><code>AgentRunOptions.ContinuationToken</code></td>
-      <td>Pass the token from the previous response to poll or resume.</td>
+      <td>Pass the token from the previous response to poll or resume a stream.</td>
     </tr>
     <tr>
       <td><code>AgentResponse.ContinuationToken</code></td>
@@ -219,8 +454,16 @@ while (response.ContinuationToken is not null)
       <td>Token on each streaming update. Store the last one before interruption to enable resumption.</td>
     </tr>
     <tr>
+      <td><code>AIAgent.RunAsync(prompt, session, options)</code></td>
+      <td>Initial call — sends the user message and starts the operation.</td>
+    </tr>
+    <tr>
       <td><code>AIAgent.RunAsync(session, options)</code></td>
       <td>Polling call — does not require a new user message, just the session and continuation token.</td>
+    </tr>
+    <tr>
+      <td><code>AIAgent.RunStreamingAsync(prompt, session, options)</code></td>
+      <td>Initial streaming call — sends the user message and begins streaming updates.</td>
     </tr>
     <tr>
       <td><code>AIAgent.RunStreamingAsync(session, options)</code></td>
@@ -228,7 +471,11 @@ while (response.ContinuationToken is not null)
     </tr>
     <tr>
       <td><code>AIAgent.CreateSessionAsync()</code></td>
-      <td>Creates an <code>AgentSession</code> required by background response calls.</td>
+      <td>Creates an <code>AgentSession</code> that maintains conversation context across polling calls.</td>
+    </tr>
+    <tr>
+      <td><code>ChatClientAgentOptions</code></td>
+      <td>Configuration for the agent name and description passed to <code>AsAIAgent()</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -241,11 +488,12 @@ while (response.ContinuationToken is not null)
   <li>
     <strong>Always check for null continuation tokens.</strong> Many tasks complete
     immediately even when background responses are enabled. Your code must handle
-    both the immediate and deferred cases.
+    both the immediate and deferred cases, as shown in all three demos.
   </li>
   <li>
-    <strong>Use exponential backoff.</strong> Start with a 1-second poll interval
-    and double it on each unsuccessful poll up to a maximum of 30 seconds.
+    <strong>Use exponential backoff in production.</strong> Start with a 1-second poll
+    interval and double it on each unsuccessful poll up to a maximum of 30 seconds
+    (Demo 3). Use the fixed 2-second interval (Demo 1) only for simple demos.
   </li>
   <li>
     <strong>Persist continuation tokens.</strong> For operations that may span
@@ -254,12 +502,13 @@ while (response.ContinuationToken is not null)
   </li>
   <li>
     <strong>Set a timeout.</strong> Always define a maximum number of polls or a
-    wall-clock timeout to prevent infinite waiting.
+    wall-clock timeout to prevent infinite waiting. The demos do not include a timeout
+    to keep the code focused, but production code must have one.
   </li>
   <li>
     <strong>Use specific credentials in production.</strong> Prefer
     <code>ManagedIdentityCredential</code> over <code>DefaultAzureCredential</code>
-    to avoid credential probing latency and unintended fallback mechanisms.
+    for Azure agents to avoid credential probing latency.
   </li>
 </ul>
 
@@ -271,7 +520,7 @@ while (response.ContinuationToken is not null)
   <li>Complex reasoning tasks that require significant processing time.</li>
   <li>Scenarios where client timeouts are shorter than the expected response time.</li>
   <li>Mobile or browser clients that may lose connectivity during a long operation.</li>
-  <li>Tasks that should survive application restarts (e.g. report generation).</li>
+  <li>Tasks that should survive application restarts (e.g. report generation, batch summarization).</li>
 </ul>
 
 <hr>
@@ -279,8 +528,8 @@ while (response.ContinuationToken is not null)
 <h2>Limitations</h2>
 
 <ul>
-  <li>Full background processing (server-side) is only supported by OpenAI Responses API agents. The <code>ChatClientAgent</code> simulates the same API surface client-side.</li>
-  <li>Continuation tokens encode conversation state and can be large; plan storage accordingly.</li>
+  <li>Full server-side background processing is only supported by OpenAI Responses API agents. The <code>ChatClientAgent</code> (used in these demos) simulates the same API surface client-side via <code>ChatClientAgentContinuationToken</code>.</li>
+  <li>Continuation tokens encode conversation state and can be large — plan storage size accordingly.</li>
   <li>Tokens are agent-specific and cannot be transferred between different agent instances or types.</li>
 </ul>
 
