@@ -1,0 +1,15 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.1.0">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>5059f86e-60b8-4fde-b168-ccfc073dcb25</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MicrosoftAgentFrameworkLesson.ConsoleApp\MicrosoftAgentFrameworkLesson.ConsoleApp.csproj" />
+  </ItemGroup>
+
+</Project>
