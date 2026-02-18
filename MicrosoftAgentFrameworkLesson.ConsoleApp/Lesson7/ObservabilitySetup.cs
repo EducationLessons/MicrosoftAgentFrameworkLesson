@@ -59,6 +59,10 @@ public sealed class ObservabilitySetup : IDisposable
             .AddOtlpExporter()
             .Build();
 
+
+    
+
+
         // ── Logs ─────────────────────────────────────────────────────────────
         // AddOpenTelemetry routes .NET ILogger output through the OTel SDK
         // so that structured log records appear in the Aspire Dashboard.
