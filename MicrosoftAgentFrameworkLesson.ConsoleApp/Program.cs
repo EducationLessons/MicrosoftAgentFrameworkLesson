@@ -1,18 +1,18 @@
-using MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson8;
+using MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson9;
 
 // ╔═══════════════════════════════════════════════════════════════════╗
-// ║  Lesson 8 — Function Tools with Microsoft Agent Framework         ║
+// ║  Lesson 9 — Human-in-the-Loop Tool Approvals                      ║
 // ║                                                                   ║
-// ║  This lesson demonstrates how to extend an agent with custom      ║
-// ║  C# methods (function tools) so that it can call your code        ║
-// ║  automatically during a conversation turn.                        ║
+// ║  Demonstrates how to require explicit human approval before an    ║
+// ║  agent executes a function tool (human-in-the-loop pattern).      ║
 // ║                                                                   ║
-// ║  Demo 1: Single function tool   (GetWeather)                      ║
-// ║  Demo 2: Multiple function tools (Weather + Currency + DateTime)  ║
+// ║  Demo 1: Single tool — full approve / reject flow                 ║
+// ║  Demo 2: Mixed tools — safe tool runs freely, destructive tool    ║
+// ║          requires approval; multi-turn approval loop helper       ║
 // ╚═══════════════════════════════════════════════════════════════════╝
 
-await Demo1_FunctionTools.RunAsync();
+await Demo1_ToolApproval.RunAsync();
 
 Console.WriteLine("\n" + new string('─', 52) + "\n");
 
-await Demo2_MultipleFunctionTools.RunAsync();
+await Demo2_MixedApproval.RunAsync();

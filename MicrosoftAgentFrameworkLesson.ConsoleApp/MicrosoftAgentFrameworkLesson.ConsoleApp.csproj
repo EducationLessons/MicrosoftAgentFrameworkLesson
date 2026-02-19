@@ -5,6 +5,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Suppress MEAI001: ApprovalRequiredAIFunction and FunctionApprovalRequestContent
+         are preview APIs in Microsoft.Extensions.AI. Acknowledged for lesson demos. -->
+    <NoWarn>$(NoWarn);MEAI001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
