@@ -1,24 +1,18 @@
-using MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson7;
+using MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson8;
 
 // ╔═══════════════════════════════════════════════════════════════════╗
-// ║  Lesson 7 — Observability with OpenTelemetry and .NET Aspire      ║
+// ║  Lesson 8 — Function Tools with Microsoft Agent Framework         ║
 // ║                                                                   ║
-// ║  This lesson demonstrates how to instrument an agent with         ║
-// ║  OpenTelemetry and forward traces, metrics, and logs to the       ║
-// ║  .NET Aspire Dashboard.                                           ║
+// ║  This lesson demonstrates how to extend an agent with custom      ║
+// ║  C# methods (function tools) so that it can call your code        ║
+// ║  automatically during a conversation turn.                        ║
 // ║                                                                   ║
-// ║  Key concepts:                                                    ║
-// ║    • UseOpenTelemetry() on the IChatClient pipeline               ║
-// ║    • WithOpenTelemetry() on the AIAgent                           ║
-// ║    • OTLP exporter → Aspire Dashboard                            ║
-// ║    • Traces: invoke_agent, chat spans                             ║
-// ║    • Metrics: token usage, operation duration                     ║
-// ║    • Logs: structured log records via ILoggerFactory              ║
+// ║  Demo 1: Single function tool   (GetWeather)                      ║
+// ║  Demo 2: Multiple function tools (Weather + Currency + DateTime)  ║
 // ╚═══════════════════════════════════════════════════════════════════╝
 
-// ObservabilitySetup owns the TracerProvider, MeterProvider and LoggerFactory.
-// "using" ensures they are flushed and disposed before the process exits
-// so that no telemetry data is lost.
-using var setup = new ObservabilitySetup();
+await Demo1_FunctionTools.RunAsync();
 
-await Demo1_BasicObservability.RunAsync(setup);
+Console.WriteLine("\n" + new string('─', 52) + "\n");
+
+await Demo2_MultipleFunctionTools.RunAsync();
