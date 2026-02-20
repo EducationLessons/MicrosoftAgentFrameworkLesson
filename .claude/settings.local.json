@@ -3,7 +3,8 @@
     "allow": [
       "Bash(dotnet list:*)",
       "Bash(powershell -Command:*)",
-      "Bash(dotnet build:*)"
+      "Bash(dotnet build:*)",
+      "Read(//c/Users/f-cak/.nuget/packages/**)"
     ]
   }
 }
