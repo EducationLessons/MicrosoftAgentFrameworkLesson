@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lesson 4 - Chat-Level Middleware | Microsoft Agent Framework</title>
+</head>
+<body>
+
+<h1>Lesson 4 - Chat-Level Middleware</h1>
+
+<p>
+  Chat-level middleware intercepts every call that travels from the agent to the
+  underlying <code>IChatClient</code> (the LLM inference service). This is the
+  lowest interception point in the pipeline - below sessions, conversation
+  history management, and function calling logic.
+</p>
+
+<p>
+  Typical uses: detailed prompt logging, modifying messages before they reach the
+  AI service, transforming responses, tracking token usage or cost.
+</p>
+
+<hr>
+
+<h2>How Chat-Level Middleware Works</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Phase</th>
+      <th>What you can do</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Before the LLM call</td>
+      <td>Inspect or modify the full message list and <code>ChatOptions</code>.</td>
+    </tr>
+    <tr>
+      <td>After the LLM call</td>
+      <td>Inspect or transform the raw <code>ChatResponse</code> before it is returned to the agent.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>Defining the Middleware Function</h2>
+
+<p>
+  A chat middleware function has a fixed signature. It receives the messages, the
+  chat options, the inner <code>IChatClient</code>, and a cancellation token. It
+  must call <code>innerChatClient.GetResponseAsync()</code> to forward the request
+  (unless intentionally short-circuiting).
+</p>
+
+<pre>
+async Task&lt;ChatResponse&gt; LoggingChatMiddleware(
+    IEnumerable&lt;ChatMessage&gt; messages,
+    ChatOptions? options,
+    IChatClient innerChatClient,
+    CancellationToken cancellationToken)
+{
+    // --- Before the LLM call ---
+    Console.WriteLine($"[ChatLog] Sending {messages.Count()} message(s) to model...");
+    foreach (ChatMessage msg in messages)
+    {
+        string preview = msg.Text?.Substring(0, Math.Min(msg.Text.Length, 80)) ?? "(no text)";
+        Console.WriteLine($"[ChatLog]   {msg.Role}: {preview}");
+    }
+
+    ChatResponse response = await innerChatClient
+        .GetResponseAsync(messages, options, cancellationToken);
+
+    // --- After the LLM call ---
+    Console.WriteLine($"[ChatLog] Received {response.Messages.Count} response message(s).");
+
+    return response;
+}
+</pre>
+
+<hr>
+
+<h2>Registering the Middleware</h2>
+
+<p>
+  Chat-level middleware is applied to the <code>IChatClient</code> using the
+  builder pattern, <strong>before</strong> the agent is created. The resulting
+  middleware-wrapped client is then passed to <code>AsAIAgent()</code>.
+</p>
+
+<pre>
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+using OpenAI;
+
+// Step 1: Build the raw IChatClient and wrap it with middleware.
+IChatClient rawChatClient = new OpenAIClient("&lt;your_api_key&gt;")
+    .GetChatClient("gpt-4o-mini")
+    .AsIChatClient();
+
+IChatClient middlewareClient = rawChatClient
+    .AsBuilder()
+        .Use(getResponseFunc: LoggingChatMiddleware,
+             getStreamingResponseFunc: null)
+    .Build();
+
+// Step 2: Create the agent using the middleware-wrapped IChatClient.
+AIAgent agent = middlewareClient
+    .AsAIAgent(
+        instructions: "You are a helpful assistant.",
+        name: "Assistant");
+
+// Every RunAsync() call now flows through LoggingChatMiddleware.
+AgentResponse response = await agent.RunAsync("Hello, how are you?");
+Console.WriteLine(response.Text);
+</pre>
+
+<hr>
+
+<h2>Full Example Output</h2>
+
+<p>
+  Running <code>agent.RunAsync("Hello, how are you?")</code> with the logging
+  middleware active produces output similar to:
+</p>
+
+<pre>
+[ChatLog] Sending 2 message(s) to model...
+[ChatLog]   system: You are a helpful assistant.
+[ChatLog]   user: Hello, how are you?
+[ChatLog] Received 1 response message(s).
+
+Agent: I'm doing well, thank you! How can I help you today?
+</pre>
+
+<hr>
+
+<h2>Multiple Middleware in a Chain</h2>
+
+<p>
+  Multiple chat-level middleware functions can be chained by calling
+  <code>Use()</code> more than once. They execute in registration order:
+</p>
+
+<pre>
+IChatClient middlewareClient = rawChatClient
+    .AsBuilder()
+        .Use(getResponseFunc: LoggingChatMiddleware,     getStreamingResponseFunc: null)
+        .Use(getResponseFunc: ValidationChatMiddleware,  getStreamingResponseFunc: null)
+    .Build();
+</pre>
+
+<p>
+  Each middleware must call the provided inner client (or be intentionally
+  short-circuiting) to pass control down the chain.
+</p>
+
+<hr>
+
+<h2>Difference from Agent Run Middleware</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr>
+      <th></th>
+      <th>Agent Run Middleware</th>
+      <th>Chat-Level Middleware</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Intercepts</td>
+      <td>One call per <code>RunAsync()</code> invocation</td>
+      <td>One call per LLM inference request (may be multiple per run when function calling is active)</td>
+    </tr>
+    <tr>
+      <td>Sees</td>
+      <td>User-facing messages and full <code>AgentResponse</code></td>
+      <td>The raw message list sent to the LLM including injected history and tool results</td>
+    </tr>
+    <tr>
+      <td>Registration</td>
+      <td><code>agent.AsBuilder().Use(...)</code></td>
+      <td><code>chatClient.AsBuilder().Use(...)</code> before agent creation</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>Summary</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>API</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Middleware function signature</td>
+      <td><code>Task&lt;ChatResponse&gt;(messages, options, innerChatClient, ct)</code></td>
+      <td>Receives the full raw message list going to the LLM.</td>
+    </tr>
+    <tr>
+      <td>Register middleware</td>
+      <td><code>chatClient.AsBuilder().Use(getResponseFunc: ...).Build()</code></td>
+      <td>Wraps the IChatClient with middleware before agent creation.</td>
+    </tr>
+    <tr>
+      <td>Forward request</td>
+      <td><code>innerChatClient.GetResponseAsync(...)</code></td>
+      <td>Must be called to continue the chain (unless short-circuiting).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Required Packages</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr><th>Package</th><th>Purpose</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Microsoft.Agents.AI</code></td><td>AIAgent, AgentResponse</td></tr>
+    <tr><td><code>Microsoft.Extensions.AI</code></td><td>IChatClient, ChatResponse, ChatMessage, ChatClientBuilder</td></tr>
+    <tr><td><code>Microsoft.Extensions.AI.OpenAI</code></td><td>AsIChatClient() and OpenAI integration</td></tr>
+  </tbody>
+</table>
+
+<h2>References</h2>
+<ul>
+  <li><a href="https://learn.microsoft.com/en-us/agent-framework/agents/middleware/chat-middleware?pivots=programming-language-csharp">Microsoft Agent Framework - Chat-Level Middleware</a></li>
+</ul>
+
+</body>
+</html>

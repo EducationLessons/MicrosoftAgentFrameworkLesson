@@ -14,4 +14,9 @@ var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
 // Lesson 3 - Defining Middleware
 
 // Demo 1: Agent run, function calling, and IChatClient middleware end-to-end.
-await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson3.Demo1_DefiningMiddleware.RunAsync(apiKey);
+// await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson3.Demo1_DefiningMiddleware.RunAsync(apiKey);
+
+// Lesson 4 - Chat-Level Middleware
+
+// Demo 1: IChatClient middleware for logging raw LLM requests and responses.
+await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson4.Demo1_ChatMiddleware.RunAsync(apiKey);
