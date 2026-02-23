@@ -24,4 +24,9 @@ var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
 // Lesson 5 - Agent vs Run Scope
 
 // Demo 1: Agent-level (always-on) vs run-level (per-call) middleware scopes.
-await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson5.Demo1_AgentVsRunScope.RunAsync(apiKey);
+// await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson5.Demo1_AgentVsRunScope.RunAsync(apiKey);
+
+// Lesson 6 - Termination and Guardrails
+
+// Demo 1: Guardrail middleware - block sensitive input and truncate long output.
+await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson6.Demo1_Termination.RunAsync(apiKey);
