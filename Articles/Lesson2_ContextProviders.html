@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lesson 2 - Context Providers | Microsoft Agent Framework</title>
+</head>
+<body>
+
+<h1>Lesson 2 - Context Providers</h1>
+
+<p>
+  Context providers run around every agent invocation. Before the LLM is called,
+  a provider can <strong>inject</strong> extra instructions, messages, or tools.
+  After the LLM responds, it can <strong>store</strong> anything relevant (facts,
+  memory IDs, etc.) in the session. The same pattern works for any kind of
+  dynamic context: current date, user preferences, retrieved documents, and more.
+</p>
+
+<hr>
+
+<h2>How It Fits Together</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Phase</th>
+      <th>Method to override</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Before LLM call</td>
+      <td><code>ProvideAIContextAsync</code></td>
+      <td>Return additional instructions, messages, or tools to append to the request.</td>
+    </tr>
+    <tr>
+      <td>After LLM call</td>
+      <td><code>StoreAIContextAsync</code></td>
+      <td>Extract and persist relevant data from the request/response messages.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  Providers are registered in <code>ChatClientAgentOptions.AIContextProviders</code>
+  and run for every <code>RunAsync()</code> call on the agent.
+</p>
+
+<hr>
+
+<h2>Demo 1: Built-in Registration Pattern</h2>
+
+<p>
+  Register providers when creating the agent via <code>ChatClientAgentOptions</code>.
+  The example below adds a <code>DateTimeContextProvider</code> that tells the agent
+  the current date before every turn - without the caller having to do anything special.
+</p>
+
+<pre>
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+using OpenAI;
+
+AIAgent agent = new OpenAIClient("&lt;your_api_key&gt;")
+    .GetChatClient("gpt-4o-mini")
+    .AsIChatClient()
+    .AsAIAgent(new ChatClientAgentOptions
+    {
+        Name = "Assistant",
+        ChatOptions = new() { Instructions = "You are a helpful assistant." },
+        AIContextProviders = [new DateTimeContextProvider()],
+    });
+
+AgentSession session = await agent.CreateSessionAsync();
+
+// The agent knows today's date because the provider injects it automatically.
+AgentResponse response = await agent.RunAsync("What is today's date?", session);
+Console.WriteLine(response.Text);
+</pre>
+
+<p>
+  The provider itself is minimal - override <code>ProvideAIContextAsync</code> and
+  return an <code>AIContext</code> with the extra information:
+</p>
+
+<pre>
+internal sealed class DateTimeContextProvider : AIContextProvider
+{
+    // base(null, null) uses the default message filters.
+    public DateTimeContextProvider() : base(null, null) { }
+
+    // Every provider must have a unique state key (even if no state is stored).
+    public override string StateKey =&gt; nameof(DateTimeContextProvider);
+
+    // Called BEFORE the LLM - return extra instructions/messages/tools here.
+    protected override ValueTask&lt;AIContext&gt; ProvideAIContextAsync(
+        InvokingContext context, CancellationToken cancellationToken = default)
+    {
+        return ValueTask.FromResult(new AIContext
+        {
+            Instructions = $"Today's date (UTC) is: {DateTime.UtcNow:D}.",
+        });
+    }
+
+    // Called AFTER the LLM - nothing to store for this provider.
+    protected override ValueTask StoreAIContextAsync(
+        InvokedContext context, CancellationToken cancellationToken = default)
+        =&gt; ValueTask.CompletedTask;
+}
+</pre>
+
+<hr>
+
+<h2>Demo 2: Simple Custom Provider with Session State</h2>
+
+<p>
+  Because the same provider instance is shared across all sessions, any
+  data that is specific to one conversation must be stored in the
+  <code>AgentSession</code> itself. The helper class <code>ProviderSessionState&lt;T&gt;</code>
+  handles this automatically.
+</p>
+
+<p>
+  The example below builds a <code>NotesContextProvider</code>:
+</p>
+<ul>
+  <li><strong>StoreAIContextAsync</strong> - copies each user message into a
+      per-session notes list.</li>
+  <li><strong>ProvideAIContextAsync</strong> - prepends the stored notes as an
+      extra message so the agent always has them in view.</li>
+</ul>
+
+<pre>
+internal sealed class NotesContextProvider : AIContextProvider
+{
+    private readonly ProviderSessionState&lt;NotesState&gt; _sessionState;
+
+    public NotesContextProvider() : base(null, null)
+    {
+        _sessionState = new ProviderSessionState&lt;NotesState&gt;(
+            stateInitializer: _ =&gt; new NotesState(),
+            stateKey: nameof(NotesContextProvider));
+    }
+
+    public override string StateKey =&gt; _sessionState.StateKey;
+
+    // Called BEFORE the LLM - inject stored notes as an extra message.
+    protected override ValueTask&lt;AIContext&gt; ProvideAIContextAsync(
+        InvokingContext context, CancellationToken cancellationToken = default)
+    {
+        var state = _sessionState.GetOrInitializeState(context.Session);
+
+        if (state.Notes.Count == 0)
+            return ValueTask.FromResult(new AIContext());
+
+        string notesSummary = "Notes from previous turns:\n"
+            + string.Join("\n", state.Notes.Select((n, i) =&gt; $"  {i + 1}. {n}"));
+
+        return ValueTask.FromResult(new AIContext
+        {
+            Messages = [new ChatMessage(ChatRole.User, notesSummary)],
+        });
+    }
+
+    // Called AFTER the LLM - save user messages into session state.
+    protected override ValueTask StoreAIContextAsync(
+        InvokedContext context, CancellationToken cancellationToken = default)
+    {
+        var state = _sessionState.GetOrInitializeState(context.Session);
+
+        foreach (ChatMessage msg in context.RequestMessages.Where(m =&gt; m.Role == ChatRole.User))
+        {
+            string text = string.Join("", msg.Contents.OfType&lt;TextContent&gt;().Select(t =&gt; t.Text));
+            if (!string.IsNullOrWhiteSpace(text))
+                state.Notes.Add(text);
+        }
+
+        _sessionState.SaveState(context.Session, state);
+        return ValueTask.CompletedTask;
+    }
+
+    public class NotesState
+    {
+        public List&lt;string&gt; Notes { get; set; } = [];
+    }
+}
+</pre>
+
+<p>
+  Registration is the same as Demo 1 - add <code>new NotesContextProvider()</code>
+  to <code>AIContextProviders</code>:
+</p>
+
+<pre>
+AIAgent agent = new OpenAIClient("&lt;your_api_key&gt;")
+    .GetChatClient("gpt-4o-mini")
+    .AsIChatClient()
+    .AsAIAgent(new ChatClientAgentOptions
+    {
+        Name = "Assistant",
+        ChatOptions = new() { Instructions = "You are a helpful assistant." },
+        AIContextProviders = [new NotesContextProvider()],
+    });
+
+AgentSession session = await agent.CreateSessionAsync();
+
+AgentResponse r1 = await agent.RunAsync("My favourite colour is blue.", session);
+Console.WriteLine(r1.Text);
+
+// Turn 2: the provider injects the note from turn 1.
+AgentResponse r2 = await agent.RunAsync("What is my favourite colour?", session);
+Console.WriteLine(r2.Text); // Agent recalls "blue"
+</pre>
+
+<hr>
+
+<h2>Important: Session State, Not Provider Fields</h2>
+
+<p>
+  A provider instance is reused for every session on the agent. Never store
+  conversation-specific data in a provider field - two concurrent sessions would
+  overwrite each other. Always use <code>ProviderSessionState&lt;T&gt;</code> to
+  keep data isolated per session.
+</p>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Correct</th>
+      <th>Wrong</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Store data via <code>_sessionState.SaveState(session, ...)</code></td>
+      <td>Store data in a <code>private List&lt;string&gt; _notes = []</code> field</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>Summary</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>API</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Register providers</td>
+      <td><code>ChatClientAgentOptions.AIContextProviders</code></td>
+      <td>List of providers that run around every RunAsync call.</td>
+    </tr>
+    <tr>
+      <td>Inject context before LLM</td>
+      <td><code>ProvideAIContextAsync(InvokingContext)</code></td>
+      <td>Return <code>AIContext</code> with extra instructions, messages, or tools.</td>
+    </tr>
+    <tr>
+      <td>Store data after LLM</td>
+      <td><code>StoreAIContextAsync(InvokedContext)</code></td>
+      <td>Persist relevant data from request/response messages.</td>
+    </tr>
+    <tr>
+      <td>Per-session storage</td>
+      <td><code>ProviderSessionState&lt;T&gt;</code></td>
+      <td>Stores typed state in the AgentSession, isolated per conversation.</td>
+    </tr>
+    <tr>
+      <td>Unique provider key</td>
+      <td><code>override string StateKey</code></td>
+      <td>Must be unique across all providers on the same agent.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Required Packages</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr><th>Package</th><th>Purpose</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Microsoft.Agents.AI</code></td><td>AIAgent, AIContextProvider, ProviderSessionState, AIContext</td></tr>
+    <tr><td><code>Microsoft.Extensions.AI.OpenAI</code></td><td>AsIChatClient() and OpenAI integration</td></tr>
+  </tbody>
+</table>
+
+<h2>References</h2>
+<ul>
+  <li><a href="https://learn.microsoft.com/en-us/agent-framework/agents/conversations/context-providers?pivots=programming-language-csharp">Microsoft Agent Framework - Context Providers</a></li>
+</ul>
+
+</body>
+</html>
