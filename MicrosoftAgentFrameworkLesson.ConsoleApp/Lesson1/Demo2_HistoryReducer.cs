@@ -29,6 +29,11 @@ public static class Demo2_HistoryReducer
         Console.WriteLine();
 
         var reducer = new MessageCountingChatReducer(maxMessages);
+        var historyProvider = new InMemoryChatHistoryProvider(new InMemoryChatHistoryProviderOptions
+        {
+            ChatReducer = reducer,
+            ReducerTriggerEvent = InMemoryChatHistoryProviderOptions.ChatReducerTriggerEvent.AfterMessageAdded
+        });
 
         AIAgent agent = new OpenAIClient(apiKey)
             .GetChatClient("gpt-4o-mini")
@@ -37,7 +42,7 @@ public static class Demo2_HistoryReducer
             {
                 Name = "Assistant",
                 ChatOptions = new() { Instructions = "You are a helpful assistant." },
-                ChatHistoryProviderFactory = (_, _) => new ValueTask<ChatHistoryProvider>(new InMemoryChatHistoryProvider(reducer))
+                ChatHistoryProvider = historyProvider
             });
 
         AgentSession session = await agent.CreateSessionAsync();
@@ -60,5 +65,17 @@ public static class Demo2_HistoryReducer
             Console.WriteLine($"Agent: {answer.Text}");
             Console.WriteLine();
         }
+
+        // Show what the reducer kept in memory.
+        var messages = historyProvider.GetMessages(session);
+        Console.WriteLine($"--- Messages retained in memory: {messages.Count} (cap was {maxMessages}) ---");
+        foreach (var msg in messages)
+        {
+            string preview = msg.Text is { Length: > 0 }
+                ? msg.Text[..int.Min(80, msg.Text.Length)]
+                : "(no text content)";
+            Console.WriteLine($"  [{msg.Role.Value,10}] {preview}");
+        }
+        Console.WriteLine();
     }
 }

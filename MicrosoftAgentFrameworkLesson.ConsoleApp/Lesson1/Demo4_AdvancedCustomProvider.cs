@@ -1,7 +1,6 @@
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using OpenAI;
-using System.Text.Json;
 
 namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson1;
 
@@ -33,7 +32,7 @@ public static class Demo4_AdvancedCustomProvider
             {
                 Name = "Assistant",
                 ChatOptions = new() { Instructions = "You are a helpful assistant." },
-                ChatHistoryProviderFactory = (_, _) => new ValueTask<ChatHistoryProvider>(new AdvancedInMemoryChatHistoryProvider())
+                ChatHistoryProvider = new AdvancedInMemoryChatHistoryProvider()
             });
 
         AgentSession session = await agent.CreateSessionAsync();
@@ -78,7 +77,7 @@ public sealed class AdvancedInMemoryChatHistoryProvider : ChatHistoryProvider
     {
         // Stamp each history message with its source so InvokedCoreAsync can filter it out.
         var stamped = _messages.Select(m =>
-            m.AsAgentRequestMessageSourcedMessage(
+            m.WithAgentRequestMessageSource(
                 AgentRequestMessageSourceType.ChatHistory,
                 GetType().FullName!));
 
@@ -105,10 +104,4 @@ public sealed class AdvancedInMemoryChatHistoryProvider : ChatHistoryProvider
 
         return default;
     }
-
-    /// <summary>
-    /// Serialize provider state for session persistence support.
-    /// </summary>
-    public override JsonElement Serialize(JsonSerializerOptions? options = null) =>
-        JsonSerializer.SerializeToElement(_messages, options);
 }

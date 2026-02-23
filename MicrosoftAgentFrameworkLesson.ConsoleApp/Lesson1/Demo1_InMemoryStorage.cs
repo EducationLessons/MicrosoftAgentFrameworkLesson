@@ -21,12 +21,19 @@ public static class Demo1_InMemoryStorage
         Console.WriteLine("=== Demo 1: In-Memory Chat History Storage ===");
         Console.WriteLine();
 
-        // Build the agent.
-        // InMemoryChatHistoryProvider is the default — history is stored in AgentSession.state.
+        // Create the provider explicitly so we can inspect its contents after the conversation.
+        var historyProvider = new InMemoryChatHistoryProvider();
+
+        // Build the agent with the explicit provider.
         AIAgent agent = new OpenAIClient(apiKey)
             .GetChatClient("gpt-4o-mini")
             .AsIChatClient()
-            .AsAIAgent(instructions: "You are a helpful assistant.", name: "Assistant");
+            .AsAIAgent(new ChatClientAgentOptions
+            {
+                Name = "Assistant",
+                ChatOptions = new() { Instructions = "You are a helpful assistant." },
+                ChatHistoryProvider = historyProvider
+            });
 
         // Create a session — each session has its own isolated history.
         AgentSession session = await agent.CreateSessionAsync();
@@ -49,21 +56,15 @@ public static class Demo1_InMemoryStorage
         Console.WriteLine($"Agent: {r3.Text}");
         Console.WriteLine();
 
-        // Access the raw message list stored inside the session via the provider.
-        // GetService<T> walks the agent pipeline to find the registered provider instance.
-        var provider = agent.GetService<InMemoryChatHistoryProvider>();
-
-        // InMemoryChatHistoryProvider implements IList<ChatMessage> — iterate directly.
-        Console.WriteLine($"Total messages stored in session: {provider?.Count ?? 0}");
-        if (provider is not null)
+        // Retrieve stored messages from the provider via GetMessages.
+        var messages = historyProvider.GetMessages(session);
+        Console.WriteLine($"Total messages stored in session: {messages.Count}");
+        foreach (var msg in messages)
         {
-            foreach (var msg in provider)
-            {
-                string preview = msg.Text is { Length: > 0 }
-                    ? msg.Text[..Math.Min(70, msg.Text.Length)]
-                    : "(no text content)";
-                Console.WriteLine($"  [{msg.Role,10}] {preview}");
-            }
+            string preview = msg.Text is { Length: > 0 }
+                ? msg.Text[..int.Min(70, msg.Text.Length)]
+                : "(no text content)";
+            Console.WriteLine($"  [{msg.Role.Value,10}] {preview}");
         }
 
         Console.WriteLine();
