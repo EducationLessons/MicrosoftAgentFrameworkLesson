@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lesson 3 - Adding Middleware to Agents | Microsoft Agent Framework</title>
+</head>
+<body>
+
+<h1>Lesson 3 - Adding Middleware to Agents</h1>
+
+<p>
+  Middleware lets you intercept and modify agent interactions at multiple levels
+  without touching the agent or function logic itself. A common use is logging,
+  but the same pattern applies to security validation, error handling, caching,
+  and result transformation.
+</p>
+
+<p>
+  There are three middleware hooks available, each sitting at a different layer:
+</p>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Middleware type</th>
+      <th>What it wraps</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Agent Run Middleware</td>
+      <td>Every <code>RunAsync()</code> call on the agent.</td>
+    </tr>
+    <tr>
+      <td>Function Calling Middleware</td>
+      <td>Every tool/function the agent invokes during a run.</td>
+    </tr>
+    <tr>
+      <td>IChatClient Middleware</td>
+      <td>Every raw inference call to the underlying LLM service.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>Step 1: Create a Simple Agent</h2>
+
+<p>
+  Start with a basic agent that has one function tool. The tool returns the
+  current date and time so we can trigger function calling middleware.
+</p>
+
+<pre>
+using System.ComponentModel;
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+using OpenAI;
+
+[Description("Returns the current local date and time.")]
+static string GetDateTime() =&gt; DateTimeOffset.Now.ToString("f");
+
+AIAgent baseAgent = new OpenAIClient("&lt;your_api_key&gt;")
+    .GetChatClient("gpt-4o-mini")
+    .AsIChatClient()
+    .AsAIAgent(
+        instructions: "You are a helpful assistant.",
+        name: "Assistant",
+        tools: [AIFunctionFactory.Create(GetDateTime, name: nameof(GetDateTime))]);
+</pre>
+
+<hr>
+
+<h2>Step 2: Create Agent Run Middleware</h2>
+
+<p>
+  An agent run middleware function receives the incoming messages and the inner
+  agent. It must call <code>innerAgent.RunAsync()</code> to continue execution
+  (unless it intentionally short-circuits). It returns the <code>AgentResponse</code>.
+</p>
+
+<pre>
+async Task&lt;AgentResponse&gt; AgentRunMiddleware(
+    IEnumerable&lt;ChatMessage&gt; messages,
+    AgentSession? session,
+    AgentRunOptions? options,
+    AIAgent innerAgent,
+    CancellationToken cancellationToken)
+{
+    Console.WriteLine($"[AgentRunMiddleware] Input messages: {messages.Count()}");
+
+    AgentResponse response = await innerAgent
+        .RunAsync(messages, session, options, cancellationToken)
+        .ConfigureAwait(false);
+
+    Console.WriteLine($"[AgentRunMiddleware] Output messages: {response.Messages.Count}");
+
+    return response;
+}
+</pre>
+
+<p>
+  Provide the streaming variant alongside (ideally both together). When only the
+  non-streaming variant is provided, the agent falls back to non-streaming mode
+  even for streaming calls.
+</p>
+
+<pre>
+async IAsyncEnumerable&lt;AgentResponseUpdate&gt; AgentRunStreamingMiddleware(
+    IEnumerable&lt;ChatMessage&gt; messages,
+    AgentSession? session,
+    AgentRunOptions? options,
+    AIAgent innerAgent,
+    [EnumeratorCancellation] CancellationToken cancellationToken)
+{
+    Console.WriteLine($"[StreamingMiddleware] Input messages: {messages.Count()}");
+
+    List&lt;AgentResponseUpdate&gt; updates = [];
+    await foreach (AgentResponseUpdate update in
+        innerAgent.RunStreamingAsync(messages, session, options, cancellationToken))
+    {
+        updates.Add(update);
+        yield return update;
+    }
+
+    Console.WriteLine($"[StreamingMiddleware] Total updates: {updates.Count}");
+}
+</pre>
+
+<hr>
+
+<h2>Step 3: Add Agent Run Middleware to the Agent</h2>
+
+<p>
+  Use <code>AsBuilder()</code> on the base agent, add middleware with
+  <code>Use()</code>, then call <code>Build()</code> to get a new agent with the
+  middleware applied. The original agent is not modified.
+</p>
+
+<pre>
+AIAgent middlewareEnabledAgent = baseAgent
+    .AsBuilder()
+        .Use(runFunc: AgentRunMiddleware,
+             runStreamingFunc: AgentRunStreamingMiddleware)
+    .Build();
+
+Console.WriteLine(await middlewareEnabledAgent.RunAsync("What is the current time?"));
+</pre>
+
+<hr>
+
+<h2>Step 4: Create Function Calling Middleware</h2>
+
+<p>
+  Function calling middleware intercepts every tool invocation. It receives a
+  <code>FunctionInvocationContext</code> with the function name and arguments, and
+  a <code>next</code> delegate to actually execute the function.
+</p>
+
+<pre>
+async ValueTask&lt;object?&gt; FunctionCallingMiddleware(
+    AIAgent agent,
+    FunctionInvocationContext context,
+    Func&lt;FunctionInvocationContext, CancellationToken, ValueTask&lt;object?&gt;&gt; next,
+    CancellationToken cancellationToken)
+{
+    Console.WriteLine($"[FuncMiddleware] Calling: {context.Function.Name}");
+
+    object? result = await next(context, cancellationToken);
+
+    Console.WriteLine($"[FuncMiddleware] Result: {result}");
+
+    return result;
+}
+</pre>
+
+<p>
+  <strong>Note:</strong> Function calling middleware is only supported for agents
+  using <code>FunctionInvokingChatClient</code> (e.g. <code>ChatClientAgent</code>).
+</p>
+
+<p>
+  <strong>Warning:</strong> You can stop the function call loop by setting
+  <code>context.Terminate = true</code>, but this may leave the chat history in an
+  inconsistent state and the session may become unusable for further runs.
+</p>
+
+<hr>
+
+<h2>Step 5: Add Function Calling Middleware to the Agent</h2>
+
+<pre>
+AIAgent middlewareEnabledAgent = baseAgent
+    .AsBuilder()
+        .Use(FunctionCallingMiddleware)
+    .Build();
+
+Console.WriteLine(await middlewareEnabledAgent.RunAsync("What is the current time?"));
+</pre>
+
+<p>
+  Both middleware types can be chained together in a single builder:
+</p>
+
+<pre>
+AIAgent middlewareEnabledAgent = baseAgent
+    .AsBuilder()
+        .Use(runFunc: AgentRunMiddleware, runStreamingFunc: AgentRunStreamingMiddleware)
+        .Use(FunctionCallingMiddleware)
+    .Build();
+</pre>
+
+<hr>
+
+<h2>Step 6: Create IChatClient Middleware</h2>
+
+<p>
+  IChatClient middleware sits below the agent and intercepts every raw call to the
+  inference service. It receives the raw message list and returns a
+  <code>ChatResponse</code>.
+</p>
+
+<pre>
+async Task&lt;ChatResponse&gt; ChatClientMiddleware(
+    IEnumerable&lt;ChatMessage&gt; messages,
+    ChatOptions? options,
+    IChatClient innerChatClient,
+    CancellationToken cancellationToken)
+{
+    Console.WriteLine($"[ChatClientMiddleware] Sending {messages.Count()} messages to LLM");
+
+    ChatResponse response = await innerChatClient
+        .GetResponseAsync(messages, options, cancellationToken);
+
+    Console.WriteLine($"[ChatClientMiddleware] Received {response.Messages.Count} message(s)");
+
+    return response;
+}
+</pre>
+
+<hr>
+
+<h2>Step 7: Add IChatClient Middleware</h2>
+
+<p>
+  IChatClient middleware is added on the <code>IChatClient</code> before the agent
+  is created, using the chat client builder pattern:
+</p>
+
+<pre>
+var chatClient = new OpenAIClient("&lt;your_api_key&gt;")
+    .GetChatClient("gpt-4o-mini")
+    .AsIChatClient();
+
+var middlewareEnabledChatClient = chatClient
+    .AsBuilder()
+        .Use(getResponseFunc: ChatClientMiddleware, getStreamingResponseFunc: null)
+    .Build();
+
+var agent = new ChatClientAgent(
+    middlewareEnabledChatClient,
+    instructions: "You are a helpful assistant.");
+</pre>
+
+<p>
+  Alternatively, use the <code>clientFactory</code> parameter directly in the
+  helper methods on SDK clients:
+</p>
+
+<pre>
+var agent = new OpenAIClient("&lt;your_api_key&gt;")
+    .GetChatClient("gpt-4o-mini")
+    .AsAIAgent(
+        "You are a helpful assistant.",
+        clientFactory: chatClient =&gt; chatClient
+            .AsBuilder()
+                .Use(getResponseFunc: ChatClientMiddleware, getStreamingResponseFunc: null)
+            .Build());
+</pre>
+
+<hr>
+
+<h2>Execution Order</h2>
+
+<p>
+  When all three types are active, the call flow for a single
+  <code>RunAsync("What is the current time?")</code> looks like this:
+</p>
+
+<pre>
+[AgentRunMiddleware]    -> Input messages : 1
+  [ChatClientMiddleware]  -> Sending to LLM (first turn: decide to call function)
+  [ChatClientMiddleware]  <- Received from LLM
+  [FuncMiddleware]        -> Calling: GetDateTime
+  [FuncMiddleware]        <- Result : Monday, 23 February 2026 14:32
+  [ChatClientMiddleware]  -> Sending to LLM (second turn: produce final answer)
+  [ChatClientMiddleware]  <- Received from LLM
+[AgentRunMiddleware]    <- Output messages: 3
+</pre>
+
+<hr>
+
+<h2>Summary</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Middleware type</th>
+      <th>Function signature</th>
+      <th>Registration</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Agent Run</td>
+      <td><code>Task&lt;AgentResponse&gt;(messages, session, options, innerAgent, ct)</code></td>
+      <td><code>agent.AsBuilder().Use(runFunc: ...)</code></td>
+    </tr>
+    <tr>
+      <td>Agent Run Streaming</td>
+      <td><code>IAsyncEnumerable&lt;AgentResponseUpdate&gt;(messages, session, options, innerAgent, ct)</code></td>
+      <td><code>agent.AsBuilder().Use(runStreamingFunc: ...)</code></td>
+    </tr>
+    <tr>
+      <td>Function Calling</td>
+      <td><code>ValueTask&lt;object?&gt;(agent, context, next, ct)</code></td>
+      <td><code>agent.AsBuilder().Use(funcCallFunc)</code></td>
+    </tr>
+    <tr>
+      <td>IChatClient</td>
+      <td><code>Task&lt;ChatResponse&gt;(messages, options, innerChatClient, ct)</code></td>
+      <td><code>chatClient.AsBuilder().Use(getResponseFunc: ...)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Required Packages</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr><th>Package</th><th>Purpose</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Microsoft.Agents.AI</code></td><td>AIAgent, AgentResponse, FunctionInvocationContext, builder APIs</td></tr>
+    <tr><td><code>Microsoft.Extensions.AI</code></td><td>IChatClient, ChatResponse, AIFunctionFactory</td></tr>
+    <tr><td><code>Microsoft.Extensions.AI.OpenAI</code></td><td>AsIChatClient() and OpenAI integration</td></tr>
+  </tbody>
+</table>
+
+<h2>References</h2>
+<ul>
+  <li><a href="https://learn.microsoft.com/en-us/agent-framework/agents/middleware/defining-middleware?pivots=programming-language-csharp">Microsoft Agent Framework - Adding Middleware to Agents</a></li>
+</ul>
+
+</body>
+</html>
