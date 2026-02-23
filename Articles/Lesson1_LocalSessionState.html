@@ -44,6 +44,10 @@
 
 <hr>
 
+<!-- ================================================================== -->
+<!-- DEMO 1                                                             -->
+<!-- ================================================================== -->
+
 <h2>Demo 1 — In-Memory Chat History Storage</h2>
 
 <p>
@@ -57,24 +61,70 @@
   provider for inspection or logging via <code>provider.GetMessages(session)</code>.
 </p>
 
+<h3>Full Example</h3>
+
 <pre>
-AIAgent agent = new OpenAIClient(apiKey)
-    .GetChatClient("gpt-4o-mini")
-    .AsIChatClient()
-    .AsAIAgent(instructions: "You are a helpful assistant.", name: "Assistant");
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+using OpenAI;
 
-AgentSession session = await agent.CreateSessionAsync();
+public static class Demo1_InMemoryStorage
+{
+    public static async Task RunAsync(string apiKey)
+    {
+        // Create the provider explicitly so we can inspect its contents after the conversation.
+        var historyProvider = new InMemoryChatHistoryProvider();
 
-// Turn 1 — introduce context
-await agent.RunAsync("My name is Alice. Remember it.", session);
+        // Build the agent with the explicit provider.
+        AIAgent agent = new OpenAIClient(apiKey)
+            .GetChatClient("gpt-4o-mini")
+            .AsIChatClient()
+            .AsAIAgent(new ChatClientAgentOptions
+            {
+                Name = "Assistant",
+                ChatOptions = new() { Instructions = "You are a helpful assistant." },
+                ChatHistoryProvider = historyProvider
+            });
 
-// Turn 2 — agent recalls context from turn 1
-await agent.RunAsync("What is my name?", session);
+        // Create a session — each session has its own isolated history.
+        AgentSession session = await agent.CreateSessionAsync();
 
-// Access the stored message list directly
-var provider = agent.GetService&lt;InMemoryChatHistoryProvider&gt;();
-List&lt;ChatMessage&gt;? messages = provider?.GetMessages(session);
+        // Turn 1 — introduce context the agent should remember.
+        Console.WriteLine("Turn 1 — User: My name is Alice. Remember it.");
+        AgentResponse r1 = await agent.RunAsync("My name is Alice. Remember it.", session);
+        Console.WriteLine($"Agent: {r1.Text}");
+
+        // Turn 2 — verify the agent recalls the context from turn 1.
+        Console.WriteLine("Turn 2 — User: What is my name?");
+        AgentResponse r2 = await agent.RunAsync("What is my name?", session);
+        Console.WriteLine($"Agent: {r2.Text}");
+
+        // Turn 3 — continue with another topic; history still accumulated.
+        Console.WriteLine("Turn 3 — User: Tell me a short pirate joke.");
+        AgentResponse r3 = await agent.RunAsync("Tell me a short pirate joke.", session);
+        Console.WriteLine($"Agent: {r3.Text}");
+
+        // Retrieve stored messages from the provider via GetMessages.
+        var messages = historyProvider.GetMessages(session);
+        Console.WriteLine($"Total messages stored in session: {messages.Count}");
+        foreach (var msg in messages)
+        {
+            string preview = msg.Text is { Length: &gt; 0 }
+                ? msg.Text[..int.Min(70, msg.Text.Length)]
+                : "(no text content)";
+            Console.WriteLine($"  [{msg.Role.Value,10}] {preview}");
+        }
+    }
+}
 </pre>
+
+<h3>Key Points</h3>
+
+<ul>
+  <li><code>ChatClientAgentOptions.ChatHistoryProvider</code> accepts the provider instance directly (not a factory).</li>
+  <li><code>historyProvider.GetMessages(session)</code> returns the <code>List&lt;ChatMessage&gt;</code> for a specific session.</li>
+  <li>Each <code>AgentSession</code> maintains isolated history — multiple sessions do not interfere.</li>
+</ul>
 
 <h3>Key Types</h3>
 
@@ -86,39 +136,99 @@ List&lt;ChatMessage&gt;? messages = provider?.GetMessages(session);
     <tr><td><code>AIAgent</code></td><td>The agent that orchestrates LLM calls and provider hooks</td></tr>
     <tr><td><code>AgentSession</code></td><td>Holds per-conversation state including the message list</td></tr>
     <tr><td><code>InMemoryChatHistoryProvider</code></td><td>Default provider; stores messages in <code>AgentSession.state</code></td></tr>
+    <tr><td><code>ChatClientAgentOptions</code></td><td>Options bag for agent name, chat options, and history provider</td></tr>
   </tbody>
 </table>
 
 <hr>
+
+<!-- ================================================================== -->
+<!-- DEMO 2                                                             -->
+<!-- ================================================================== -->
 
 <h2>Demo 2 — Reducing In-Memory History Size</h2>
 
 <p>
   As a conversation grows, the accumulated history may exceed the model's context window.
   <code>MessageCountingChatReducer(N)</code> trims the oldest messages once the count exceeds
-  <em>N</em>, keeping token usage bounded. The reducer is set via
-  <code>InMemoryChatHistoryProviderOptions.ChatReducer</code>.
+  <em>N</em>, keeping token usage bounded. The reducer is configured via
+  <code>InMemoryChatHistoryProviderOptions</code>.
 </p>
+
+<h3>Full Example</h3>
 
 <pre>
-AIAgent agent = new OpenAIClient(apiKey)
-    .GetChatClient("gpt-4o-mini")
-    .AsIChatClient()
-    .AsAIAgent(new ChatClientAgentOptions
+#pragma warning disable MEAI001 // MessageCountingChatReducer is in preview
+
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+using OpenAI;
+
+public static class Demo2_HistoryReducer
+{
+    public static async Task RunAsync(string apiKey)
     {
-        Name = "Assistant",
-        ChatOptions = new() { Instructions = "You are a helpful assistant." },
-        ChatHistoryProvider = new InMemoryChatHistoryProvider(new InMemoryChatHistoryProviderOptions
+        const int maxMessages = 4; // keep only the last 4 messages in history
+
+        var reducer = new MessageCountingChatReducer(maxMessages);
+        var historyProvider = new InMemoryChatHistoryProvider(new InMemoryChatHistoryProviderOptions
         {
-            ChatReducer = new MessageCountingChatReducer(4)
-        })
-    });
+            ChatReducer = reducer,
+            ReducerTriggerEvent = InMemoryChatHistoryProviderOptions.ChatReducerTriggerEvent.AfterMessageAdded
+        });
+
+        AIAgent agent = new OpenAIClient(apiKey)
+            .GetChatClient("gpt-4o-mini")
+            .AsIChatClient()
+            .AsAIAgent(new ChatClientAgentOptions
+            {
+                Name = "Assistant",
+                ChatOptions = new() { Instructions = "You are a helpful assistant." },
+                ChatHistoryProvider = historyProvider
+            });
+
+        AgentSession session = await agent.CreateSessionAsync();
+
+        // Run more turns than the cap so the reducer is forced to trim.
+        string[] turns =
+        [
+            "My favourite colour is blue.",
+            "My favourite animal is a fox.",
+            "My favourite food is pizza.",
+            "My favourite city is Tokyo.",
+            "What is my favourite colour?",   // likely forgotten — trimmed by reducer
+            "What is my favourite city?",     // should still be in the recent window
+        ];
+
+        foreach (var turn in turns)
+        {
+            Console.WriteLine($"User : {turn}");
+            AgentResponse answer = await agent.RunAsync(turn, session);
+            Console.WriteLine($"Agent: {answer.Text}");
+        }
+
+        // Show what the reducer kept in memory.
+        var messages = historyProvider.GetMessages(session);
+        Console.WriteLine($"--- Messages retained in memory: {messages.Count} (cap was {maxMessages}) ---");
+        foreach (var msg in messages)
+        {
+            string preview = msg.Text is { Length: &gt; 0 }
+                ? msg.Text[..int.Min(80, msg.Text.Length)]
+                : "(no text content)";
+            Console.WriteLine($"  [{msg.Role.Value,10}] {preview}");
+        }
+    }
+}
 </pre>
 
-<p>
-  <strong>Note:</strong> Reducer configuration applies only to in-memory history providers.
-  For service-managed history, reduction behaviour is provider/service specific.
-</p>
+<h3>Key Points</h3>
+
+<ul>
+  <li>The reducer is configured via <code>InMemoryChatHistoryProviderOptions.ChatReducer</code>, not as a constructor argument.</li>
+  <li><code>ReducerTriggerEvent</code> controls when trimming runs — <code>AfterMessageAdded</code> or <code>BeforeMessagesRetrieval</code>.</li>
+  <li>The <code>ChatReducerTriggerEvent</code> enum lives inside <code>InMemoryChatHistoryProviderOptions</code>.</li>
+  <li>After enough turns, early messages are dropped and the agent "forgets" them.</li>
+</ul>
 
 <h3>Key Types</h3>
 
@@ -127,13 +237,22 @@ AIAgent agent = new OpenAIClient(apiKey)
     <tr><th>Type</th><th>Role</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>ChatClientAgentOptions</code></td><td>Options bag for agent name, chat options, and history provider</td></tr>
-    <tr><td><code>InMemoryChatHistoryProviderOptions</code></td><td>Configuration for the in-memory provider, including the reducer</td></tr>
-    <tr><td><code>MessageCountingChatReducer</code></td><td>Trims history to at most N messages before each LLM call</td></tr>
+    <tr><td><code>InMemoryChatHistoryProviderOptions</code></td><td>Configuration for the in-memory provider, including the reducer and trigger event</td></tr>
+    <tr><td><code>MessageCountingChatReducer</code></td><td>Trims history to at most N messages</td></tr>
+    <tr><td><code>ChatReducerTriggerEvent</code></td><td>Enum controlling when the reducer fires (<code>AfterMessageAdded</code> / <code>BeforeMessagesRetrieval</code>)</td></tr>
   </tbody>
 </table>
 
+<p>
+  <strong>Note:</strong> Reducer configuration applies only to in-memory history providers.
+  For service-managed history, reduction behaviour is provider/service specific.
+</p>
+
 <hr>
+
+<!-- ================================================================== -->
+<!-- DEMO 3                                                             -->
+<!-- ================================================================== -->
 
 <h2>Demo 3 — Simple Custom ChatHistoryProvider</h2>
 
@@ -143,50 +262,99 @@ AIAgent agent = new OpenAIClient(apiKey)
 </p>
 
 <ul>
-  <li><code>ProvideChatHistoryAsync</code> — load history before the LLM call</li>
-  <li><code>StoreChatHistoryAsync</code> — persist new messages after the LLM call</li>
+  <li><code>ProvideChatHistoryAsync</code> — return stored history before each LLM call</li>
+  <li><code>StoreChatHistoryAsync</code> — persist new messages after each LLM call</li>
 </ul>
 
 <p>
-  Session-specific data (the message list) must be stored in <code>AgentSession</code> itself —
-  not in provider fields — because the same provider instance serves all sessions. The utility
-  class <code>ProviderSessionState&lt;T&gt;</code> handles the per-session keyed storage.
+  The base class handles merging, source-stamping, error handling, and filtering automatically.
+  Overriding only these two methods is the recommended starting point for custom providers.
 </p>
 
+<h3>Full Example</h3>
+
 <pre>
-public sealed class SimpleInMemoryChatHistoryProvider : ChatHistoryProvider
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+using OpenAI;
+
+public static class Demo3_SimpleCustomProvider
 {
-    private readonly ProviderSessionState&lt;State&gt; _sessionState;
-
-    public SimpleInMemoryChatHistoryProvider()
+    public static async Task RunAsync(string apiKey)
     {
-        _sessionState = new ProviderSessionState&lt;State&gt;(
-            stateInitializer: _ => new State(),
-            stateKey: GetType().Name);
+        var historyProvider = new SimpleCustomChatHistoryProvider();
+
+        AIAgent agent = new OpenAIClient(apiKey)
+            .GetChatClient("gpt-4o-mini")
+            .AsIChatClient()
+            .AsAIAgent(new ChatClientAgentOptions
+            {
+                Name = "Assistant",
+                ChatOptions = new() { Instructions = "You are a helpful assistant." },
+                ChatHistoryProvider = historyProvider
+            });
+
+        AgentSession session = await agent.CreateSessionAsync();
+
+        Console.WriteLine("Turn 1 — User: My favourite number is 42.");
+        AgentResponse r1 = await agent.RunAsync("My favourite number is 42.", session);
+        Console.WriteLine($"Agent: {r1.Text}");
+
+        Console.WriteLine("Turn 2 — User: What is my favourite number?");
+        AgentResponse r2 = await agent.RunAsync("What is my favourite number?", session);
+        Console.WriteLine($"Agent: {r2.Text}");
+
+        // Show all messages stored by the custom provider.
+        Console.WriteLine($"--- Messages in custom provider: {historyProvider.Messages.Count} ---");
+        foreach (var msg in historyProvider.Messages)
+        {
+            Console.WriteLine($"  [{msg.Role}] {msg.Text}");
+        }
     }
+}
 
-    public override string StateKey => _sessionState.StateKey;
+// ---------------------------------------------------------------------------
+// Custom provider implementation
+// ---------------------------------------------------------------------------
 
+public sealed class SimpleCustomChatHistoryProvider : ChatHistoryProvider
+{
+    private readonly List&lt;ChatMessage&gt; _messages = [];
+
+    /// Read-only access to stored messages for inspection.
+    public IReadOnlyList&lt;ChatMessage&gt; Messages =&gt; _messages;
+
+    /// Called before the LLM call.
+    /// Return all stored history — the base class merges them with
+    /// new request messages and stamps their source automatically.
     protected override ValueTask&lt;IEnumerable&lt;ChatMessage&gt;&gt; ProvideChatHistoryAsync(
-        InvokingContext context, CancellationToken cancellationToken = default) =>
-        new(_sessionState.GetOrInitializeState(context.Session).Messages);
+        InvokingContext context,
+        CancellationToken cancellationToken = default) =&gt;
+        new(_messages.ToList());
 
+    /// Called after a successful LLM call.
+    /// Persist the new request and response messages.
+    /// Already-stored history messages are filtered out by the base class.
     protected override ValueTask StoreChatHistoryAsync(
-        InvokedContext context, CancellationToken cancellationToken = default)
+        InvokedContext context,
+        CancellationToken cancellationToken = default)
     {
-        var state = _sessionState.GetOrInitializeState(context.Session);
-        state.Messages.AddRange(context.RequestMessages.Concat(context.ResponseMessages ?? []));
-        _sessionState.SaveState(context.Session, state);
-        return default;
-    }
+        _messages.AddRange(context.RequestMessages);
+        if (context.ResponseMessages is not null)
+            _messages.AddRange(context.ResponseMessages);
 
-    public sealed class State
-    {
-        [JsonPropertyName("messages")]
-        public List&lt;ChatMessage&gt; Messages { get; set; } = [];
+        return default;
     }
 }
 </pre>
+
+<h3>Key Points</h3>
+
+<ul>
+  <li>Override <code>ProvideChatHistoryAsync</code> to load history and <code>StoreChatHistoryAsync</code> to persist new messages.</li>
+  <li>The base class automatically filters out already-stored history messages in <code>StoreChatHistoryAsync</code> — only truly new messages arrive.</li>
+  <li>The custom provider is assigned via <code>ChatClientAgentOptions.ChatHistoryProvider</code> just like the built-in one.</li>
+</ul>
 
 <h3>Key Types</h3>
 
@@ -196,67 +364,125 @@ public sealed class SimpleInMemoryChatHistoryProvider : ChatHistoryProvider
   </thead>
   <tbody>
     <tr><td><code>ChatHistoryProvider</code></td><td>Abstract base class for all history providers</td></tr>
-    <tr><td><code>ProviderSessionState&lt;T&gt;</code></td><td>Stores per-session typed state inside <code>AgentSession</code></td></tr>
-    <tr><td><code>InvokingContext</code></td><td>Context passed to pre-invocation hooks; contains the current session</td></tr>
-    <tr><td><code>InvokedContext</code></td><td>Context passed to post-invocation hooks; contains request and response messages</td></tr>
+    <tr><td><code>InvokingContext</code></td><td>Context passed to pre-invocation hooks; contains the current session and request messages</td></tr>
+    <tr><td><code>InvokedContext</code></td><td>Context passed to post-invocation hooks; contains request messages, response messages, and any exception</td></tr>
   </tbody>
 </table>
 
 <hr>
 
+<!-- ================================================================== -->
+<!-- DEMO 4                                                             -->
+<!-- ================================================================== -->
+
 <h2>Demo 4 — Advanced Custom ChatHistoryProvider</h2>
 
 <p>
-  For full control override the higher-level pipeline hooks:
+  For full control over the message pipeline, override the lower-level hooks instead:
 </p>
 
 <ul>
   <li>
     <code>InvokingCoreAsync</code> — runs before the LLM call. Build the final message list
-    that reaches the model: prepend history, stamp messages with their source, and merge with
-    the caller's input.
+    that reaches the model: stamp history messages with their source using
+    <code>WithAgentRequestMessageSource</code>, then merge with the caller's input.
   </li>
   <li>
     <code>InvokedCoreAsync</code> — runs after the LLM call. Filter out history messages
-    (already stored) and persist only the newly generated request/response pairs.
+    (identified via <code>GetAgentRequestMessageSourceType</code>) and persist only the
+    newly generated request/response pairs.
   </li>
 </ul>
 
-<p>
-  Messages are stamped with <code>AgentRequestMessageSourceType.ChatHistory</code> using
-  <code>WithAgentRequestMessageSource</code>, and later identified by
-  <code>GetAgentRequestMessageSourceType</code> so the post-invocation hook can exclude them
-  from storage.
-</p>
+<h3>Full Example</h3>
 
 <pre>
-protected override ValueTask&lt;IEnumerable&lt;ChatMessage&gt;&gt; InvokingCoreAsync(
-    InvokingContext context, CancellationToken cancellationToken = default)
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+using OpenAI;
+
+public static class Demo4_AdvancedCustomProvider
 {
-    var history = _sessionState.GetOrInitializeState(context.Session).Messages;
+    public static async Task RunAsync(string apiKey)
+    {
+        AIAgent agent = new OpenAIClient(apiKey)
+            .GetChatClient("gpt-4o-mini")
+            .AsIChatClient()
+            .AsAIAgent(new ChatClientAgentOptions
+            {
+                Name = "Assistant",
+                ChatOptions = new() { Instructions = "You are a helpful assistant." },
+                ChatHistoryProvider = new AdvancedInMemoryChatHistoryProvider()
+            });
 
-    var stamped = history.Select(m =>
-        m.WithAgentRequestMessageSource(
-            AgentRequestMessageSourceType.ChatHistory,
-            GetType().FullName!));
+        AgentSession session = await agent.CreateSessionAsync();
 
-    return new(stamped.Concat(context.RequestMessages));
+        Console.WriteLine("Turn 1 — User: I live in Paris.");
+        AgentResponse r1 = await agent.RunAsync("I live in Paris.", session);
+        Console.WriteLine($"Agent: {r1.Text}");
+
+        Console.WriteLine("Turn 2 — User: What city do I live in?");
+        AgentResponse r2 = await agent.RunAsync("What city do I live in?", session);
+        Console.WriteLine($"Agent: {r2.Text}");
+
+        Console.WriteLine("Turn 3 — User: What is the capital of France?");
+        AgentResponse r3 = await agent.RunAsync("What is the capital of France?", session);
+        Console.WriteLine($"Agent: {r3.Text}");
+    }
 }
 
-protected override ValueTask InvokedCoreAsync(
-    InvokedContext context, CancellationToken cancellationToken = default)
+// ---------------------------------------------------------------------------
+// Advanced provider implementation
+// ---------------------------------------------------------------------------
+
+public sealed class AdvancedInMemoryChatHistoryProvider : ChatHistoryProvider
 {
-    if (context.InvokeException is not null) return default;
+    private readonly List&lt;ChatMessage&gt; _messages = [];
 
-    var newRequests = context.RequestMessages.Where(
-        m => m.GetAgentRequestMessageSourceType() != AgentRequestMessageSourceType.ChatHistory);
+    /// Prepend stored history to the caller's input messages before the LLM call.
+    /// Messages from history are stamped so they can be identified and excluded
+    /// from storage later (preventing duplication).
+    protected override ValueTask&lt;IEnumerable&lt;ChatMessage&gt;&gt; InvokingCoreAsync(
+        InvokingContext context,
+        CancellationToken cancellationToken = default)
+    {
+        // Stamp each history message with its source so InvokedCoreAsync can filter it out.
+        var stamped = _messages.Select(m =&gt;
+            m.WithAgentRequestMessageSource(
+                AgentRequestMessageSourceType.ChatHistory,
+                GetType().FullName!));
 
-    var state = _sessionState.GetOrInitializeState(context.Session);
-    state.Messages.AddRange(newRequests.Concat(context.ResponseMessages ?? []));
-    _sessionState.SaveState(context.Session, state);
-    return default;
+        // Merge: history comes first, then the new caller input.
+        return new(stamped.Concat(context.RequestMessages));
+    }
+
+    /// After the LLM responds, persist only the new messages (exclude history
+    /// that was prepended above to avoid storing duplicates).
+    protected override ValueTask InvokedCoreAsync(
+        InvokedContext context,
+        CancellationToken cancellationToken = default)
+    {
+        if (context.InvokeException is not null)
+            return default;
+
+        // Filter out messages that originated from ChatHistory — they are already stored.
+        var newRequests = context.RequestMessages.Where(
+            m =&gt; m.GetAgentRequestMessageSourceType() != AgentRequestMessageSourceType.ChatHistory);
+
+        _messages.AddRange(newRequests.Concat(context.ResponseMessages ?? []));
+
+        return default;
+    }
 }
 </pre>
+
+<h3>Key Points</h3>
+
+<ul>
+  <li><code>WithAgentRequestMessageSource</code> stamps a <code>ChatMessage</code> with its origin — <code>ChatHistory</code>, <code>External</code>, or <code>AIContextProvider</code>.</li>
+  <li><code>GetAgentRequestMessageSourceType</code> reads the stamp back so you can filter by origin in <code>InvokedCoreAsync</code>.</li>
+  <li>This pattern prevents duplicate storage: history messages are re-sent to the model but not re-persisted.</li>
+</ul>
 
 <h3>Key Types</h3>
 
@@ -265,39 +491,86 @@ protected override ValueTask InvokedCoreAsync(
     <tr><th>Type / Method</th><th>Role</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>AgentRequestMessageSourceType</code></td><td>Enum that identifies message origin (ChatHistory, Input, etc.)</td></tr>
-    <tr><td><code>WithAgentRequestMessageSource</code></td><td>Extension method to stamp a message with its source type</td></tr>
+    <tr><td><code>AgentRequestMessageSourceType</code></td><td>Identifies message origin (<code>ChatHistory</code>, <code>External</code>, <code>AIContextProvider</code>)</td></tr>
+    <tr><td><code>WithAgentRequestMessageSource</code></td><td>Extension method to stamp a message with its source type and ID</td></tr>
     <tr><td><code>GetAgentRequestMessageSourceType</code></td><td>Extension method to read the source stamp from a message</td></tr>
   </tbody>
 </table>
 
 <hr>
 
+<!-- ================================================================== -->
+<!-- DEMO 5                                                             -->
+<!-- ================================================================== -->
+
 <h2>Demo 5 — Persisting Sessions Across Restarts</h2>
 
 <p>
   An <code>AgentSession</code> can be serialised to a <code>JsonElement</code> and stored in
-  any durable medium. On restart, the snapshot is deserialised and the agent continues the
-  conversation without any history loss.
+  any durable medium (file, database, blob storage). On restart, the snapshot is
+  deserialised and the agent continues the conversation without any history loss.
 </p>
+
+<h3>Full Example</h3>
 
 <pre>
-// Serialise
-JsonElement serialised = agent.SerializeSession(session);
-string json = serialised.GetRawText();
-// ... write json to file, database, blob storage, etc. ...
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+using OpenAI;
+using System.Text.Json;
 
-// Deserialise and resume
-JsonElement reloaded = JsonDocument.Parse(json).RootElement;
-AgentSession resumed = await agent.DeserializeSessionAsync(reloaded);
+public static class Demo5_PersistSession
+{
+    public static async Task RunAsync(string apiKey)
+    {
+        // Build the agent (uses default InMemoryChatHistoryProvider).
+        AIAgent agent = new OpenAIClient(apiKey)
+            .GetChatClient("gpt-4o-mini")
+            .AsIChatClient()
+            .AsAIAgent(instructions: "You are a helpful assistant.", name: "Assistant");
 
-string answer = await agent.RunAsync("Continue the conversation.", resumed);
+        // ── Phase 1: establish a conversation ──────────────────────────────
+        Console.WriteLine("--- Phase 1: starting conversation ---");
+        AgentSession session = await agent.CreateSessionAsync();
+
+        Console.WriteLine("User : Remember that the project name is 'Phoenix'.");
+        AgentResponse r1 = await agent.RunAsync("Remember that the project name is 'Phoenix'.", session);
+        Console.WriteLine($"Agent: {r1.Text}");
+
+        // Serialise the full session state to JSON.
+        JsonElement serialised = await agent.SerializeSessionAsync(session);
+        string json = serialised.GetRawText();
+
+        Console.WriteLine("Session serialised to JSON.");
+        Console.WriteLine($"Payload size: {json.Length} characters");
+
+        // Simulate storing the payload to durable storage and then reloading it.
+        // In a real application this would be a file write / database insert.
+        JsonElement reloaded = JsonDocument.Parse(json).RootElement;
+
+        // ── Phase 2: resume from the saved snapshot ────────────────────────
+        Console.WriteLine("--- Phase 2: resuming from serialised snapshot ---");
+        AgentSession resumed = await agent.DeserializeSessionAsync(reloaded);
+
+        Console.WriteLine("User : What is the project name?");
+        AgentResponse r2 = await agent.RunAsync("What is the project name?", resumed);
+        Console.WriteLine($"Agent: {r2.Text}");
+
+        Console.WriteLine("User : Also, what city is known as the City of Light?");
+        AgentResponse r3 = await agent.RunAsync("Also, what city is known as the City of Light?", resumed);
+        Console.WriteLine($"Agent: {r3.Text}");
+    }
+}
 </pre>
 
-<p>
-  <strong>Important:</strong> Treat <code>AgentSession</code> as an opaque state object.
-  Always restore it with the same agent and provider configuration that originally created it.
-</p>
+<h3>Key Points</h3>
+
+<ul>
+  <li><code>SerializeSessionAsync</code> returns a <code>JsonElement</code> snapshot of the full session state.</li>
+  <li><code>DeserializeSessionAsync</code> restores the session — the agent continues exactly where it left off.</li>
+  <li>Always restore a session with the same agent and provider configuration that originally created it.</li>
+  <li>Treat <code>AgentSession</code> as an opaque state object — do not manually modify its internals.</li>
+</ul>
 
 <h3>Key Methods</h3>
 
@@ -307,7 +580,7 @@ string answer = await agent.RunAsync("Continue the conversation.", resumed);
   </thead>
   <tbody>
     <tr>
-      <td><code>agent.SerializeSession(session)</code></td>
+      <td><code>agent.SerializeSessionAsync(session)</code></td>
       <td>Returns a <code>JsonElement</code> snapshot of the full session state</td>
     </tr>
     <tr>
@@ -318,6 +591,10 @@ string answer = await agent.RunAsync("Continue the conversation.", resumed);
 </table>
 
 <hr>
+
+<!-- ================================================================== -->
+<!-- SUMMARY                                                            -->
+<!-- ================================================================== -->
 
 <h2>Summary</h2>
 
@@ -333,12 +610,12 @@ string answer = await agent.RunAsync("Continue the conversation.", resumed);
     <tr>
       <td>Demo 1</td>
       <td>Default in-memory storage</td>
-      <td><code>InMemoryChatHistoryProvider</code>, <code>GetMessages()</code></td>
+      <td><code>InMemoryChatHistoryProvider</code>, <code>GetMessages(session)</code></td>
     </tr>
     <tr>
       <td>Demo 2</td>
       <td>History size reduction</td>
-      <td><code>MessageCountingChatReducer</code></td>
+      <td><code>MessageCountingChatReducer</code>, <code>InMemoryChatHistoryProviderOptions</code></td>
     </tr>
     <tr>
       <td>Demo 3</td>
@@ -348,12 +625,12 @@ string answer = await agent.RunAsync("Continue the conversation.", resumed);
     <tr>
       <td>Demo 4</td>
       <td>Advanced custom provider</td>
-      <td><code>InvokingCoreAsync</code>, <code>InvokedCoreAsync</code>, message source stamping</td>
+      <td><code>InvokingCoreAsync</code>, <code>InvokedCoreAsync</code>, <code>WithAgentRequestMessageSource</code></td>
     </tr>
     <tr>
       <td>Demo 5</td>
       <td>Session persistence</td>
-      <td><code>SerializeSession</code>, <code>DeserializeSessionAsync</code></td>
+      <td><code>SerializeSessionAsync</code>, <code>DeserializeSessionAsync</code></td>
     </tr>
   </tbody>
 </table>
@@ -365,7 +642,7 @@ string answer = await agent.RunAsync("Continue the conversation.", resumed);
     <tr><th>Package</th><th>Purpose</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>Microsoft.Agents.AI</code></td><td>AIAgent, AgentSession, ChatHistoryProvider, ProviderSessionState, reducers</td></tr>
+    <tr><td><code>Microsoft.Agents.AI</code></td><td>AIAgent, AgentSession, ChatHistoryProvider, InMemoryChatHistoryProvider, reducers</td></tr>
     <tr><td><code>Microsoft.Extensions.AI.OpenAI</code></td><td>AsIChatClient() extension and OpenAI integration</td></tr>
   </tbody>
 </table>
