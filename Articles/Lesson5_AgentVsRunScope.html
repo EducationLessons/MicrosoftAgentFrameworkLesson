@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lesson 5 - Agent vs Run Scope | Microsoft Agent Framework</title>
+</head>
+<body>
+
+<h1>Lesson 5 - Agent vs Run Scope</h1>
+
+<p>
+  Middleware can be scoped at either the <strong>agent level</strong> or the
+  <strong>run level</strong>, giving you fine-grained control over when a
+  middleware applies.
+</p>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Scope</th>
+      <th>When it runs</th>
+      <th>Typical use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Agent-level</strong></td>
+      <td>Every <code>RunAsync()</code> call on that agent.</td>
+      <td>Security validation, audit logging, error handling - concerns that always apply.</td>
+    </tr>
+    <tr>
+      <td><strong>Run-level</strong></td>
+      <td>Only the specific call it is attached to.</td>
+      <td>Debug logging, per-request feature flags, temporary diagnostics.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  When both are active on the same call, <strong>agent-level runs first (outermost)</strong>,
+  then run-level, then the agent itself. The return path is the reverse.
+</p>
+
+<pre>
+Agent-level middleware  (outermost)
+  Run-level middleware
+    Agent execution
+  Run-level middleware  (return)
+Agent-level middleware  (return)
+</pre>
+
+<hr>
+
+<h2>Agent-level Middleware</h2>
+
+<p>
+  Register at construction time using <code>AsBuilder().Use()</code>.
+  The resulting agent object always has this middleware active.
+</p>
+
+<pre>
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+using OpenAI;
+
+// Middleware function - runs on EVERY call to agentWithSecurity.
+async Task&lt;AgentResponse&gt; SecurityMiddleware(
+    IEnumerable&lt;ChatMessage&gt; messages,
+    AgentSession? session,
+    AgentRunOptions? options,
+    AIAgent innerAgent,
+    CancellationToken cancellationToken)
+{
+    Console.WriteLine("[Security] Validating request...");
+    AgentResponse response = await innerAgent
+        .RunAsync(messages, session, options, cancellationToken)
+        .ConfigureAwait(false);
+    Console.WriteLine("[Security] Request completed.");
+    return response;
+}
+
+AIAgent baseAgent = new OpenAIClient("&lt;your_api_key&gt;")
+    .GetChatClient("gpt-4o-mini")
+    .AsIChatClient()
+    .AsAIAgent(instructions: "You are a helpful assistant.", name: "Assistant");
+
+// Register middleware at the agent level - applies to ALL runs.
+AIAgent agentWithSecurity = baseAgent
+    .AsBuilder()
+        .Use(runFunc: SecurityMiddleware, runStreamingFunc: null)
+    .Build();
+
+// SecurityMiddleware fires for both calls.
+Console.WriteLine(await agentWithSecurity.RunAsync("What's the weather in Paris?"));
+Console.WriteLine(await agentWithSecurity.RunAsync("What's the capital of Germany?"));
+</pre>
+
+<hr>
+
+<h2>Run-level Middleware</h2>
+
+<p>
+  Run-level middleware is intended for a single specific call only.
+  The official docs show <code>AgentRunOptions.RunMiddleware</code>
+  for this purpose. Because that property is not yet available in v1.0.0-rc1,
+  the practical approach is to wrap the base agent with an additional
+  middleware layer only when that extra behaviour is needed:
+</p>
+
+<pre>
+// Middleware for one specific call only.
+async Task&lt;AgentResponse&gt; DebugMiddleware(
+    IEnumerable&lt;ChatMessage&gt; messages,
+    AgentSession? session,
+    AgentRunOptions? options,
+    AIAgent innerAgent,
+    CancellationToken cancellationToken)
+{
+    Console.WriteLine($"[Debug] Input messages : {messages.Count()}");
+    AgentResponse response = await innerAgent
+        .RunAsync(messages, session, options, cancellationToken)
+        .ConfigureAwait(false);
+    Console.WriteLine($"[Debug] Output messages: {response.Messages.Count}");
+    return response;
+}
+
+// Add the extra layer only when debug information is needed.
+AIAgent debugAgent = agentWithSecurity
+    .AsBuilder()
+        .Use(runFunc: DebugMiddleware, runStreamingFunc: null)
+    .Build();
+
+// Only this call has both SecurityMiddleware AND DebugMiddleware.
+Console.WriteLine(await debugAgent.RunAsync("What's the weather in Tokyo?"));
+</pre>
+
+<p>
+  <strong>Note:</strong> <code>AsBuilder()</code> never modifies the original agent.
+  <code>agentWithSecurity</code> is unchanged; <code>debugAgent</code> is a new
+  object that wraps it.
+</p>
+
+<hr>
+
+<h2>Execution Order Illustrated</h2>
+
+<p>
+  For the call <code>debugAgent.RunAsync("What's the weather in Tokyo?")</code>
+  the console output would be:
+</p>
+
+<pre>
+[Debug]    Input messages : 1
+  [Security] Validating request...
+    (agent executes and calls LLM)
+  [Security] Request completed.
+[Debug]    Output messages: 1
+</pre>
+
+<p>
+  <code>DebugMiddleware</code> (run-level, outermost on <code>debugAgent</code>)
+  wraps <code>SecurityMiddleware</code> (agent-level, registered on
+  <code>agentWithSecurity</code>), which in turn wraps the actual agent execution.
+</p>
+
+<hr>
+
+<h2>Choosing the Right Scope</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Use agent-level</th>
+      <th>Use run-level</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Should this middleware always be active for this agent?</td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Is it applied to every caller without them knowing?</td>
+      <td>Yes</td>
+      <td>No - the caller opts in</td>
+    </tr>
+    <tr>
+      <td>Examples</td>
+      <td>Security, audit log, retry policy</td>
+      <td>Debug tracing, A/B experiments, temporary diagnostics</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>Summary</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>API</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Agent-level registration</td>
+      <td><code>agent.AsBuilder().Use(runFunc: ...).Build()</code></td>
+      <td>Middleware applies to every RunAsync call on the built agent.</td>
+    </tr>
+    <tr>
+      <td>Run-level registration (docs)</td>
+      <td><code>new AgentRunOptions { RunMiddleware = ... }</code></td>
+      <td>Applies only to the specific RunAsync call. (Not yet in v1.0.0-rc1.)</td>
+    </tr>
+    <tr>
+      <td>Run-level workaround (rc1)</td>
+      <td><code>existingAgent.AsBuilder().Use(...).Build()</code></td>
+      <td>Wrap the existing agent with an extra layer only when needed.</td>
+    </tr>
+    <tr>
+      <td>Execution order</td>
+      <td>Agent-level then run-level</td>
+      <td>Agent-level is outermost; run-level is innermost before execution.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Required Packages</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr><th>Package</th><th>Purpose</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Microsoft.Agents.AI</code></td><td>AIAgent, AgentResponse, AgentRunOptions, builder APIs</td></tr>
+    <tr><td><code>Microsoft.Extensions.AI.OpenAI</code></td><td>AsIChatClient() and OpenAI integration</td></tr>
+  </tbody>
+</table>
+
+<h2>References</h2>
+<ul>
+  <li><a href="https://learn.microsoft.com/en-us/agent-framework/agents/middleware/agent-vs-run-scope?pivots=programming-language-csharp">Microsoft Agent Framework - Agent vs Run Scope</a></li>
+</ul>
+
+</body>
+</html>

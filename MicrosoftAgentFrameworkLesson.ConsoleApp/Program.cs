@@ -19,4 +19,9 @@ var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
 // Lesson 4 - Chat-Level Middleware
 
 // Demo 1: IChatClient middleware for logging raw LLM requests and responses.
-await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson4.Demo1_ChatMiddleware.RunAsync(apiKey);
+// await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson4.Demo1_ChatMiddleware.RunAsync(apiKey);
+
+// Lesson 5 - Agent vs Run Scope
+
+// Demo 1: Agent-level (always-on) vs run-level (per-call) middleware scopes.
+await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson5.Demo1_AgentVsRunScope.RunAsync(apiKey);
