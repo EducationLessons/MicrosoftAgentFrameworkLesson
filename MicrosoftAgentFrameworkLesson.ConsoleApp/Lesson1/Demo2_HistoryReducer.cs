@@ -1,4 +1,7 @@
+#pragma warning disable MEAI001 // MessageCountingChatReducer is in preview
+
 using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
 using OpenAI;
 
 namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson1;
@@ -25,6 +28,8 @@ public static class Demo2_HistoryReducer
         Console.WriteLine($"Reducer cap: {maxMessages} messages");
         Console.WriteLine();
 
+        var reducer = new MessageCountingChatReducer(maxMessages);
+
         AIAgent agent = new OpenAIClient(apiKey)
             .GetChatClient("gpt-4o-mini")
             .AsIChatClient()
@@ -32,10 +37,7 @@ public static class Demo2_HistoryReducer
             {
                 Name = "Assistant",
                 ChatOptions = new() { Instructions = "You are a helpful assistant." },
-                ChatHistoryProvider = new InMemoryChatHistoryProvider(new InMemoryChatHistoryProviderOptions
-                {
-                    ChatReducer = new MessageCountingChatReducer(maxMessages)
-                })
+                ChatHistoryProviderFactory = (_, _) => new ValueTask<ChatHistoryProvider>(new InMemoryChatHistoryProvider(reducer))
             });
 
         AgentSession session = await agent.CreateSessionAsync();
@@ -54,8 +56,8 @@ public static class Demo2_HistoryReducer
         foreach (var turn in turns)
         {
             Console.WriteLine($"User : {turn}");
-            string answer = await agent.RunAsync(turn, session);
-            Console.WriteLine($"Agent: {answer}");
+            AgentResponse answer = await agent.RunAsync(turn, session);
+            Console.WriteLine($"Agent: {answer.Text}");
             Console.WriteLine();
         }
     }

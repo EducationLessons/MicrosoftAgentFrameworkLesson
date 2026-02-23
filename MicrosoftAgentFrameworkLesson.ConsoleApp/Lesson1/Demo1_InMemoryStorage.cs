@@ -33,31 +33,31 @@ public static class Demo1_InMemoryStorage
 
         // Turn 1 — introduce context the agent should remember.
         Console.WriteLine("Turn 1 — User: My name is Alice. Remember it.");
-        string r1 = await agent.RunAsync("My name is Alice. Remember it.", session);
-        Console.WriteLine($"Agent: {r1}");
+        AgentResponse r1 = await agent.RunAsync("My name is Alice. Remember it.", session);
+        Console.WriteLine($"Agent: {r1.Text}");
         Console.WriteLine();
 
         // Turn 2 — verify the agent recalls the context from turn 1.
         Console.WriteLine("Turn 2 — User: What is my name?");
-        string r2 = await agent.RunAsync("What is my name?", session);
-        Console.WriteLine($"Agent: {r2}");
+        AgentResponse r2 = await agent.RunAsync("What is my name?", session);
+        Console.WriteLine($"Agent: {r2.Text}");
         Console.WriteLine();
 
         // Turn 3 — continue with another topic; history still accumulated.
         Console.WriteLine("Turn 3 — User: Tell me a short pirate joke.");
-        string r3 = await agent.RunAsync("Tell me a short pirate joke.", session);
-        Console.WriteLine($"Agent: {r3}");
+        AgentResponse r3 = await agent.RunAsync("Tell me a short pirate joke.", session);
+        Console.WriteLine($"Agent: {r3.Text}");
         Console.WriteLine();
 
         // Access the raw message list stored inside the session via the provider.
         // GetService<T> walks the agent pipeline to find the registered provider instance.
         var provider = agent.GetService<InMemoryChatHistoryProvider>();
-        List<ChatMessage>? messages = provider?.GetMessages(session);
 
-        Console.WriteLine($"Total messages stored in session: {messages?.Count ?? 0}");
-        if (messages is not null)
+        // InMemoryChatHistoryProvider implements IList<ChatMessage> — iterate directly.
+        Console.WriteLine($"Total messages stored in session: {provider?.Count ?? 0}");
+        if (provider is not null)
         {
-            foreach (var msg in messages)
+            foreach (var msg in provider)
             {
                 string preview = msg.Text is { Length: > 0 }
                     ? msg.Text[..Math.Min(70, msg.Text.Length)]

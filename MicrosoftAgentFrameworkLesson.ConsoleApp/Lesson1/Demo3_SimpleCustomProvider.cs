@@ -1,23 +1,21 @@
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using OpenAI;
-using System.Text.Json.Serialization;
+using System.Text.Json;
 
 namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson1;
 
 /// <summary>
 /// Demo 3: Simple Custom ChatHistoryProvider
 ///
-/// The base class <see cref="ChatHistoryProvider"/> exposes two virtual methods
-/// that cover the common case:
+/// The base class <see cref="ChatHistoryProvider"/> requires three abstract methods:
 ///
-///   • ProvideChatHistoryAsync  — load history before each LLM call
-///   • StoreChatHistoryAsync    — persist new messages after each LLM call
+///   • InvokingCoreAsync — load/prepend history before each LLM call
+///   • InvokedCoreAsync  — persist new messages after each LLM call
+///   • Serialize          — serialize provider state for session persistence
 ///
-/// Overriding only these two methods is the recommended starting point.
-/// Session-specific state (the message list) is stored in AgentSession itself
-/// via ProviderSessionState&lt;T&gt; so that the provider instance stays stateless
-/// and can safely serve multiple concurrent sessions.
+/// This demo shows a minimal implementation that keeps messages in a list
+/// and merges them with incoming requests on each turn.
 /// </summary>
 public static class Demo3_SimpleCustomProvider
 {
@@ -33,19 +31,19 @@ public static class Demo3_SimpleCustomProvider
             {
                 Name = "Assistant",
                 ChatOptions = new() { Instructions = "You are a helpful assistant." },
-                ChatHistoryProvider = new SimpleInMemoryChatHistoryProvider()
+                ChatHistoryProviderFactory = (_, _) => new ValueTask<ChatHistoryProvider>(new SimpleInMemoryChatHistoryProvider())
             });
 
         AgentSession session = await agent.CreateSessionAsync();
 
         Console.WriteLine("Turn 1 — User: My favourite number is 42.");
-        string r1 = await agent.RunAsync("My favourite number is 42.", session);
-        Console.WriteLine($"Agent: {r1}");
+        AgentResponse r1 = await agent.RunAsync("My favourite number is 42.", session);
+        Console.WriteLine($"Agent: {r1.Text}");
         Console.WriteLine();
 
         Console.WriteLine("Turn 2 — User: What is my favourite number?");
-        string r2 = await agent.RunAsync("What is my favourite number?", session);
-        Console.WriteLine($"Agent: {r2}");
+        AgentResponse r2 = await agent.RunAsync("What is my favourite number?", session);
+        Console.WriteLine($"Agent: {r2.Text}");
         Console.WriteLine();
     }
 }
@@ -55,53 +53,48 @@ public static class Demo3_SimpleCustomProvider
 // ---------------------------------------------------------------------------
 
 /// <summary>
-/// A minimal ChatHistoryProvider that stores the full message list in
-/// AgentSession state using ProviderSessionState&lt;T&gt;.
+/// A minimal ChatHistoryProvider that stores the full message list in memory.
+/// InvokingCoreAsync prepends stored history before each call;
+/// InvokedCoreAsync persists new messages after each call.
 /// </summary>
 public sealed class SimpleInMemoryChatHistoryProvider : ChatHistoryProvider
 {
-    private readonly ProviderSessionState<State> _sessionState;
-
-    public SimpleInMemoryChatHistoryProvider(
-        Func<AgentSession?, State>? stateInitializer = null,
-        string? stateKey = null)
-    {
-        _sessionState = new ProviderSessionState<State>(
-            stateInitializer ?? (_ => new State()),
-            stateKey ?? GetType().Name);
-    }
-
-    public override string StateKey => _sessionState.StateKey;
+    private readonly List<ChatMessage> _messages = [];
 
     /// <summary>
-    /// Called before the LLM invocation. Returns all messages accumulated so far.
+    /// Called before the LLM invocation. Returns stored history merged with
+    /// the new request messages so the model sees the full conversation.
     /// </summary>
-    protected override ValueTask<IEnumerable<ChatMessage>> ProvideChatHistoryAsync(
+    protected override ValueTask<IEnumerable<ChatMessage>> InvokingCoreAsync(
         InvokingContext context,
-        CancellationToken cancellationToken = default) =>
-        new(_sessionState.GetOrInitializeState(context.Session).Messages);
+        CancellationToken cancellationToken = default)
+    {
+        // Prepend stored history before the new request messages.
+        IEnumerable<ChatMessage> merged = _messages.Concat(context.RequestMessages);
+        return new(merged);
+    }
 
     /// <summary>
     /// Called after the LLM invocation. Appends new request and response messages
-    /// to the session state so they are available on the next turn.
+    /// so they are available on the next turn.
     /// </summary>
-    protected override ValueTask StoreChatHistoryAsync(
+    protected override ValueTask InvokedCoreAsync(
         InvokedContext context,
         CancellationToken cancellationToken = default)
     {
-        var state = _sessionState.GetOrInitializeState(context.Session);
+        if (context.InvokeException is not null)
+            return default;
 
-        var allNew = context.RequestMessages.Concat(context.ResponseMessages ?? []);
-        state.Messages.AddRange(allNew);
+        _messages.AddRange(context.RequestMessages);
+        if (context.ResponseMessages is not null)
+            _messages.AddRange(context.ResponseMessages);
 
-        _sessionState.SaveState(context.Session, state);
         return default;
     }
 
-    /// <summary>State stored per session inside AgentSession.state.</summary>
-    public sealed class State
-    {
-        [JsonPropertyName("messages")]
-        public List<ChatMessage> Messages { get; set; } = [];
-    }
+    /// <summary>
+    /// Serialize provider state for session persistence support.
+    /// </summary>
+    public override JsonElement Serialize(JsonSerializerOptions? options = null) =>
+        JsonSerializer.SerializeToElement(_messages, options);
 }

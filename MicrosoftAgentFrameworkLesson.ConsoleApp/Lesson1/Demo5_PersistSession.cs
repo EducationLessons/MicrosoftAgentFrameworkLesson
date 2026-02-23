@@ -1,4 +1,5 @@
 using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
 using OpenAI;
 using System.Text.Json;
 
@@ -33,12 +34,12 @@ public static class Demo5_PersistSession
         AgentSession session = await agent.CreateSessionAsync();
 
         Console.WriteLine("User : Remember that the project name is 'Phoenix'.");
-        string r1 = await agent.RunAsync("Remember that the project name is 'Phoenix'.", session);
-        Console.WriteLine($"Agent: {r1}");
+        AgentResponse r1 = await agent.RunAsync("Remember that the project name is 'Phoenix'.", session);
+        Console.WriteLine($"Agent: {r1.Text}");
         Console.WriteLine();
 
         // Serialise the full session state to JSON.
-        JsonElement serialised = agent.SerializeSession(session);
+        JsonElement serialised = await agent.SerializeSessionAsync(session);
         string json = serialised.GetRawText();
 
         Console.WriteLine("Session serialised to JSON.");
@@ -54,13 +55,13 @@ public static class Demo5_PersistSession
         AgentSession resumed = await agent.DeserializeSessionAsync(reloaded);
 
         Console.WriteLine("User : What is the project name?");
-        string r2 = await agent.RunAsync("What is the project name?", resumed);
-        Console.WriteLine($"Agent: {r2}");
+        AgentResponse r2 = await agent.RunAsync("What is the project name?", resumed);
+        Console.WriteLine($"Agent: {r2.Text}");
         Console.WriteLine();
 
         Console.WriteLine("User : Also, what city is known as the City of Light?");
-        string r3 = await agent.RunAsync("Also, what city is known as the City of Light?", resumed);
-        Console.WriteLine($"Agent: {r3}");
+        AgentResponse r3 = await agent.RunAsync("Also, what city is known as the City of Light?", resumed);
+        Console.WriteLine($"Agent: {r3.Text}");
         Console.WriteLine();
     }
 }
