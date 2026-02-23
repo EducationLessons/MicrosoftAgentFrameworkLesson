@@ -29,4 +29,9 @@ var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
 // Lesson 6 - Termination and Guardrails
 
 // Demo 1: Guardrail middleware - block sensitive input and truncate long output.
-await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson6.Demo1_Termination.RunAsync(apiKey);
+// await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson6.Demo1_Termination.RunAsync(apiKey);
+
+// Lesson 7 - Result Overrides
+
+// Demo 1: Result override middleware - append a disclaimer to every agent response.
+await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson7.Demo1_ResultOverrides.RunAsync(apiKey);
