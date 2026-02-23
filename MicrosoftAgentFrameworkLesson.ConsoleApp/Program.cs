@@ -39,4 +39,11 @@ var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
 // Lesson 8 - Exception Handling
 
 // Demo 1: Exception handling middleware - graceful fallback on timeout and general errors.
-await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson8.Demo1_ExceptionHandling.RunAsync(apiKey);
+// await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson8.Demo1_ExceptionHandling.RunAsync(apiKey);
+
+// Lesson 9 - Shared State
+
+// Demo 1: Shared state between middleware components via closure-captured dictionary.
+
+Console.WriteLine("=== Microsoft Agent Framework Middleware Demos ===");
+await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson9.Demo1_SharedState.RunAsync(apiKey);
