@@ -34,4 +34,9 @@ var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
 // Lesson 7 - Result Overrides
 
 // Demo 1: Result override middleware - append a disclaimer to every agent response.
-await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson7.Demo1_ResultOverrides.RunAsync(apiKey);
+// await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson7.Demo1_ResultOverrides.RunAsync(apiKey);
+
+// Lesson 8 - Exception Handling
+
+// Demo 1: Exception handling middleware - graceful fallback on timeout and general errors.
+await MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson8.Demo1_ExceptionHandling.RunAsync(apiKey);
