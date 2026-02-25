@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lesson 10 - Microsoft Agent Framework Workflows Overview</title>
 </head>
 <body>
@@ -10,432 +9,295 @@
 <h1>Lesson 10 - Microsoft Agent Framework Workflows Overview</h1>
 
 <p>
-    Microsoft Agent Framework Workflows is a system for building intelligent automation that blends AI agents with business processes.
-    It provides a type-safe, graph-based architecture that allows you to orchestrate complex workflows without infrastructure complexity.
+    Microsoft Agent Framework Workflows lets you build automation that blends AI agents
+    with business processes. It provides a type-safe, graph-based architecture where
+    you define <strong>executors</strong> (processing units), connect them with
+    <strong>edges</strong> (message routes), and run everything through a
+    <strong>workflow builder</strong>.
 </p>
 
 <h2>Agent vs. Workflow</h2>
 
 <p>
-    An <strong>agent</strong> is typically driven by a large language model (LLM) and has access to various tools. The steps an agent takes are dynamic
-    and determined by the LLM based on the conversation context and available tools.
+    An <strong>agent</strong> is driven by an LLM. Its steps are dynamic — the model
+    decides what to do next based on context and available tools.
 </p>
-
 <p>
-    A <strong>workflow</strong>, on the other hand, is a predefined sequence of operations that can include AI agents as components.
-    Workflows are designed to handle complex business processes involving multiple agents, human interactions, and integrations with
-    external systems. The flow of a workflow is explicitly defined, giving you more control over the execution path.
+    A <strong>workflow</strong> is a predefined graph of operations. The execution path
+    is explicitly defined, giving you full control. Workflows can include agents as
+    components, but they also support plain code executors, conditional routing, and
+    parallel processing.
 </p>
-
-<h2>Key Features</h2>
-
-<ul>
-    <li><strong>Type Safety</strong> - Strong typing ensures messages flow correctly between components with comprehensive validation that prevents runtime errors.</li>
-    <li><strong>Flexible Control Flow</strong> - Graph-based architecture allows intuitive modeling of complex workflows with executors and edges. Conditional routing, parallel processing, and dynamic execution paths are all supported.</li>
-    <li><strong>External Integration</strong> - Built-in request/response patterns for seamless integration with external APIs and human-in-the-loop scenarios.</li>
-    <li><strong>Checkpointing</strong> - Save workflow states via checkpoints, enabling recovery and resumption of long-running processes.</li>
-    <li><strong>Multi-Agent Orchestration</strong> - Built-in patterns for coordinating multiple AI agents, including sequential, concurrent, hand-off, and magentic patterns.</li>
-</ul>
 
 <h2>Core Concepts</h2>
 
 <h3>Executors</h3>
 
 <p>
-    Executors are the fundamental building blocks of a workflow. They are autonomous processing units that receive typed messages,
-    perform operations, and produce output messages or events. Each executor has a unique identifier and can handle specific message types.
+    Executors are the building blocks of a workflow. Each executor receives a typed
+    message, performs work, and optionally produces output. In C# they derive from
+    <code>Executor</code> and use <code>[MessageHandler]</code> on a <code>partial</code>
+    class for compile-time source generation:
 </p>
+
+<pre><code>internal sealed partial class WeighExecutor() : Executor("Weigh")
+{
+    [MessageHandler]
+    private ValueTask&lt;SortResult&gt; HandleAsync(Parcel p, IWorkflowContext ctx)
+    {
+        return ValueTask.FromResult(new SortResult
+        {
+            Destination = p.Destination,
+            WeightKg    = p.WeightKg,
+            IsHeavy     = p.WeightKg > 10
+        });
+    }
+}</code></pre>
 
 <p>
-    In C#, executors derive from the <code>Executor</code> base class and use the <code>[MessageHandler]</code> attribute on methods within
-    a <code>partial</code> class. This uses compile-time source generation for handler registration, providing better performance and Native AOT compatibility.
+    A handler can <strong>return a value</strong> (automatically forwarded to connected
+    executors) or call <code>context.YieldOutputAsync()</code> to emit a final workflow
+    output.
 </p>
-
-<p>
-    An executor can return a value (which is automatically sent to connected executors), or manually send messages using
-    <code>context.SendMessageAsync()</code>. An executor can also handle multiple input types by defining multiple <code>[MessageHandler]</code> methods.
-</p>
-
-<p>
-    For simple cases, you can create an executor from a function using the <code>BindExecutor</code> extension method:
-</p>
-
-<pre><code>Func&lt;string, string&gt; uppercaseFunc = s =&gt; s.ToUpperInvariant();
-var uppercase = uppercaseFunc.BindExecutor("UppercaseExecutor");</code></pre>
 
 <h3>Edges</h3>
 
 <p>
-    Edges define how messages flow between executors. They represent connections in the workflow graph and determine data flow paths.
-    The framework supports several edge patterns:
+    Edges connect executors and determine how messages flow. The framework supports:
 </p>
 
 <table border="1" cellpadding="6" cellspacing="0">
-    <tr>
-        <th>Type</th>
-        <th>Description</th>
-        <th>Use Case</th>
-    </tr>
-    <tr>
-        <td>Direct</td>
-        <td>Simple one-to-one connections</td>
-        <td>Linear pipelines</td>
-    </tr>
-    <tr>
-        <td>Conditional</td>
-        <td>Edges with conditions that determine when messages flow</td>
-        <td>Binary routing (if/else)</td>
-    </tr>
-    <tr>
-        <td>Switch-Case</td>
-        <td>Route to different executors based on conditions</td>
-        <td>Multi-branch routing</td>
-    </tr>
-    <tr>
-        <td>Multi-Selection (Fan-out)</td>
-        <td>One executor sending messages to multiple targets</td>
-        <td>Parallel processing</td>
-    </tr>
-    <tr>
-        <td>Fan-in</td>
-        <td>Multiple executors sending to a single target</td>
-        <td>Aggregation</td>
-    </tr>
+    <tr><th>Type</th><th>Description</th></tr>
+    <tr><td>Direct</td><td>Simple one-to-one connection</td></tr>
+    <tr><td>Conditional</td><td>Route based on a <code>bool</code> condition function</td></tr>
+    <tr><td>Fan-out</td><td>One executor sends to multiple targets</td></tr>
+    <tr><td>Fan-in</td><td>Multiple executors send to a single target</td></tr>
 </table>
 
 <p>
-    Conditional edges allow routing decisions based on message content. You supply a <code>condition</code> parameter (a function
-    returning <code>bool</code>) when adding an edge. The condition is evaluated at runtime for each message.
+    A conditional edge receives a <code>Func&lt;object?, bool&gt;</code> that is evaluated
+    at runtime for each message:
 </p>
+
+<pre><code>builder.AddEdge(weigh, freight, condition: msg =&gt; msg is SortResult s &amp;&amp; s.IsHeavy);
+builder.AddEdge(weigh, express, condition: msg =&gt; msg is SortResult s &amp;&amp; !s.IsHeavy);</code></pre>
 
 <h3>Events</h3>
 
 <p>
-    The workflow event system provides observability into execution. Events are emitted at key points and can be consumed in real-time via streaming.
-    Built-in event types include:
+    The event system gives you real-time observability. Events are consumed via
+    <code>await foreach</code> on <code>run.WatchStreamAsync()</code>. Key event types:
 </p>
 
 <ul>
-    <li><code>WorkflowStartedEvent</code> / <code>WorkflowOutputEvent</code> / <code>WorkflowErrorEvent</code> - Workflow lifecycle events</li>
-    <li><code>ExecutorInvokedEvent</code> / <code>ExecutorCompletedEvent</code> / <code>ExecutorFailedEvent</code> - Executor processing events</li>
-    <li><code>SuperStepStartedEvent</code> / <code>SuperStepCompletedEvent</code> - Superstep boundary events</li>
-    <li><code>AgentResponseEvent</code> / <code>AgentResponseUpdateEvent</code> - Agent output events</li>
+    <li><code>ExecutorInvokedEvent</code> / <code>ExecutorCompletedEvent</code> — executor lifecycle</li>
+    <li><code>WorkflowOutputEvent</code> — final output from the workflow</li>
+    <li><code>WorkflowErrorEvent</code> — error during execution</li>
 </ul>
-
-<p>
-    Events are consumed using <code>await foreach</code> on <code>run.WatchStreamAsync()</code>, and you can define custom events
-    by deriving from <code>WorkflowEvent</code>.
-</p>
 
 <h3>Workflow Builder and Execution</h3>
 
 <p>
-    The <code>WorkflowBuilder</code> class provides a fluent API for constructing workflows. You specify a starting executor,
-    add edges between executors, and call <code>Build()</code> to create the workflow.
-</p>
-
-<p>
-    Workflows support both <strong>streaming</strong> and <strong>non-streaming</strong> execution:
+    <code>WorkflowBuilder</code> provides a fluent API: set a start executor, add edges,
+    mark output executors, then call <code>Build&lt;T&gt;()</code>. Execution comes in
+    two flavours:
 </p>
 
 <ul>
-    <li><strong>Streaming</strong> - <code>InProcessExecution.StreamAsync(workflow, input)</code> returns a <code>StreamingRun</code> that emits events as they happen.</li>
-    <li><strong>Non-streaming</strong> - <code>InProcessExecution.RunAsync(workflow, input)</code> returns a <code>Run</code> after the workflow completes.</li>
+    <li><strong>Streaming</strong> — <code>InProcessExecution.StreamAsync()</code> returns
+        a <code>StreamingRun</code> that emits events as they happen.</li>
+    <li><strong>Non-streaming</strong> — <code>InProcessExecution.RunAsync()</code>
+        returns a <code>Run</code> once the entire workflow completes.</li>
 </ul>
 
-<h3>Supersteps (Execution Model)</h3>
+<h3>Supersteps</h3>
 
 <p>
-    The framework uses a modified Pregel execution model - a Bulk Synchronous Parallel (BSP) approach with superstep-based processing.
-    Each superstep:
+    Execution is organised into <strong>supersteps</strong> (a Bulk Synchronous Parallel
+    model). In each superstep the framework collects pending messages, routes them to
+    target executors, runs all targets concurrently, waits for all to finish
+    (synchronisation barrier), then starts the next superstep. This guarantees
+    deterministic execution and safe checkpointing.
+</p>
+
+<h2>Demo Scenario: Parcel Sorting Centre</h2>
+
+<p>
+    The demo builds a parcel sorting workflow:
 </p>
 
 <ol>
-    <li>Collects all pending messages from the previous superstep.</li>
-    <li>Routes messages to target executors based on edge definitions.</li>
-    <li>Runs all target executors concurrently within the superstep.</li>
-    <li>Waits for all executors to complete (synchronization barrier) before advancing.</li>
-    <li>Queues any new messages emitted by executors for the next superstep.</li>
+    <li><strong>WeighExecutor</strong> receives a <code>Parcel</code> and produces a
+        <code>SortResult</code> with an <code>IsHeavy</code> flag.</li>
+    <li>A conditional edge routes heavy parcels (&gt; 10 kg) to
+        <strong>FreightExecutor</strong> and light parcels to
+        <strong>ExpressExecutor</strong>.</li>
+    <li>Both leaf executors call <code>YieldOutputAsync</code> to emit the final
+        routing decision.</li>
 </ol>
-
-<p>
-    This model provides <strong>deterministic execution</strong> (same input always produces same execution order),
-    <strong>reliable checkpointing</strong> (state saved at superstep boundaries), and
-    <strong>simpler reasoning</strong> (no race conditions between supersteps).
-</p>
-
-<h2>Demo Scenario: Library Book Return Processing</h2>
-
-<p>
-    In this example we build a library book return processing workflow that demonstrates all core concepts.
-    When a book is returned:
-</p>
-
-<ol>
-    <li>The <strong>BookIntakeExecutor</strong> receives the returned book and inspects its condition, producing an <code>InspectionReport</code>.</li>
-    <li>A <strong>conditional edge</strong> checks whether the book is damaged or not.</li>
-    <li>If damaged, the <strong>RepairDeskExecutor</strong> handles it and yields an output.</li>
-    <li>If in good condition, the <strong>ShelfRestockerExecutor</strong> returns it to the shelf and yields an output.</li>
-    <li>Events are consumed in real-time via streaming execution.</li>
-</ol>
-
-<p>
-    The workflow graph looks like this:
-</p>
 
 <pre>
-                          ┌─────────────────────┐
-                          │  BookIntakeExecutor  │
-                          └──────────┬──────────┘
-                                     │
-                        ┌────────────┴────────────┐
-                  IsDamaged=true            IsDamaged=false
-                        │                         │
-               ┌────────▼────────┐     ┌──────────▼──────────┐
-               │ RepairDeskExec  │     │ ShelfRestockerExec   │
-               └────────┬────────┘     └──────────┬───────────┘
-                        │                         │
-                   YieldOutput               YieldOutput
+          ┌───────────┐
+          │   Weigh   │
+          └─────┬─────┘
+                │
+       ┌────────┴────────┐
+   IsHeavy=true    IsHeavy=false
+       │                 │
+  ┌────▼────┐     ┌──────▼──────┐
+  │ Freight │     │   Express   │
+  └────┬────┘     └──────┬──────┘
+       │                 │
+  YieldOutput       YieldOutput
 </pre>
 
-<h3>How It Works Step by Step</h3>
+<h3>How It Works</h3>
 
 <p>
-    <strong>1. Data Models:</strong> We define <code>ReturnedBook</code> (the input message) and <code>InspectionReport</code> (the intermediate message
-    that carries the inspection result including an <code>IsDamaged</code> flag).
+    <strong>Data models</strong> — <code>Parcel</code> has two properties:
+    <code>Destination</code> and <code>WeightKg</code>. <code>SortResult</code> adds
+    the boolean <code>IsHeavy</code> flag.
 </p>
 
 <p>
-    <strong>2. Executors:</strong> Three executors are defined:
-</p>
-<ul>
-    <li><code>BookIntakeExecutor</code> - Receives a <code>ReturnedBook</code>, inspects it, and returns an <code>InspectionReport</code>. The return value is automatically sent to connected executors.</li>
-    <li><code>RepairDeskExecutor</code> - Receives an <code>InspectionReport</code> for damaged books and calls <code>context.YieldOutputAsync()</code> to produce a workflow output.</li>
-    <li><code>ShelfRestockerExecutor</code> - Receives an <code>InspectionReport</code> for good-condition books and yields a shelf-return notice.</li>
-</ul>
-
-<p>
-    <strong>3. Condition Functions:</strong> The <code>BookConditions.IsDamaged(bool expected)</code> method creates a reusable condition function.
-    It checks if the message is an <code>InspectionReport</code> and compares its <code>IsDamaged</code> property against the expected value.
-    This is used as the <code>condition</code> parameter when adding edges.
+    <strong>Executors</strong> — <code>WeighExecutor</code> returns a
+    <code>SortResult</code> (automatically forwarded via edges).
+    <code>FreightExecutor</code> and <code>ExpressExecutor</code> each call
+    <code>ctx.YieldOutputAsync()</code> to produce final workflow output.
 </p>
 
 <p>
-    <strong>4. Workflow Building:</strong> The <code>WorkflowBuilder</code> is initialized with the intake executor as the starting point.
-    Two conditional edges are added - one routing damaged books to the repair desk, another routing good books to the shelf restocker.
-    <code>WithOutputFrom()</code> declares which executors produce the final workflow output.
+    <strong>Conditions</strong> — <code>ParcelConditions.IsHeavy(bool expected)</code>
+    creates a reusable <code>Func&lt;object?, bool&gt;</code> that pattern-matches
+    <code>SortResult</code> and compares its <code>IsHeavy</code> value.
 </p>
 
 <p>
-    <strong>5. Streaming Execution:</strong> We use <code>InProcessExecution.StreamAsync()</code> to execute the workflow and consume events
-    as they happen using <code>await foreach</code> on <code>run.WatchStreamAsync()</code>. We handle <code>ExecutorInvokedEvent</code>,
-    <code>ExecutorCompletedEvent</code>, <code>WorkflowOutputEvent</code>, and <code>WorkflowErrorEvent</code>.
+    <strong>Workflow building</strong> — Two conditional edges fan out from
+    <code>WeighExecutor</code>. <code>WithOutputFrom()</code> marks the leaf executors
+    as output producers. <code>Build&lt;Parcel&gt;()</code> finalises the graph.
+</p>
+
+<p>
+    <strong>Streaming execution</strong> — <code>InProcessExecution.StreamAsync()</code>
+    runs the workflow. Events are consumed with <code>await foreach</code> on
+    <code>run.WatchStreamAsync()</code>.
 </p>
 
 <h2>Full Example</h2>
 
 <pre><code>// WorkflowOverviewDemo.cs
 // Demonstrates Microsoft Agent Framework Workflows core concepts:
-// Executors, Edges, Conditional Routing, Events, and Workflow Execution.
+// Executors, Edges, Conditional Routing, Events, and Streaming Execution.
 //
-// Scenario: A library book return processing system.
-// 1. A book is returned and received by the intake executor.
-// 2. The intake executor inspects the book condition and produces an InspectionReport.
-// 3. Based on the condition, the workflow routes:
-//    - Damaged books → RepairDeskExecutor → output
-//    - Good condition books → ShelfRestocker → output
+// Scenario: A parcel sorting centre.
+// 1. A parcel arrives with a destination and weight.
+// 2. WeighExecutor classifies it as heavy (&gt;10 kg) or light.
+// 3. Conditional edges route the result:
+//    - Heavy → FreightExecutor  → workflow output
+//    - Light → ExpressExecutor  → workflow output
 // 4. Events are consumed in real-time via streaming.
 
-using System.Text.Json.Serialization;
 using Microsoft.Agents.AI.Workflows;
-using Microsoft.Extensions.AI;
 
-// ───────────────────────────────────────────────────────
-// 1. DATA MODELS
-// ───────────────────────────────────────────────────────
+// ── Data Model ──────────────────────────────────────────
 
-/// &lt;summary&gt;
-/// Represents a returned library book entering the workflow.
-/// &lt;/summary&gt;
-public sealed class ReturnedBook
+public sealed class Parcel
 {
-    public string Title { get; set; } = string.Empty;
-    public string Isbn { get; set; } = string.Empty;
-    public string MemberName { get; set; } = string.Empty;
+    public string Destination { get; set; } = string.Empty;
+    public double WeightKg { get; set; }
 }
 
-/// &lt;summary&gt;
-/// The result of inspecting the returned book.
-/// &lt;/summary&gt;
-public sealed class InspectionReport
+public sealed class SortResult
 {
-    [JsonPropertyName("is_damaged")]
-    public bool IsDamaged { get; set; }
-
-    [JsonPropertyName("damage_description")]
-    public string DamageDescription { get; set; } = string.Empty;
-
-    [JsonPropertyName("book_title")]
-    public string BookTitle { get; set; } = string.Empty;
-
-    [JsonPropertyName("isbn")]
-    public string Isbn { get; set; } = string.Empty;
+    public string Destination { get; set; } = string.Empty;
+    public double WeightKg { get; set; }
+    public bool IsHeavy { get; set; }
 }
 
-// ───────────────────────────────────────────────────────
-// 2. EXECUTORS
-// ───────────────────────────────────────────────────────
+// ── Executors ───────────────────────────────────────────
 
-/// &lt;summary&gt;
-/// Intake executor: receives a ReturnedBook, inspects it, and produces an InspectionReport.
-/// Demonstrates a basic executor with a single MessageHandler.
-/// &lt;/summary&gt;
-internal sealed partial class BookIntakeExecutor() : Executor("BookIntakeExecutor")
+internal sealed partial class WeighExecutor() : Executor("Weigh")
 {
     [MessageHandler]
-    private ValueTask&lt;InspectionReport&gt; HandleAsync(ReturnedBook book, IWorkflowContext context)
+    private ValueTask&lt;SortResult&gt; HandleAsync(Parcel parcel, IWorkflowContext ctx)
     {
-        // Simulate inspection: books with "torn" or "stain" in the title are damaged.
-        bool damaged = book.Title.Contains("torn", StringComparison.OrdinalIgnoreCase)
-                    || book.Title.Contains("stain", StringComparison.OrdinalIgnoreCase);
-
-        var report = new InspectionReport
+        var result = new SortResult
         {
-            IsDamaged = damaged,
-            DamageDescription = damaged ? "Cover damage detected during intake inspection." : string.Empty,
-            BookTitle = book.Title,
-            Isbn = book.Isbn
+            Destination = parcel.Destination,
+            WeightKg = parcel.WeightKg,
+            IsHeavy = parcel.WeightKg &gt; 10
         };
-
-        return ValueTask.FromResult(report);
+        return ValueTask.FromResult(result);
     }
 }
 
-/// &lt;summary&gt;
-/// Handles damaged books — sends them to the repair desk.
-/// Demonstrates an executor that yields workflow output.
-/// &lt;/summary&gt;
-internal sealed partial class RepairDeskExecutor() : Executor("RepairDeskExecutor")
+internal sealed partial class FreightExecutor() : Executor("Freight")
 {
     [MessageHandler]
-    private async ValueTask HandleAsync(InspectionReport report, IWorkflowContext context)
-    {
-        string notice = $"[REPAIR] \"{report.BookTitle}\" (ISBN: {report.Isbn}) "
-                      + $"sent to repair desk. Reason: {report.DamageDescription}";
-
-        await context.YieldOutputAsync(notice);
-    }
+    private async ValueTask HandleAsync(SortResult r, IWorkflowContext ctx)
+        =&gt; await ctx.YieldOutputAsync($"[FREIGHT] {r.WeightKg} kg → {r.Destination}");
 }
 
-/// &lt;summary&gt;
-/// Handles books in good condition — returns them to the shelf.
-/// &lt;/summary&gt;
-internal sealed partial class ShelfRestockerExecutor() : Executor("ShelfRestockerExecutor")
+internal sealed partial class ExpressExecutor() : Executor("Express")
 {
     [MessageHandler]
-    private async ValueTask HandleAsync(InspectionReport report, IWorkflowContext context)
-    {
-        string notice = $"[SHELF] \"{report.BookTitle}\" (ISBN: {report.Isbn}) "
-                      + "returned to shelf. Status: Good condition.";
-
-        await context.YieldOutputAsync(notice);
-    }
+    private async ValueTask HandleAsync(SortResult r, IWorkflowContext ctx)
+        =&gt; await ctx.YieldOutputAsync($"[EXPRESS] {r.WeightKg} kg → {r.Destination}");
 }
 
-// ───────────────────────────────────────────────────────
-// 3. CONDITION FUNCTIONS
-// ───────────────────────────────────────────────────────
+// ── Condition ───────────────────────────────────────────
 
-/// &lt;summary&gt;
-/// Provides condition functions for conditional edge routing.
-/// &lt;/summary&gt;
-internal static class BookConditions
+static class ParcelConditions
 {
-    /// &lt;summary&gt;
-    /// Creates a condition that checks whether the book is damaged or not.
-    /// &lt;/summary&gt;
-    public static Func&lt;object?, bool&gt; IsDamaged(bool expected) =&gt;
-        message =&gt; message is InspectionReport report &amp;&amp; report.IsDamaged == expected;
+    public static Func&lt;object?, bool&gt; IsHeavy(bool expected) =&gt;
+        msg =&gt; msg is SortResult s &amp;&amp; s.IsHeavy == expected;
 }
 
-// ───────────────────────────────────────────────────────
-// 4. WORKFLOW BUILDER &amp; EXECUTION
-// ───────────────────────────────────────────────────────
+// ── Workflow Builder &amp; Execution ────────────────────────
 
 public static class Program
 {
     private static async Task Main()
     {
-        // Create executor instances
-        var intake = new BookIntakeExecutor();
-        var repairDesk = new RepairDeskExecutor();
-        var shelfRestocker = new ShelfRestockerExecutor();
+        var weigh   = new WeighExecutor();
+        var freight = new FreightExecutor();
+        var express = new ExpressExecutor();
 
-        // Build the workflow graph with conditional edges
-        var workflow = new WorkflowBuilder(intake)
-            // Damaged path: route to repair desk when IsDamaged = true
-            .AddEdge(intake, repairDesk, condition: BookConditions.IsDamaged(expected: true))
-            // Good condition path: route to shelf restocker when IsDamaged = false
-            .AddEdge(intake, shelfRestocker, condition: BookConditions.IsDamaged(expected: false))
-            // Define which executors produce workflow outputs
-            .WithOutputFrom(repairDesk, shelfRestocker)
-            .Build&lt;ReturnedBook&gt;();
+        var workflow = new WorkflowBuilder(weigh)
+            .AddEdge(weigh, freight, condition: ParcelConditions.IsHeavy(expected: true))
+            .AddEdge(weigh, express, condition: ParcelConditions.IsHeavy(expected: false))
+            .WithOutputFrom(freight, express)
+            .Build&lt;Parcel&gt;();
 
-        // --- Process a damaged book ---
-        Console.WriteLine("=== Processing Book Return #1 ===");
-        var damagedBook = new ReturnedBook
-        {
-            Title = "The Torn Pages of History",
-            Isbn = "978-0-1234-5678-9",
-            MemberName = "Alice Johnson"
-        };
+        // Heavy parcel
+        Console.WriteLine("=== Parcel #1 (Heavy) ===");
+        await RunAndPrintAsync(workflow, new Parcel { Destination = "Berlin", WeightKg = 24.5 });
 
-        StreamingRun run1 = await InProcessExecution.StreamAsync(workflow, damagedBook);
-        await foreach (WorkflowEvent evt in run1.WatchStreamAsync())
-        {
-            switch (evt)
-            {
-                case ExecutorInvokedEvent invoked:
-                    Console.WriteLine($"  [EVENT] Executor started: {invoked.ExecutorId}");
-                    break;
-                case ExecutorCompletedEvent completed:
-                    Console.WriteLine($"  [EVENT] Executor completed: {completed.ExecutorId}");
-                    break;
-                case WorkflowOutputEvent output:
-                    Console.WriteLine($"  [OUTPUT] {output.Data}");
-                    break;
-                case WorkflowErrorEvent error:
-                    Console.WriteLine($"  [ERROR] {error.Exception}");
-                    break;
-            }
-        }
-
-        // --- Process a book in good condition ---
+        // Light parcel
         Console.WriteLine();
-        Console.WriteLine("=== Processing Book Return #2 ===");
-        var goodBook = new ReturnedBook
-        {
-            Title = "Introduction to Algorithms",
-            Isbn = "978-0-2620-3384-8",
-            MemberName = "Bob Martinez"
-        };
+        Console.WriteLine("=== Parcel #2 (Light) ===");
+        await RunAndPrintAsync(workflow, new Parcel { Destination = "Rome", WeightKg = 3.2 });
+    }
 
-        StreamingRun run2 = await InProcessExecution.StreamAsync(workflow, goodBook);
-        await foreach (WorkflowEvent evt in run2.WatchStreamAsync())
+    private static async Task RunAndPrintAsync(Workflow&lt;Parcel&gt; workflow, Parcel parcel)
+    {
+        StreamingRun run = await InProcessExecution.StreamAsync(workflow, parcel);
+        await foreach (WorkflowEvent evt in run.WatchStreamAsync())
         {
             switch (evt)
             {
-                case ExecutorInvokedEvent invoked:
-                    Console.WriteLine($"  [EVENT] Executor started: {invoked.ExecutorId}");
+                case ExecutorInvokedEvent e:
+                    Console.WriteLine($"  [EVENT]  Executor started : {e.ExecutorId}");
                     break;
-                case ExecutorCompletedEvent completed:
-                    Console.WriteLine($"  [EVENT] Executor completed: {completed.ExecutorId}");
+                case ExecutorCompletedEvent e:
+                    Console.WriteLine($"  [EVENT]  Executor done    : {e.ExecutorId}");
                     break;
-                case WorkflowOutputEvent output:
-                    Console.WriteLine($"  [OUTPUT] {output.Data}");
+                case WorkflowOutputEvent e:
+                    Console.WriteLine($"  [OUTPUT] {e.Data}");
                     break;
-                case WorkflowErrorEvent error:
-                    Console.WriteLine($"  [ERROR] {error.Exception}");
+                case WorkflowErrorEvent e:
+                    Console.WriteLine($"  [ERROR]  {e.Exception}");
                     break;
             }
         }
@@ -443,19 +305,23 @@ public static class Program
 }
 
 // Expected output:
-// === Processing Book Return #1 ===
-//   [EVENT] Executor started: BookIntakeExecutor
-//   [EVENT] Executor completed: BookIntakeExecutor
-//   [EVENT] Executor started: RepairDeskExecutor
-//   [EVENT] Executor completed: RepairDeskExecutor
-//   [OUTPUT] [REPAIR] "The Torn Pages of History" (ISBN: 978-0-1234-5678-9) sent to repair desk. Reason: Cover damage detected during intake inspection.
+// === Parcel #1 (Heavy) ===
+//   [EVENT]  Executor started : Weigh
+//   [EVENT]  Executor done    : Weigh
+//   [EVENT]  Executor started : Freight
+//   [EVENT]  Executor done    : Freight
+//   [OUTPUT] [FREIGHT] 24.5 kg → Berlin
 //
-// === Processing Book Return #2 ===
-//   [EVENT] Executor started: BookIntakeExecutor
-//   [EVENT] Executor completed: BookIntakeExecutor
-//   [EVENT] Executor started: ShelfRestockerExecutor
-//   [EVENT] Executor completed: ShelfRestockerExecutor
-//   [OUTPUT] [SHELF] "Introduction to Algorithms" (ISBN: 978-0-2620-3384-8) returned to shelf. Status: Good condition.</code></pre>
+// === Parcel #2 (Light) ===
+//   [EVENT]  Executor started : Weigh
+//   [EVENT]  Executor done    : Weigh
+//   [EVENT]  Executor started : Express
+//   [EVENT]  Executor done    : Express
+//   [OUTPUT] [EXPRESS] 3.2 kg → Rome</code></pre>
+
+<h2>Required Packages</h2>
+
+<pre><code>&lt;PackageReference Include="Microsoft.Agents.AI.Workflows" Version="1.0.0-rc1" /&gt;</code></pre>
 
 <h2>Reference</h2>
 
