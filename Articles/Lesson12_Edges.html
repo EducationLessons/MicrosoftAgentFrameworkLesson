@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lesson 12 - Microsoft Agent Framework Workflows: Edges</title>
+</head>
+<body>
+
+<h1>Lesson 12 - Microsoft Agent Framework Workflows: Edges</h1>
+
+<p>
+    Edges define how messages flow between executors in a workflow. They are connections
+    in the workflow graph that determine data-flow paths. Edges can include conditions to
+    control routing based on message content.
+</p>
+
+<h2>Edge Types at a Glance</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Type</th><th>Description</th><th>Use Case</th></tr>
+    <tr><td>Direct</td><td>Simple one-to-one connection, no condition</td><td>Linear pipelines</td></tr>
+    <tr><td>Conditional</td><td>Edge with a <code>Func&lt;object?, bool&gt;</code> condition</td><td>Binary routing (if / else)</td></tr>
+    <tr><td>Switch-Case</td><td>Ordered list of conditions with a default fallback</td><td>Multi-branch routing</td></tr>
+    <tr><td>Fan-Out</td><td>One executor sends to multiple targets via a selector</td><td>Parallel processing</td></tr>
+    <tr><td>Fan-In</td><td>Multiple executors send to a single target</td><td>Aggregation</td></tr>
+</table>
+
+<h2>Direct Edges</h2>
+
+<p>
+    The simplest form — connect two executors with no conditions. Every message produced
+    by the source is forwarded to the target:
+</p>
+
+<pre><code>var workflow = new WorkflowBuilder(classifier)
+    .AddEdge(classifier, logger)          // direct — no condition
+    .WithOutputFrom(logger)
+    .Build&lt;Ticket&gt;();</code></pre>
+
+<h2>Conditional Edges</h2>
+
+<p>
+    A conditional edge receives a <code>Func&lt;object?, bool&gt;</code>. The function is
+    evaluated at runtime for each message; if it returns <code>true</code> the message is
+    delivered, otherwise it is dropped for that edge. You can add multiple conditional edges
+    from the same source to implement if/else routing:
+</p>
+
+<pre><code>var workflow = new WorkflowBuilder(classifier)
+    .AddEdge(classifier, senior,  condition: TicketConditions.PriorityIs("High"))
+    .AddEdge(classifier, general, condition: TicketConditions.PriorityIs("Normal"))
+    .WithOutputFrom(senior, general)
+    .Build&lt;Ticket&gt;();</code></pre>
+
+<p>
+    The condition helper is a simple pattern-matching function:
+</p>
+
+<pre><code>static class TicketConditions
+{
+    public static Func&lt;object?, bool&gt; PriorityIs(string priority) =&gt;
+        msg =&gt; msg is ClassifiedTicket t &amp;&amp; t.Priority == priority;
+}</code></pre>
+
+<h2>Switch-Case Edges</h2>
+
+<p>
+    When you have more than two branches, <code>AddSwitch</code> provides a cleaner
+    syntax. Cases are evaluated in order; the first match wins. <code>WithDefault()</code>
+    catches anything that no case matches, guaranteeing that messages never get stuck:
+</p>
+
+<pre><code>builder.AddSwitch(classifier, sw =&gt; sw
+    .AddCase(TicketConditions.PriorityIs("Critical"), escalation)
+    .AddCase(TicketConditions.PriorityIs("High"),     senior)
+    .AddCase(TicketConditions.PriorityIs("Normal"),   general)
+    .WithDefault(selfService)                         // fallback
+);</code></pre>
+
+<h3>Conditional vs. Switch-Case</h3>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Conditional Edges</th><th>Switch-Case</th></tr>
+    <tr><td>Each <code>AddEdge</code> is independent</td><td>One <code>AddSwitch</code> block groups all branches</td></tr>
+    <tr><td>Multiple edges can match simultaneously</td><td>First match wins; only one branch activates</td></tr>
+    <tr><td>No built-in default</td><td><code>WithDefault()</code> guarantees routing</td></tr>
+    <tr><td>Good for 2 paths</td><td>Better for 3+ paths</td></tr>
+</table>
+
+<h2>Fan-Out (Multi-Selection) Edges</h2>
+
+<p>
+    A fan-out edge lets a single message activate <strong>multiple</strong> targets at
+    once. You provide a <code>targetSelector</code> function that returns the indices of
+    targets to activate for each message:
+</p>
+
+<pre><code>Func&lt;ClassifiedTicket?, int, IEnumerable&lt;int&gt;&gt; selector = (ticket, _) =&gt;
+{
+    return ticket?.Priority switch
+    {
+        "Critical" =&gt; [0, 3],   // escalation + logger
+        "High"     =&gt; [1, 3],   // senior     + logger
+        _          =&gt; [2]       // general only
+    };
+};
+
+builder.AddFanOutEdge(classifier,
+    targets: [escalation, senior, general, logger],
+    targetSelector: selector);</code></pre>
+
+<p>
+    This is the most flexible routing mechanism. The selector can return any combination
+    of target indices based on message content, enabling conditional parallel processing.
+</p>
+
+<h2>Fan-In Edges</h2>
+
+<p>
+    Fan-in is the reverse of fan-out — multiple sources feed into a single target.
+    Use <code>AddFanInEdge</code> to collect messages from several executors:
+</p>
+
+<pre><code>builder.AddFanInEdge(aggregator, sources: [worker1, worker2, worker3]);</code></pre>
+
+<h2>Demo Scenario: Tech Support Ticket Routing</h2>
+
+<p>
+    The demo builds a ticket routing system that demonstrates all four edge types.
+    Every ticket passes through a <strong>ClassifierExecutor</strong> that stamps the
+    team name, then the workflow routes the ticket to the appropriate handler(s).
+</p>
+
+<pre>
+  Ticket
+    │
+    ▼
+┌────────────┐
+│ Classifier │
+└─────┬──────┘
+      │
+      ├── Direct          → Logger          (Demo 1)
+      ├── Conditional     → Senior / General (Demo 2)
+      ├── Switch-Case     → Escalation / Senior / General / SelfService (Demo 3)
+      └── Fan-Out         → Escalation+Logger / Senior+Logger / General  (Demo 4)
+</pre>
+
+<h3>Data Models</h3>
+
+<p>
+    <code>Ticket</code> has three properties: <code>Id</code>, <code>Subject</code>,
+    <code>Priority</code> (Low | Normal | High | Critical).
+    <code>ClassifiedTicket</code> adds an <code>AssignedTeam</code> field.
+</p>
+
+<h3>Executors</h3>
+
+<ul>
+    <li><code>ClassifierExecutor</code> — receives a <code>Ticket</code>, returns a <code>ClassifiedTicket</code> with the team name.</li>
+    <li><code>SelfServiceExecutor</code>, <code>GeneralExecutor</code>, <code>SeniorExecutor</code>, <code>EscalationExecutor</code> — leaf handlers that call <code>YieldOutputAsync</code>.</li>
+    <li><code>LoggerExecutor</code> — writes a log entry; used in direct-edge and fan-out demos.</li>
+</ul>
+
+<h3>Demo 1 — Direct Edge</h3>
+
+<p>
+    Classifier → Logger. Every ticket is logged unconditionally.
+</p>
+
+<h3>Demo 2 — Conditional Edges</h3>
+
+<p>
+    Two conditional edges from Classifier: one for <code>"High"</code> and one for
+    <code>"Normal"</code>. Each ticket follows exactly one path.
+</p>
+
+<h3>Demo 3 — Switch-Case</h3>
+
+<p>
+    Four-way switch: Critical → Escalation, High → Senior, Normal → General, default → SelfService.
+    Only the first matching case activates.
+</p>
+
+<h3>Demo 4 — Fan-Out</h3>
+
+<p>
+    Critical tickets activate <em>both</em> Escalation and Logger in parallel.
+    High tickets activate Senior and Logger. Normal/Low tickets go to General only.
+</p>
+
+<h2>Full Example</h2>
+
+<pre><code>// EdgesDemo.cs
+// Demonstrates Microsoft Agent Framework Workflows — Edge types:
+// Direct, Conditional, Switch-Case, Fan-Out (Multi-Selection), and Fan-In.
+//
+// Scenario: A ticket routing system for a tech support centre.
+// Tickets arrive with a priority (Low, Normal, High, Critical).
+// The workflow classifies them and routes to the correct handler(s).
+
+using Microsoft.Agents.AI.Workflows;
+
+// ── Data Models ─────────────────────────────────────────
+
+public sealed class Ticket
+{
+    public int Id { get; set; }
+    public string Subject { get; set; } = string.Empty;
+    public string Priority { get; set; } = string.Empty; // Low | Normal | High | Critical
+}
+
+public sealed class ClassifiedTicket
+{
+    public int Id { get; set; }
+    public string Subject { get; set; } = string.Empty;
+    public string Priority { get; set; } = string.Empty;
+    public string AssignedTeam { get; set; } = string.Empty;
+}
+
+// ── Executors ───────────────────────────────────────────
+
+internal sealed partial class ClassifierExecutor() : Executor("Classifier")
+{
+    [MessageHandler]
+    private ValueTask&lt;ClassifiedTicket&gt; HandleAsync(Ticket ticket, IWorkflowContext ctx)
+    {
+        string team = ticket.Priority switch
+        {
+            "Critical" =&gt; "Escalation",
+            "High"     =&gt; "Senior",
+            "Normal"   =&gt; "General",
+            _          =&gt; "Self-Service"
+        };
+
+        return ValueTask.FromResult(new ClassifiedTicket
+        {
+            Id = ticket.Id,
+            Subject = ticket.Subject,
+            Priority = ticket.Priority,
+            AssignedTeam = team
+        });
+    }
+}
+
+internal sealed partial class SelfServiceExecutor() : Executor("SelfService")
+{
+    [MessageHandler]
+    private async ValueTask HandleAsync(ClassifiedTicket t, IWorkflowContext ctx)
+        =&gt; await ctx.YieldOutputAsync($"[SELF-SERVICE] Ticket #{t.Id} auto-replied.");
+}
+
+internal sealed partial class GeneralExecutor() : Executor("General")
+{
+    [MessageHandler]
+    private async ValueTask HandleAsync(ClassifiedTicket t, IWorkflowContext ctx)
+        =&gt; await ctx.YieldOutputAsync($"[GENERAL] Ticket #{t.Id} assigned to general queue.");
+}
+
+internal sealed partial class SeniorExecutor() : Executor("Senior")
+{
+    [MessageHandler]
+    private async ValueTask HandleAsync(ClassifiedTicket t, IWorkflowContext ctx)
+        =&gt; await ctx.YieldOutputAsync($"[SENIOR] Ticket #{t.Id} assigned to senior engineer.");
+}
+
+internal sealed partial class EscalationExecutor() : Executor("Escalation")
+{
+    [MessageHandler]
+    private async ValueTask HandleAsync(ClassifiedTicket t, IWorkflowContext ctx)
+        =&gt; await ctx.YieldOutputAsync($"[ESCALATION] Ticket #{t.Id} paged on-call team!");
+}
+
+internal sealed partial class LoggerExecutor() : Executor("Logger")
+{
+    [MessageHandler]
+    private async ValueTask HandleAsync(ClassifiedTicket t, IWorkflowContext ctx)
+        =&gt; await ctx.YieldOutputAsync($"[LOG] Ticket #{t.Id} ({t.Priority}) → {t.AssignedTeam}");
+}
+
+// ── Condition helpers ───────────────────────────────────
+
+static class TicketConditions
+{
+    public static Func&lt;object?, bool&gt; PriorityIs(string priority) =&gt;
+        msg =&gt; msg is ClassifiedTicket t &amp;&amp; t.Priority == priority;
+}
+
+// ── Demo runner ─────────────────────────────────────────
+
+public static class Program
+{
+    private static async Task Main()
+    {
+        await Demo1_DirectEdge();
+        await Demo2_ConditionalEdge();
+        await Demo3_SwitchCase();
+        await Demo4_FanOut();
+    }
+
+    // Demo 1: Direct Edge  (Classifier → Logger)
+    private static async Task Demo1_DirectEdge()
+    {
+        Console.WriteLine("══════ Demo 1: Direct Edge ══════");
+
+        var classifier = new ClassifierExecutor();
+        var logger     = new LoggerExecutor();
+
+        var workflow = new WorkflowBuilder(classifier)
+            .AddEdge(classifier, logger)
+            .WithOutputFrom(logger)
+            .Build&lt;Ticket&gt;();
+
+        await RunAsync(workflow, new Ticket { Id = 1, Subject = "Printer jam", Priority = "Normal" });
+        Console.WriteLine();
+    }
+
+    // Demo 2: Conditional Edges  (Classifier → High|Normal)
+    private static async Task Demo2_ConditionalEdge()
+    {
+        Console.WriteLine("══════ Demo 2: Conditional Edges ══════");
+
+        var classifier = new ClassifierExecutor();
+        var senior     = new SeniorExecutor();
+        var general    = new GeneralExecutor();
+
+        var workflow = new WorkflowBuilder(classifier)
+            .AddEdge(classifier, senior,  condition: TicketConditions.PriorityIs("High"))
+            .AddEdge(classifier, general, condition: TicketConditions.PriorityIs("Normal"))
+            .WithOutputFrom(senior, general)
+            .Build&lt;Ticket&gt;();
+
+        await RunAsync(workflow, new Ticket { Id = 2, Subject = "VPN down",       Priority = "High" });
+        await RunAsync(workflow, new Ticket { Id = 3, Subject = "Password reset", Priority = "Normal" });
+        Console.WriteLine();
+    }
+
+    // Demo 3: Switch-Case Edge
+    private static async Task Demo3_SwitchCase()
+    {
+        Console.WriteLine("══════ Demo 3: Switch-Case Edge ══════");
+
+        var classifier  = new ClassifierExecutor();
+        var selfService = new SelfServiceExecutor();
+        var general     = new GeneralExecutor();
+        var senior      = new SeniorExecutor();
+        var escalation  = new EscalationExecutor();
+
+        var builder = new WorkflowBuilder(classifier);
+        builder.AddSwitch(classifier, sw =&gt; sw
+            .AddCase(TicketConditions.PriorityIs("Critical"), escalation)
+            .AddCase(TicketConditions.PriorityIs("High"),     senior)
+            .AddCase(TicketConditions.PriorityIs("Normal"),   general)
+            .WithDefault(selfService)
+        )
+        .WithOutputFrom(selfService, general, senior, escalation);
+
+        var workflow = builder.Build&lt;Ticket&gt;();
+
+        await RunAsync(workflow, new Ticket { Id = 4, Subject = "Server fire", Priority = "Critical" });
+        await RunAsync(workflow, new Ticket { Id = 5, Subject = "Slow laptop", Priority = "Low" });
+        Console.WriteLine();
+    }
+
+    // Demo 4: Fan-Out (Multi-Selection)
+    private static async Task Demo4_FanOut()
+    {
+        Console.WriteLine("══════ Demo 4: Fan-Out (Multi-Selection) ══════");
+
+        var classifier  = new ClassifierExecutor();
+        var escalation  = new EscalationExecutor();
+        var senior      = new SeniorExecutor();
+        var general     = new GeneralExecutor();
+        var logger      = new LoggerExecutor();
+
+        Func&lt;ClassifiedTicket?, int, IEnumerable&lt;int&gt;&gt; selector = (ticket, _) =&gt;
+        {
+            if (ticket is null) return [2];
+            return ticket.Priority switch
+            {
+                "Critical" =&gt; [0, 3],   // escalation + logger
+                "High"     =&gt; [1, 3],   // senior     + logger
+                _          =&gt; [2]       // general only
+            };
+        };
+
+        var builder = new WorkflowBuilder(classifier);
+        builder.AddFanOutEdge(classifier,
+            targets: [escalation, senior, general, logger],
+            targetSelector: selector)
+        .WithOutputFrom(escalation, senior, general, logger);
+
+        var workflow = builder.Build&lt;Ticket&gt;();
+
+        await RunAsync(workflow, new Ticket { Id = 6, Subject = "Database crash", Priority = "Critical" });
+        await RunAsync(workflow, new Ticket { Id = 7, Subject = "Email lag",      Priority = "High" });
+        await RunAsync(workflow, new Ticket { Id = 8, Subject = "New mouse",      Priority = "Normal" });
+        Console.WriteLine();
+    }
+
+    private static async Task RunAsync(Workflow&lt;Ticket&gt; workflow, Ticket ticket)
+    {
+        StreamingRun run = await InProcessExecution.StreamAsync(workflow, ticket);
+        await foreach (WorkflowEvent evt in run.WatchStreamAsync())
+        {
+            if (evt is WorkflowOutputEvent e)
+                Console.WriteLine($"  {e.Data}");
+        }
+    }
+}
+
+// Expected output:
+// ══════ Demo 1: Direct Edge ══════
+//   [LOG] Ticket #1 (Normal) → General
+//
+// ══════ Demo 2: Conditional Edges ══════
+//   [SENIOR] Ticket #2 assigned to senior engineer.
+//   [GENERAL] Ticket #3 assigned to general queue.
+//
+// ══════ Demo 3: Switch-Case Edge ══════
+//   [ESCALATION] Ticket #4 paged on-call team!
+//   [SELF-SERVICE] Ticket #5 auto-replied.
+//
+// ══════ Demo 4: Fan-Out (Multi-Selection) ══════
+//   [ESCALATION] Ticket #6 paged on-call team!
+//   [LOG] Ticket #6 (Critical) → Escalation
+//   [SENIOR] Ticket #7 assigned to senior engineer.
+//   [LOG] Ticket #7 (High) → Senior
+//   [GENERAL] Ticket #8 assigned to general queue.</code></pre>
+
+<h2>Required Packages</h2>
+
+<pre><code>&lt;PackageReference Include="Microsoft.Agents.AI.Workflows" Version="1.0.0-rc1" /&gt;</code></pre>
+
+<h2>Reference</h2>
+
+<p>
+    <a href="https://learn.microsoft.com/en-us/agent-framework/workflows/edges?pivots=programming-language-csharp" target="_blank">
+        Microsoft Agent Framework Workflows: Edges - Official Documentation
+    </a>
+</p>
+
+</body>
+</html>
