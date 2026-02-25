@@ -1,5 +1,3 @@
-using MicrosoftAgentFrameworkLesson.ConsoleApp.Edges;
+using MicrosoftAgentFrameworkLesson.ConsoleApp.Events;
 
-Console.WriteLine("=== Microsoft Agent Framework — Edges Demo ===");
-Console.WriteLine();
-await TicketRoutingDemo.RunAsync();
+await RestaurantEventsDemo.RunAsync();

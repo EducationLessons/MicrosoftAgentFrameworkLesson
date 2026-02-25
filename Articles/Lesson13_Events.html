@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lesson 13 - Microsoft Agent Framework Workflows: Events</title>
+</head>
+<body>
+
+<h1>Lesson 13 - Microsoft Agent Framework Workflows: Events</h1>
+
+<p>
+    The workflow event system provides real-time observability into workflow execution.
+    Events are emitted at key points — when executors start, complete, fail, and when the
+    workflow itself produces output or encounters errors. You can also define and emit your
+    own custom events for domain-specific observability.
+</p>
+
+<h2>Built-in Event Types</h2>
+
+<p>
+    The framework ships with the following built-in event types. They are all subclasses of
+    <code>WorkflowEvent</code>:
+</p>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Category</th><th>Event Type</th><th>When it fires</th></tr>
+    <tr><td rowspan="4">Workflow Lifecycle</td>
+        <td><code>WorkflowStartedEvent</code></td><td>Workflow execution begins</td></tr>
+    <tr><td><code>WorkflowOutputEvent</code></td><td>Workflow produces an output value</td></tr>
+    <tr><td><code>WorkflowErrorEvent</code></td><td>Workflow encounters an error</td></tr>
+    <tr><td><code>WorkflowWarningEvent</code></td><td>Workflow encounters a non-fatal warning</td></tr>
+    <tr><td rowspan="3">Executor</td>
+        <td><code>ExecutorInvokedEvent</code></td><td>An executor starts processing a message</td></tr>
+    <tr><td><code>ExecutorCompletedEvent</code></td><td>An executor finishes processing successfully</td></tr>
+    <tr><td><code>ExecutorFailedEvent</code></td><td>An executor throws an exception</td></tr>
+    <tr><td rowspan="2">Superstep</td>
+        <td><code>SuperStepStartedEvent</code></td><td>A superstep (execution wave) begins</td></tr>
+    <tr><td><code>SuperStepCompletedEvent</code></td><td>A superstep completes</td></tr>
+    <tr><td>Agent</td>
+        <td><code>AgentResponseEvent</code></td><td>An agent-based executor produces output</td></tr>
+    <tr><td>Request</td>
+        <td><code>RequestInfoEvent</code></td><td>A request is issued during execution</td></tr>
+</table>
+
+<h2>How to Consume Events</h2>
+
+<p>
+    There are two ways to consume events depending on which execution mode you use:
+</p>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Mode</th><th>API</th><th>When to use</th></tr>
+    <tr>
+        <td>Non-Streaming</td>
+        <td><code>InProcessExecution.RunAsync()</code> → <code>run.OutgoingEvents</code></td>
+        <td>Workflow completes first, then you iterate all events</td>
+    </tr>
+    <tr>
+        <td>Streaming</td>
+        <td><code>InProcessExecution.StreamAsync()</code> → <code>run.WatchStreamAsync()</code></td>
+        <td>Events arrive in real-time as the workflow executes</td>
+    </tr>
+</table>
+
+<p>
+    Both approaches use the same pattern-matching <code>switch</code> to handle events:
+</p>
+
+<pre><code>foreach (WorkflowEvent evt in run.OutgoingEvents)  // non-streaming
+{
+    switch (evt)
+    {
+        case ExecutorInvokedEvent inv:
+            Console.WriteLine($"[INVOKED] {inv.ExecutorId}");
+            break;
+        case ExecutorCompletedEvent comp:
+            Console.WriteLine($"[COMPLETED] {comp.ExecutorId} → {comp.Data}");
+            break;
+        case WorkflowOutputEvent output:
+            Console.WriteLine($"[OUTPUT] {output.Data}");
+            break;
+        case WorkflowErrorEvent error:
+            Console.WriteLine($"[ERROR] {error.Exception?.Message}");
+            break;
+    }
+}</code></pre>
+
+<p>For streaming, replace the <code>foreach</code> with <code>await foreach</code>:</p>
+
+<pre><code>await foreach (WorkflowEvent evt in run.WatchStreamAsync())  // streaming
+{
+    // same switch block
+}</code></pre>
+
+<h2>Custom Events</h2>
+
+<p>
+    You can create your own event types by inheriting from <code>WorkflowEvent</code>.
+    This is useful for domain-specific metrics, auditing, or progress tracking. Custom
+    events are emitted inside executors using <code>context.AddEventAsync()</code>:
+</p>
+
+<h3>Step 1 — Define the custom event</h3>
+
+<pre><code>internal sealed class CookingStartedEvent(string message) : WorkflowEvent(message) { }
+internal sealed class QualityCheckedEvent(string message) : WorkflowEvent(message) { }</code></pre>
+
+<h3>Step 2 — Emit the event inside an executor</h3>
+
+<pre><code>internal sealed class KitchenExecutor()
+    : Executor&lt;FoodOrder, PreparedDish&gt;("Kitchen")
+{
+    public override async ValueTask&lt;PreparedDish&gt; HandleAsync(
+        FoodOrder order, IWorkflowContext ctx, CancellationToken ct = default)
+    {
+        // Emit custom event
+        await ctx.AddEventAsync(
+            new CookingStartedEvent($"Chef started preparing '{order.DishName}' x{order.Quantity}"));
+
+        // ... executor logic ...
+        return new PreparedDish { /* ... */ };
+    }
+}</code></pre>
+
+<h3>Step 3 — Consume the custom event</h3>
+
+<pre><code>foreach (WorkflowEvent evt in run.OutgoingEvents)
+{
+    switch (evt)
+    {
+        case CookingStartedEvent cook:
+            Console.WriteLine($"[COOKING] {cook.Data}");
+            break;
+        case QualityCheckedEvent qc:
+            Console.WriteLine($"[QUALITY] {qc.Data}");
+            break;
+        case WorkflowOutputEvent output:
+            Console.WriteLine($"[OUTPUT] {output.Data}");
+            break;
+    }
+}</code></pre>
+
+<p>
+    Custom events appear in the same event stream as built-in events. You can mix
+    pattern-matching for both built-in and custom types in a single <code>switch</code>.
+</p>
+
+<h2>Filtering Events</h2>
+
+<p>
+    In production, you may not need to handle every event type. A common pattern is to
+    count all events but only react to specific ones:
+</p>
+
+<pre><code>int total = 0;
+foreach (WorkflowEvent evt in run.OutgoingEvents)
+{
+    total++;
+
+    if (evt is WorkflowOutputEvent output)
+        Console.WriteLine($"[RESULT] {output.Data}");
+    else if (evt is WorkflowErrorEvent error)
+        Console.WriteLine($"[ERROR] {error.Exception?.Message}");
+}
+Console.WriteLine($"Total events received: {total}");</code></pre>
+
+<h2>Typical Event Flow</h2>
+
+<p>
+    For a simple two-executor workflow (<code>Kitchen → QualityCheck</code>), the event
+    sequence looks like this:
+</p>
+
+<pre>
+  SuperStepStartedEvent          ← step 1 begins
+    ExecutorInvokedEvent         ← Kitchen starts
+    CookingStartedEvent          ← custom event from Kitchen
+    ExecutorCompletedEvent       ← Kitchen finishes
+  SuperStepCompletedEvent        ← step 1 ends
+
+  SuperStepStartedEvent          ← step 2 begins
+    ExecutorInvokedEvent         ← QualityCheck starts
+    QualityCheckedEvent          ← custom event from QualityCheck
+    ExecutorCompletedEvent       ← QualityCheck finishes
+  SuperStepCompletedEvent        ← step 2 ends
+
+  WorkflowOutputEvent            ← final result
+</pre>
+
+<h2>Demo Scenario: Restaurant Order Processing</h2>
+
+<p>
+    Our demo simulates a restaurant kitchen workflow. A food order enters the system,
+    the kitchen prepares it, and a quality check scores the result. Custom events provide
+    observability at each stage.
+</p>
+
+<pre>
+  FoodOrder → [Kitchen] → PreparedDish → [QualityCheck] → verdict string
+                 ↓                            ↓
+          CookingStartedEvent          QualityCheckedEvent
+</pre>
+
+<p>The demo includes three sub-demos:</p>
+<ol>
+    <li><strong>Demo 1 — Built-in Events:</strong> Displays every event type (superstep, invoked, completed, output, custom)</li>
+    <li><strong>Demo 2 — Custom Events:</strong> Focuses only on <code>CookingStartedEvent</code> and <code>QualityCheckedEvent</code></li>
+    <li><strong>Demo 3 — Filtering:</strong> Counts all events but only prints outputs and errors</li>
+</ol>
+
+<h2>Full Example</h2>
+
+<pre><code>using Microsoft.Agents.AI.Workflows;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Events;
+
+// ── Data Models ──────────────────────────────────────────
+
+public sealed class FoodOrder
+{
+    public int OrderId { get; set; }
+    public string DishName { get; set; } = string.Empty;
+    public int Quantity { get; set; }
+}
+
+public sealed class PreparedDish
+{
+    public int OrderId { get; set; }
+    public string DishName { get; set; } = string.Empty;
+    public int Quantity { get; set; }
+    public string Chef { get; set; } = string.Empty;
+    public int CookMinutes { get; set; }
+}
+
+public sealed class QualityReport
+{
+    public int OrderId { get; set; }
+    public string DishName { get; set; } = string.Empty;
+    public int Score { get; set; }
+    public string Verdict { get; set; } = string.Empty;
+    public override string ToString() =&gt;
+        $"Order #{OrderId} '{DishName}' — Score: {Score}/10 — {Verdict}";
+}
+
+// ── Custom Events ────────────────────────────────────────
+
+/// &lt;summary&gt;Custom event: emitted when the kitchen starts cooking.&lt;/summary&gt;
+internal sealed class CookingStartedEvent(string message) : WorkflowEvent(message) { }
+
+/// &lt;summary&gt;Custom event: emitted after quality inspection.&lt;/summary&gt;
+internal sealed class QualityCheckedEvent(string message) : WorkflowEvent(message) { }
+
+// ── Executors (Executor&lt;TIn, TOut&gt; pattern) ──────────────
+
+/// &lt;summary&gt;Receives a FoodOrder, assigns a chef and cook time, returns PreparedDish.&lt;/summary&gt;
+internal sealed class KitchenExecutor()
+    : Executor&lt;FoodOrder, PreparedDish&gt;("Kitchen")
+{
+    public override async ValueTask&lt;PreparedDish&gt; HandleAsync(
+        FoodOrder order, IWorkflowContext ctx, CancellationToken ct = default)
+    {
+        // Emit custom event
+        await ctx.AddEventAsync(
+            new CookingStartedEvent($"Chef started preparing '{order.DishName}' x{order.Quantity}"));
+
+        int cookMinutes = order.Quantity * 5;
+        string chef = order.Quantity &gt; 3 ? "Head Chef" : "Line Cook";
+
+        return new PreparedDish
+        {
+            OrderId = order.OrderId,
+            DishName = order.DishName,
+            Quantity = order.Quantity,
+            Chef = chef,
+            CookMinutes = cookMinutes
+        };
+    }
+}
+
+/// &lt;summary&gt;Inspects the dish and returns a quality verdict string.&lt;/summary&gt;
+internal sealed class QualityCheckExecutor()
+    : Executor&lt;PreparedDish, string&gt;("QualityCheck")
+{
+    public override async ValueTask&lt;string&gt; HandleAsync(
+        PreparedDish dish, IWorkflowContext ctx, CancellationToken ct = default)
+    {
+        int score = dish.Chef == "Head Chef" ? 9 : 7;
+        string verdict = score &gt;= 8 ? "Excellent — ready to serve" : "Good — needs garnish";
+
+        await ctx.AddEventAsync(
+            new QualityCheckedEvent($"Quality check: '{dish.DishName}' scored {score}/10"));
+
+        var report = new QualityReport
+        {
+            OrderId = dish.OrderId,
+            DishName = dish.DishName,
+            Score = score,
+            Verdict = verdict
+        };
+
+        return report.ToString();
+    }
+}
+
+// ── Demo Runner ──────────────────────────────────────────
+
+public static class RestaurantEventsDemo
+{
+    public static async Task RunAsync()
+    {
+        Console.WriteLine("=== Microsoft Agent Framework — Events Demo ===");
+        Console.WriteLine();
+
+        await Demo1_BuiltInEvents();
+        await Demo2_CustomEvents();
+        await Demo3_FilterEvents();
+    }
+
+    // ─────────────────────────────────────────────────────
+    // Demo 1: Built-in Events
+    // Iterate run.OutgoingEvents to view every event type
+    // ─────────────────────────────────────────────────────
+    private static async Task Demo1_BuiltInEvents()
+    {
+        Console.WriteLine("── Demo 1: Built-in Events ──");
+
+        var workflow = BuildWorkflow();
+
+        Run run = await InProcessExecution.RunAsync(
+            workflow,
+            new FoodOrder { OrderId = 101, DishName = "Margherita Pizza", Quantity = 2 });
+
+        foreach (WorkflowEvent evt in run.OutgoingEvents)
+        {
+            switch (evt)
+            {
+                case SuperStepStartedEvent:
+                    Console.WriteLine("  [SUPERSTEP] ── step started ──");
+                    break;
+                case ExecutorInvokedEvent inv:
+                    Console.WriteLine($"  [INVOKED]   {inv.ExecutorId}");
+                    break;
+                case ExecutorCompletedEvent comp:
+                    Console.WriteLine($"  [COMPLETED] {comp.ExecutorId} → {comp.Data}");
+                    break;
+                case SuperStepCompletedEvent:
+                    Console.WriteLine("  [SUPERSTEP] ── step completed ──");
+                    break;
+                case WorkflowOutputEvent output:
+                    Console.WriteLine($"  [OUTPUT]    {output.Data}");
+                    break;
+                case WorkflowErrorEvent error:
+                    Console.WriteLine($"  [ERROR]     {error.Exception?.Message}");
+                    break;
+                // Custom events also appear here
+                case CookingStartedEvent cook:
+                    Console.WriteLine($"  [CUSTOM]    {cook.Data}");
+                    break;
+                case QualityCheckedEvent qc:
+                    Console.WriteLine($"  [CUSTOM]    {qc.Data}");
+                    break;
+                default:
+                    Console.WriteLine($"  [EVENT]     {evt.GetType().Name}: {evt.Data}");
+                    break;
+            }
+        }
+
+        Console.WriteLine();
+    }
+
+    // ─────────────────────────────────────────────────────
+    // Demo 2: Custom Events
+    // Focus only on CookingStartedEvent and QualityCheckedEvent
+    // ─────────────────────────────────────────────────────
+    private static async Task Demo2_CustomEvents()
+    {
+        Console.WriteLine("── Demo 2: Custom Events ──");
+
+        var workflow = BuildWorkflow();
+
+        Run run = await InProcessExecution.RunAsync(
+            workflow,
+            new FoodOrder { OrderId = 202, DishName = "Beef Stew", Quantity = 5 });
+
+        foreach (WorkflowEvent evt in run.OutgoingEvents)
+        {
+            switch (evt)
+            {
+                case CookingStartedEvent cook:
+                    Console.WriteLine($"  [COOKING]  {cook.Data}");
+                    break;
+                case QualityCheckedEvent qc:
+                    Console.WriteLine($"  [QUALITY]  {qc.Data}");
+                    break;
+                case WorkflowOutputEvent output:
+                    Console.WriteLine($"  [OUTPUT]   {output.Data}");
+                    break;
+            }
+        }
+
+        Console.WriteLine();
+    }
+
+    // ─────────────────────────────────────────────────────
+    // Demo 3: Filtering — count all events, display only output
+    // ─────────────────────────────────────────────────────
+    private static async Task Demo3_FilterEvents()
+    {
+        Console.WriteLine("── Demo 3: Filtering Events ──");
+
+        var workflow = BuildWorkflow();
+
+        Run run = await InProcessExecution.RunAsync(
+            workflow,
+            new FoodOrder { OrderId = 303, DishName = "Caesar Salad", Quantity = 1 });
+
+        int total = 0;
+        foreach (WorkflowEvent evt in run.OutgoingEvents)
+        {
+            total++;
+
+            if (evt is WorkflowOutputEvent output)
+                Console.WriteLine($"  [RESULT] {output.Data}");
+            else if (evt is WorkflowErrorEvent error)
+                Console.WriteLine($"  [ERROR]  {error.Exception?.Message}");
+        }
+
+        Console.WriteLine($"  (Total events: {total} — only output/error displayed)");
+        Console.WriteLine();
+    }
+
+    // ── Helper ───────────────────────────────────────────
+
+    private static Workflow BuildWorkflow()
+    {
+        var kitchen = new KitchenExecutor().BindExecutor();
+        var quality = new QualityCheckExecutor().BindExecutor();
+
+        return new WorkflowBuilder(kitchen)
+            .AddEdge(kitchen, quality)
+            .WithOutputFrom(quality)
+            .Build();
+    }
+}</code></pre>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/en-us/agent-framework/workflows/events?pivots=programming-language-csharp">
+        Microsoft Agent Framework — Workflow Events (Official Documentation)
+    </a>
+</p>
+
+</body>
+</html>
