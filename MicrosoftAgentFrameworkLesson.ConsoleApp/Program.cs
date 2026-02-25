@@ -1,3 +1,3 @@
-using MicrosoftAgentFrameworkLesson.ConsoleApp.Builder;
+using MicrosoftAgentFrameworkLesson.ConsoleApp.Agents;
 
-await ExamWorkflowDemo.RunAsync();
+await RecipePipelineDemo.RunAsync();
