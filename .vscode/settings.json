@@ -1,5 +1,9 @@
 {
     "chat.tools.terminal.autoApprove": {
-        "dotnet build": true
+        "dotnet build": true,
+        "/^dotnet run$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
     }
 }

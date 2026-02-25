@@ -1,5 +1,5 @@
-using MicrosoftAgentFrameworkLesson.ConsoleApp.Executors;
+using MicrosoftAgentFrameworkLesson.ConsoleApp.Edges;
 
-Console.WriteLine("=== Microsoft Agent Framework — Executors Demo ===");
+Console.WriteLine("=== Microsoft Agent Framework — Edges Demo ===");
 Console.WriteLine();
-await WarehouseWorkflowDemo.RunAsync();
+await TicketRoutingDemo.RunAsync();
