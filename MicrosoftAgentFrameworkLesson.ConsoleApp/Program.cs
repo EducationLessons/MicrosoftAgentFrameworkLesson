@@ -1,3 +1,3 @@
-using MicrosoftAgentFrameworkLesson.ConsoleApp.Events;
+using MicrosoftAgentFrameworkLesson.ConsoleApp.Builder;
 
-await RestaurantEventsDemo.RunAsync();
+await ExamWorkflowDemo.RunAsync();
