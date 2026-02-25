@@ -1,3 +1,3 @@
 using MicrosoftAgentFrameworkLesson.ConsoleApp.Agents;
 
-await RecipePipelineDemo.RunAsync();
+await AgentsInWorkflowsDemo.RunAsync();
