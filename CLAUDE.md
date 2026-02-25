@@ -7,3 +7,4 @@
 - in project, must be  relevent code, delete another topic
 - The demo code examples must be COMPLETELY DIFFERENT from the official docs examples. Do NOT copy, adapt, or lightly modify the docs code. Invent an entirely new scenario, domain, and variable names that illustrate the same concept in a fresh context (e.g. if docs show a weather agent, use an e-commerce, HR, banking, or any other unrelated domain).
 - Write articles with simple examples, write the code, and add this instruction to CLAUDE.md at the same time.
+- The demo code must always be called from Program.cs. Each demo must have a static RunAsync() method and Program.cs must invoke it.
