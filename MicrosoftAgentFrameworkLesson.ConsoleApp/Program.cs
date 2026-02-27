@@ -1,3 +1,3 @@
-using MicrosoftAgentFrameworkLesson.ConsoleApp.Agents;
+using MicrosoftAgentFrameworkLesson.ConsoleApp.HumanInTheLoop;
 
-await AgentsInWorkflowsDemo.RunAsync();
+await HumanInTheLoopDemo.RunAsync();

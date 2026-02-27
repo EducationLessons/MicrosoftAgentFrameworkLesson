@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\lessons\workflow\agents\AgentsInWorkflowsDemo.cs" Link="Agents\AgentsInWorkflowsDemo.cs" />
+    <Compile Include="..\lessons\workflow\human-in-the-loop\HumanInTheLoopDemo.cs" Link="HumanInTheLoop\HumanInTheLoopDemo.cs" />
   </ItemGroup>
 
 </Project>
