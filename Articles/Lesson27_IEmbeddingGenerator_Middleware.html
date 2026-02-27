@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lesson 27 — IEmbeddingGenerator: Custom Middleware</title>
+</head>
+<body>
+
+<h1>Lesson 27 — IEmbeddingGenerator: Custom Middleware</h1>
+
+<p>
+    <code>DelegatingEmbeddingGenerator&lt;TInput, TEmbedding&gt;</code> is the embedding
+    counterpart of <code>DelegatingChatClient</code>. Derive from it to add custom
+    behaviour — logging, metrics, rate limiting, retries — without changing the
+    rest of the pipeline. The base class delegates all calls to the inner generator
+    by default; you only override what you need.
+</p>
+
+<h2>Key Concepts</h2>
+
+<h3>1. Deriving from DelegatingEmbeddingGenerator</h3>
+<p>
+    Override <code>GenerateAsync</code> to intercept embedding requests.
+    Call <code>base.GenerateAsync</code> to pass through to the inner generator:
+</p>
+<pre><code>public sealed class LoggingEmbeddingGenerator(
+    IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; inner)
+    : DelegatingEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt;(inner)
+{
+    public override async Task&lt;GeneratedEmbeddings&lt;Embedding&lt;float&gt;&gt;&gt; GenerateAsync(
+        IEnumerable&lt;string&gt; values,
+        EmbeddingGenerationOptions? options = null,
+        CancellationToken cancellationToken = default)
+    {
+        Console.WriteLine($"Embedding {values.Count()} input(s)...");
+
+        var result = await base.GenerateAsync(values, options, cancellationToken);
+
+        Console.WriteLine($"Got {result.Count} vector(s), dims={result[0].Vector.Length}");
+        return result;
+    }
+}</code></pre>
+
+<h3>2. Wrapping the Generator</h3>
+<p>
+    Pass the inner generator to the constructor — no builder required:
+</p>
+<pre><code>IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; raw =
+    new OpenAIClient(apiKey)
+        .GetEmbeddingClient("text-embedding-3-small")
+        .AsIEmbeddingGenerator();
+
+IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; generator =
+    new LoggingEmbeddingGenerator(raw);</code></pre>
+
+<h3>3. GenerateVectorAsync Goes Through Middleware</h3>
+<p>
+    The convenience method <code>GenerateVectorAsync</code> internally calls
+    <code>GenerateAsync</code>, so your middleware intercepts it automatically —
+    no extra work needed.
+</p>
+
+<h2>Full Example</h2>
+<pre><code>using Microsoft.Extensions.AI;
+using OpenAI;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Embeddings;
+
+/// &lt;summary&gt;
+/// Custom middleware built on DelegatingEmbeddingGenerator.
+/// Logs every generation request: input count, vector dimensions, and elapsed time.
+/// &lt;/summary&gt;
+public sealed class LoggingEmbeddingGenerator(
+    IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; inner)
+    : DelegatingEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt;(inner)
+{
+    private int _batchNumber;
+
+    public override async Task&lt;GeneratedEmbeddings&lt;Embedding&lt;float&gt;&gt;&gt; GenerateAsync(
+        IEnumerable&lt;string&gt; values,
+        EmbeddingGenerationOptions? options = null,
+        CancellationToken cancellationToken = default)
+    {
+        var list = values.ToList();
+        int id = Interlocked.Increment(ref _batchNumber);
+
+        Console.WriteLine($"  [EMB #{id}] Generating {list.Count} embedding(s)...");
+        foreach (var v in list)
+            Console.WriteLine($"  [EMB #{id}]   \"{v}\"");
+
+        var started = DateTime.UtcNow;
+        GeneratedEmbeddings&lt;Embedding&lt;float&gt;&gt; result =
+            await base.GenerateAsync(list, options, cancellationToken);
+        var ms = (DateTime.UtcNow - started).TotalMilliseconds;
+
+        Console.WriteLine($"  [EMB #{id}] Done — {result.Count} vector(s), " +
+                          $"dims={result[0].Vector.Length}, elapsed={ms:F0} ms");
+        return result;
+    }
+}
+
+/// &lt;summary&gt;
+/// Demonstrates DelegatingEmbeddingGenerator custom middleware.
+/// Scenario: E-commerce product tagging with audit logging.
+/// &lt;/summary&gt;
+public static class EmbeddingMiddlewareDemo
+{
+    public static async Task RunAsync()
+    {
+        var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
+            ?? throw new InvalidOperationException("Set OPEN_AI_KEY environment variable.");
+
+        IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; rawGenerator =
+            new OpenAIClient(apiKey)
+                .GetEmbeddingClient("text-embedding-3-small")
+                .AsIEmbeddingGenerator();
+
+        IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; generator =
+            new LoggingEmbeddingGenerator(rawGenerator);
+
+        Console.WriteLine("====== IEmbeddingGenerator — Custom Middleware (DelegatingEmbeddingGenerator) ======\n");
+
+        Console.WriteLine("--- Batch 1: Product Names ---");
+        await generator.GenerateAsync(["Wireless Headphones", "Mechanical Keyboard"]);
+        Console.WriteLine();
+
+        Console.WriteLine("--- Batch 2: Single Item ---");
+        await generator.GenerateVectorAsync("USB-C Docking Station");
+        Console.WriteLine();
+
+        Console.WriteLine("--- Batch 3: Categories ---");
+        await generator.GenerateAsync(["Audio &amp; Video", "Computing", "Accessories"]);
+        Console.WriteLine();
+    }
+}</code></pre>
+
+<p>
+    <strong>Reference:</strong>
+    <a href="https://learn.microsoft.com/en-us/dotnet/ai/iembeddinggenerator">
+        Use the IEmbeddingGenerator interface — Microsoft Learn
+    </a>
+</p>
+
+</body>
+</html>

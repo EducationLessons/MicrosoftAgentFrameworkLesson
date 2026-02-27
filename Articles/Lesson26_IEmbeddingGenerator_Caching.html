@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lesson 26 — IEmbeddingGenerator: Caching Pipeline</title>
+</head>
+<body>
+
+<h1>Lesson 26 — IEmbeddingGenerator: Caching Pipeline</h1>
+
+<p>
+    Just like <code>IChatClient</code>, <code>IEmbeddingGenerator</code> supports
+    layered middleware pipelines via <code>EmbeddingGeneratorBuilder</code>.
+    Adding <code>UseDistributedCache</code> caches each embedding keyed on the
+    input text. Identical inputs skip the API call entirely and return the cached
+    vector — saving cost and reducing latency significantly.
+</p>
+
+<h2>Key Concepts</h2>
+
+<h3>1. EmbeddingGeneratorBuilder</h3>
+<p>
+    Works the same way as <code>ChatClientBuilder</code>. Pass the inner generator
+    to the constructor, chain <code>Use*</code> methods, and call <code>Build()</code>:
+</p>
+<pre><code>IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; generator =
+    new EmbeddingGeneratorBuilder&lt;string, Embedding&lt;float&gt;&gt;(innerGenerator)
+        .UseDistributedCache(cache)
+        .Build();</code></pre>
+
+<h3>2. Cache Key</h3>
+<p>
+    The cache key is derived from the input text. If the same string is embedded
+    twice, the second call is served from cache. Different strings always result
+    in a fresh API call.
+</p>
+
+<h3>3. Choosing a Cache Backend</h3>
+<p>
+    Any <code>IDistributedCache</code> implementation works:
+</p>
+<ul>
+    <li><strong>MemoryDistributedCache</strong> — local in-process, no setup, dev/test only.</li>
+    <li><strong>Redis</strong> — shared across multiple processes/instances, production use.</li>
+    <li><strong>SQL Server, Cosmos DB</strong> — persistent, survives restarts.</li>
+</ul>
+<pre><code>IDistributedCache cache = new MemoryDistributedCache(
+    Options.Create(new MemoryDistributedCacheOptions()));</code></pre>
+
+<h2>Full Example</h2>
+<pre><code>using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
+using OpenAI;
+using System.Diagnostics;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Embeddings;
+
+/// &lt;summary&gt;
+/// Demonstrates EmbeddingGeneratorBuilder with DistributedCache middleware.
+/// Repeated inputs are served from cache — no API call made.
+/// Scenario: Document processing pipeline where the same phrases appear often.
+/// &lt;/summary&gt;
+public static class EmbeddingCachingDemo
+{
+    public static async Task RunAsync()
+    {
+        var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
+            ?? throw new InvalidOperationException("Set OPEN_AI_KEY environment variable.");
+
+        IDistributedCache cache = new MemoryDistributedCache(
+            Options.Create(new MemoryDistributedCacheOptions()));
+
+        IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; generator =
+            new EmbeddingGeneratorBuilder&lt;string, Embedding&lt;float&gt;&gt;(
+                    new OpenAIClient(apiKey)
+                        .GetEmbeddingClient("text-embedding-3-small")
+                        .AsIEmbeddingGenerator())
+                .UseDistributedCache(cache)
+                .Build();
+
+        Console.WriteLine("====== IEmbeddingGenerator — Caching Pipeline ======\n");
+        Console.WriteLine("Duplicate inputs are served from cache (much faster).\n");
+
+        string[] inputs =
+        [
+            "Return policy for online purchases",
+            "Shipping times for international orders",
+            "Return policy for online purchases",          // cache hit
+            "Warranty coverage for electronics",
+            "Shipping times for international orders"      // cache hit
+        ];
+
+        foreach (var input in inputs)
+        {
+            var sw = Stopwatch.StartNew();
+            GeneratedEmbeddings&lt;Embedding&lt;float&gt;&gt; result =
+                await generator.GenerateAsync([input]);
+            sw.Stop();
+
+            Console.WriteLine($"Input : \"{input}\"");
+            Console.WriteLine($"  Dims : {result[0].Vector.Length}   [{sw.ElapsedMilliseconds} ms]");
+            Console.WriteLine();
+        }
+    }
+}</code></pre>
+
+<p>
+    <strong>Reference:</strong>
+    <a href="https://learn.microsoft.com/en-us/dotnet/ai/iembeddinggenerator">
+        Use the IEmbeddingGenerator interface — Microsoft Learn
+    </a>
+</p>
+
+</body>
+</html>
