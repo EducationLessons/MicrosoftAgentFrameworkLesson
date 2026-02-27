@@ -1,5 +1,9 @@
-  
- Console.WriteLine("Use the IChatClient interface"); 
- var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY");
+using MicrosoftAgentFrameworkLesson.ConsoleApp.ChatClient;
 
-
+await BasicChatDemo.RunAsync();
+await StreamingChatDemo.RunAsync();
+await ToolCallingDemo.RunAsync();
+await ChatOptionsDemo.RunAsync();
+await CachingDemo.RunAsync();
+await MiddlewareDemo.RunAsync();
+await PipelineDemo.RunAsync();

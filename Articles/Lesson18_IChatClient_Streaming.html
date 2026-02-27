@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lesson 18 — IChatClient: GetStreamingResponseAsync (Streaming)</title>
+</head>
+<body>
+
+<h1>Lesson 18 — IChatClient: GetStreamingResponseAsync</h1>
+
+<p>
+    <code>GetStreamingResponseAsync</code> works exactly like <code>GetResponseAsync</code>
+    but returns an <code>IAsyncEnumerable&lt;ChatResponseUpdate&gt;</code> instead of a
+    complete <code>ChatResponse</code>. Each <code>ChatResponseUpdate</code> contains a small
+    chunk (often one or a few tokens) as it arrives from the model, allowing your UI to
+    display text progressively rather than waiting for the full reply.
+</p>
+
+<h2>Key Concepts</h2>
+
+<h3>1. Simple Streaming</h3>
+<p>
+    Iterate with <code>await foreach</code> and print each chunk immediately:
+</p>
+<pre><code>await foreach (ChatResponseUpdate update in
+    client.GetStreamingResponseAsync("Explain what a hash table is in 3 sentences."))
+{
+    Console.Write(update.Text);
+}</code></pre>
+
+<h3>2. Collecting Updates for History</h3>
+<p>
+    To continue the conversation, collect all updates into a list and call
+    <code>history.AddMessages(updates)</code>. This helper assembles the chunks
+    into a proper <code>ChatMessage</code> and adds it to the history list:
+</p>
+<pre><code>var updates = new List&lt;ChatResponseUpdate&gt;();
+await foreach (ChatResponseUpdate update in client.GetStreamingResponseAsync(history))
+{
+    Console.Write(update.Text);
+    updates.Add(update);
+}
+history.AddMessages(updates);   // now history is ready for the next turn</code></pre>
+
+<h3>3. Streaming Multi-Turn</h3>
+<p>
+    Combine history management with streaming for a full conversation:
+</p>
+<pre><code>var history = new List&lt;ChatMessage&gt;();
+history.Add(new ChatMessage(ChatRole.User, "What is a linked list?"));
+
+var updates = new List&lt;ChatResponseUpdate&gt;();
+await foreach (var u in client.GetStreamingResponseAsync(history))
+{
+    Console.Write(u.Text);
+    updates.Add(u);
+}
+history.AddMessages(updates);
+
+history.Add(new ChatMessage(ChatRole.User, "How does it differ from an array?"));
+// ... repeat</code></pre>
+
+<h2>Full Example</h2>
+<pre><code>using Microsoft.Extensions.AI;
+using OpenAI;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp.ChatClient;
+
+/// &lt;summary&gt;
+/// Demonstrates IChatClient.GetStreamingResponseAsync:
+/// token-by-token streaming and streaming multi-turn conversation.
+/// Scenario: Programming concept explainer.
+/// &lt;/summary&gt;
+public static class StreamingChatDemo
+{
+    public static async Task RunAsync()
+    {
+        var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
+            ?? throw new InvalidOperationException("Set OPEN_AI_KEY environment variable.");
+
+        IChatClient client = new OpenAIClient(apiKey)
+            .GetChatClient("gpt-4o-mini")
+            .AsIChatClient();
+
+        Console.WriteLine("====== IChatClient — GetStreamingResponseAsync (Streaming) ======\n");
+
+        // Demo 1: Simple streaming — tokens printed as they arrive
+        Console.WriteLine("--- Demo 1: Simple Streaming ---");
+        Console.Write("A: ");
+        await foreach (ChatResponseUpdate update in
+            client.GetStreamingResponseAsync("Explain what a hash table is in 3 sentences."))
+        {
+            Console.Write(update.Text);
+        }
+        Console.WriteLine("\n");
+
+        // Demo 2: Streaming multi-turn — history updated from streamed updates
+        Console.WriteLine("--- Demo 2: Streaming Multi-Turn ---");
+        var history = new List&lt;ChatMessage&gt;();
+        string[] questions =
+        [
+            "What is a linked list?",
+            "How does it differ from an array?"
+        ];
+
+        foreach (var question in questions)
+        {
+            Console.WriteLine($"Q: {question}");
+            history.Add(new ChatMessage(ChatRole.User, question));
+
+            Console.Write("A: ");
+            var updates = new List&lt;ChatResponseUpdate&gt;();
+            await foreach (ChatResponseUpdate update in
+                client.GetStreamingResponseAsync(history))
+            {
+                Console.Write(update.Text);
+                updates.Add(update);
+            }
+            Console.WriteLine("\n");
+            history.AddMessages(updates);
+        }
+    }
+}</code></pre>
+
+<p>
+    <strong>Reference:</strong>
+    <a href="https://learn.microsoft.com/en-us/dotnet/ai/ichatclient">
+        Use the IChatClient interface — Microsoft Learn
+    </a>
+</p>
+
+</body>
+</html>
