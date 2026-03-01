@@ -1,3 +1,5 @@
 using MicrosoftAgentFrameworkLesson.ConsoleApp.TextToImage;
+using MicrosoftAgentFrameworkLesson.ConsoleApp.Tokenizers;
 
-await TextToImageDemo.RunAsync();
+//await TextToImageDemo.RunAsync();
+TokenizersDemo.RunAsync();
