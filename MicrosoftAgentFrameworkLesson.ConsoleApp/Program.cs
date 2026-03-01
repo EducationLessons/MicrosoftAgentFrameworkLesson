@@ -1,6 +1,3 @@
-using MicrosoftAgentFrameworkLesson.ConsoleApp.FunctionCalling;
+using MicrosoftAgentFrameworkLesson.ConsoleApp.TextToImage;
 
-
-//await InvalidToolInputDemo.RunAsync();
-
-InvalidToolInputDemo.RunAsync().Wait();
+await TextToImageDemo.RunAsync();
