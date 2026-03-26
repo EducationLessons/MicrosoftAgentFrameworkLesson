@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streaming and Structured Output with Microsoft.Extensions.AI</title>
+</head>
+<body>
+
+<h1>Streaming and Structured Output with Microsoft.Extensions.AI</h1>
+
+<p>
+    In this lesson you will learn two essential techniques for building responsive, production-ready
+    AI applications in .NET: <strong>streaming</strong> (displaying tokens as they arrive) and
+    <strong>structured output</strong> (getting strongly-typed objects instead of plain text).
+</p>
+
+<hr>
+
+<h2>Why Streaming Matters</h2>
+
+<p>
+    With <code>GetResponseAsync</code> the user stares at a blank screen until the entire response is
+    ready. For long answers this feels sluggish. <strong>Streaming</strong> lets you display each token
+    the moment it arrives &mdash; exactly like ChatGPT or Copilot.
+</p>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Regular</th><th>Streaming</th></tr>
+    <tr><td><code>GetResponseAsync</code></td><td><code>GetStreamingResponseAsync</code></td></tr>
+    <tr><td>Returns <code>ChatResponse</code></td><td>Returns <code>IAsyncEnumerable&lt;ChatResponseUpdate&gt;</code></td></tr>
+    <tr><td>Wait for full response</td><td>Process each token as it arrives</td></tr>
+    <tr><td>Simpler code</td><td>Better user experience</td></tr>
+</table>
+
+<hr>
+
+<h2>Part 1 &mdash; Streaming Responses</h2>
+
+<h3>Basic Streaming Pattern</h3>
+
+<p>
+    Replace <code>GetResponseAsync</code> with <code>GetStreamingResponseAsync</code> and iterate with
+    <code>await foreach</code>:
+</p>
+
+<pre><code>await foreach (ChatResponseUpdate update in
+    chatClient.GetStreamingResponseAsync(
+        "Create a 3-day travel itinerary for someone visiting Kyoto, Japan for the first time."))
+{
+    Console.Write(update.Text);
+}</code></pre>
+
+<p>
+    Each <code>ChatResponseUpdate</code> typically contains a single word or token. Writing it
+    immediately gives the user real-time feedback.
+</p>
+
+<h3>Streaming with Conversation History</h3>
+
+<p>
+    You can combine streaming with a message history list. Collect all updates, then call
+    <code>AddMessages</code> so the next turn includes the full context:
+</p>
+
+<pre><code>List&lt;ChatMessage&gt; travelChat = [
+    new(ChatRole.System,
+        "You are a seasoned travel guide. Give brief, practical advice.")
+];
+
+travelChat.Add(new(ChatRole.User, "What is the best way to get around Istanbul on a budget?"));
+
+List&lt;ChatResponseUpdate&gt; updates = [];
+await foreach (var update in chatClient.GetStreamingResponseAsync(travelChat))
+{
+    Console.Write(update.Text);
+    updates.Add(update);
+}
+
+// Merge streamed tokens into history
+travelChat.AddMessages(updates);</code></pre>
+
+<h3>Converting Updates to a Full Response</h3>
+
+<p>
+    Sometimes you need the complete <code>ChatResponse</code> object after streaming. Use
+    <code>ToChatResponse</code>:
+</p>
+
+<pre><code>List&lt;ChatResponseUpdate&gt; allUpdates = [];
+await foreach (var update in chatClient.GetStreamingResponseAsync(
+    "Name five must-try street foods in Bangkok, Thailand."))
+{
+    Console.Write(update.Text);
+    allUpdates.Add(update);
+}
+
+ChatResponse fullResponse = allUpdates.ToChatResponse();
+Console.WriteLine($"Collected {fullResponse.Messages.Count} message(s) from the stream.");</code></pre>
+
+<hr>
+
+<h2>Part 2 &mdash; Structured Output</h2>
+
+<p>
+    Plain text is flexible, but sometimes your code needs data in a specific shape &mdash; enums,
+    records, or lists. <code>Microsoft.Extensions.AI</code> provides
+    <code>GetResponseAsync&lt;T&gt;</code> which instructs the model to return JSON matching your type
+    and deserializes it automatically.
+</p>
+
+<h3>Enum Classification</h3>
+
+<p><strong>Step 1 &mdash; Define the type:</strong></p>
+
+<pre><code>public enum TripType
+{
+    Beach,
+    Mountain,
+    City,
+    Cultural,
+    Adventure
+}</code></pre>
+
+<p><strong>Step 2 &mdash; Request a typed response:</strong></p>
+
+<pre><code>string[] destinations = [
+    "Bali — famous for its beaches, surf spots and ocean sunsets.",
+    "Zurich — a walkable European city with museums, trams and lakeside cafés.",
+    "Machu Picchu — ancient Inca ruins perched high in the Andes mountains.",
+    "Marrakech — vibrant souks, riads, and centuries of Moroccan heritage.",
+    "Queenstown — bungee jumping, skydiving and jet-boat rides in New Zealand."
+];
+
+foreach (var dest in destinations)
+{
+    var result = await chatClient.GetResponseAsync&lt;TripType&gt;(
+        $"Classify this destination into a trip type: {dest}");
+    Console.WriteLine($"{dest.Split('—')[0].Trim()} → {result.Result}");
+}</code></pre>
+
+<p>Expected output:</p>
+<pre><code>Bali             → Beach
+Zurich           → City
+Machu Picchu     → Mountain
+Marrakech        → Cultural
+Queenstown       → Adventure</code></pre>
+
+<h3>Complex Structured Output with Records</h3>
+
+<p>For richer data define a <code>record</code>:</p>
+
+<pre><code>public record DestinationProfile(
+    string DestinationName,
+    TripType Category,
+    string BestSeason,
+    int EstimatedDailyCostUsd,
+    string[] TopAttractions
+);</code></pre>
+
+<pre><code>var profileResult = await chatClient.GetResponseAsync&lt;DestinationProfile&gt;(
+    "Create a travel profile for Reykjavik, Iceland.");
+
+var profile = profileResult.Result;
+Console.WriteLine($"Destination : {profile.DestinationName}");
+Console.WriteLine($"Category    : {profile.Category}");
+Console.WriteLine($"Best Season : {profile.BestSeason}");
+Console.WriteLine($"Daily Cost  : ${profile.EstimatedDailyCostUsd}");
+Console.WriteLine($"Attractions : {string.Join(", ", profile.TopAttractions)}");</code></pre>
+
+<p>Sample output:</p>
+<pre><code>Destination : Reykjavik
+Category    : Adventure
+Best Season : Summer (June–August)
+Daily Cost  : $180
+Attractions : Blue Lagoon, Hallgrímskirkja, Golden Circle</code></pre>
+
+<h3>Lists of Structured Items</h3>
+
+<p>You can request a <code>List&lt;T&gt;</code> just as easily:</p>
+
+<pre><code>public record PackingItem(
+    string Item,
+    string Reason,
+    bool Essential
+);
+
+var tripDescription = """
+    We are going on a week-long winter trek through the Scottish Highlands.
+    Expect rain, muddy trails, near-freezing temperatures at night,
+    and limited access to shops once we leave Fort William.
+    """;
+
+var packingResult = await chatClient.GetResponseAsync&lt;List&lt;PackingItem&gt;&gt;(
+    $"Generate a packing list for this trip: {tripDescription}");
+
+foreach (var item in packingResult.Result)
+{
+    var tag = item.Essential ? "ESSENTIAL" : "optional";
+    Console.WriteLine($"[{tag}] {item.Item} — {item.Reason}");
+}</code></pre>
+
+<p>Sample output:</p>
+<pre><code>[ESSENTIAL] Waterproof jacket       — Rain is near-constant in the Highlands
+[ESSENTIAL] Insulated sleeping bag  — Temperatures drop close to 0 °C
+[optional]  Trekking poles          — Helpful on muddy, uneven terrain</code></pre>
+
+<hr>
+
+<h2>Part 3 &mdash; Combining Streaming and Structured Output</h2>
+
+<p>
+    For the best of both worlds: stream a conversational response for real-time feedback,
+    then make a second structured-output call to extract machine-readable data.
+</p>
+
+<pre><code>// 1. Stream the travel recommendation
+StringBuilder streamed = new();
+await foreach (var update in chatClient.GetStreamingResponseAsync(
+    "Recommend a 5-day road trip route through Portugal."))
+{
+    Console.Write(update.Text);
+    streamed.Append(update.Text);
+}
+
+// 2. Extract structured stops from the streamed text
+var stopsResult = await chatClient.GetResponseAsync&lt;List&lt;DestinationProfile&gt;&gt;(
+    $"Extract each city/stop as a DestinationProfile: {streamed}");
+
+foreach (var stop in stopsResult.Result)
+{
+    Console.WriteLine($"  {stop.DestinationName} ({stop.Category}) — " +
+                      $"{string.Join(", ", stop.TopAttractions)}");
+}</code></pre>
+
+<hr>
+
+<h2>ChatOptions &mdash; Fine-Tuning Responses</h2>
+
+<p>
+    Both streaming and structured output accept a <code>ChatOptions</code> parameter for additional
+    control:
+</p>
+
+<pre><code>var options = new ChatOptions
+{
+    Temperature = 0.2f,   // Lower = more deterministic
+    MaxOutputTokens = 150
+};
+
+await foreach (var update in chatClient.GetStreamingResponseAsync(
+    "Give three safety tips for solo travelers in South America.", options))
+{
+    Console.Write(update.Text);
+}</code></pre>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Property</th><th>Purpose</th></tr>
+    <tr><td><code>Temperature</code></td><td>Controls randomness (0–2). Lower = more focused.</td></tr>
+    <tr><td><code>MaxOutputTokens</code></td><td>Limits response length.</td></tr>
+    <tr><td><code>TopP</code></td><td>Alternative to temperature for controlling randomness.</td></tr>
+    <tr><td><code>ModelId</code></td><td>Override the default model.</td></tr>
+</table>
+
+<hr>
+
+<h2>Summary</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Concept</th><th>Key Takeaway</th></tr>
+    <tr><td>Streaming</td><td>Display tokens as they arrive for a responsive UX.</td></tr>
+    <tr><td><code>IAsyncEnumerable</code></td><td>C# pattern for async streams of data.</td></tr>
+    <tr><td><code>ToChatResponse</code></td><td>Convert stream updates into a complete response object.</td></tr>
+    <tr><td>Structured Output</td><td>Get strongly-typed objects instead of plain text.</td></tr>
+    <tr><td>Record Types</td><td>Ideal for defining output schemas the model must follow.</td></tr>
+</table>
+
+<hr>
+
+<h2>Full Example</h2>
+
+<pre><code>using System.Text;
+using Microsoft.Extensions.AI;
+using OpenAI;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp;
+
+// ── Structured-output types ─────────────────────────────
+
+public enum TripType
+{
+    Beach,
+    Mountain,
+    City,
+    Cultural,
+    Adventure
+}
+
+public record DestinationProfile(
+    string DestinationName,
+    TripType Category,
+    string BestSeason,
+    int EstimatedDailyCostUsd,
+    string[] TopAttractions
+);
+
+public record PackingItem(
+    string Item,
+    string Reason,
+    bool Essential
+);
+
+// ── Demo class ──────────────────────────────────────────
+
+public static class StreamingAndStructuredOutputDemo
+{
+    public static async Task RunAsync()
+    {
+        // 1. Retrieve API key from environment
+        var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY");
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            Console.WriteLine("Please set the OPEN_AI_KEY environment variable.");
+            return;
+        }
+
+        // 2. Create an IChatClient
+        IChatClient chatClient = new OpenAIClient(apiKey)
+            .GetChatClient("gpt-4o-mini")
+            .AsIChatClient();
+
+        // ══════════════════════════════════════════════
+        // PART 1 — Streaming Responses
+        // ══════════════════════════════════════════════
+        Console.WriteLine("═══ Part 1: Streaming a Travel Itinerary ═══\n");
+
+        await foreach (ChatResponseUpdate update in
+            chatClient.GetStreamingResponseAsync(
+                "Create a 3-day travel itinerary for someone visiting Kyoto, Japan for the first time. Be concise."))
+        {
+            Console.Write(update.Text);
+        }
+        Console.WriteLine("\n");
+
+        // Streaming with conversation history
+        Console.WriteLine("═══ Part 1b: Streaming Chat with History ═══\n");
+
+        List&lt;ChatMessage&gt; travelChat =
+        [
+            new(ChatRole.System,
+                "You are a seasoned travel guide. Give brief, practical advice. " +
+                "Limit answers to three sentences maximum.")
+        ];
+
+        string[] travelerQuestions =
+        [
+            "What is the best way to get around Istanbul on a budget?",
+            "Any hidden gems the tourists usually miss there?"
+        ];
+
+        foreach (var question in travelerQuestions)
+        {
+            Console.WriteLine($"Traveler: {question}");
+            travelChat.Add(new(ChatRole.User, question));
+
+            List&lt;ChatResponseUpdate&gt; updates = [];
+            Console.Write("Guide: ");
+            await foreach (var update in chatClient.GetStreamingResponseAsync(travelChat))
+            {
+                Console.Write(update.Text);
+                updates.Add(update);
+            }
+            Console.WriteLine("\n");
+
+            travelChat.AddMessages(updates);
+        }
+
+        // Converting stream updates to a full ChatResponse
+        Console.WriteLine("═══ Part 1c: ToChatResponse ═══\n");
+
+        List&lt;ChatResponseUpdate&gt; allUpdates = [];
+        await foreach (var update in chatClient.GetStreamingResponseAsync(
+            "Name five must-try street foods in Bangkok, Thailand."))
+        {
+            Console.Write(update.Text);
+            allUpdates.Add(update);
+        }
+
+        ChatResponse fullResponse = allUpdates.ToChatResponse();
+        Console.WriteLine($"\n\n→ Collected {fullResponse.Messages.Count} message(s) from the stream.\n");
+
+        // ══════════════════════════════════════════════
+        // PART 2 — Structured Output
+        // ══════════════════════════════════════════════
+
+        // 2a — Enum classification
+        Console.WriteLine("═══ Part 2a: Trip Type Classification ═══\n");
+
+        string[] destinations =
+        [
+            "Bali — famous for its beaches, surf spots and ocean sunsets.",
+            "Zurich — a walkable European city with museums, trams and lakeside cafés.",
+            "Machu Picchu — ancient Inca ruins perched high in the Andes mountains.",
+            "Marrakech — vibrant souks, riads, and centuries of Moroccan heritage.",
+            "Queenstown — bungee jumping, skydiving and jet-boat rides in New Zealand."
+        ];
+
+        foreach (var dest in destinations)
+        {
+            var result = await chatClient.GetResponseAsync&lt;TripType&gt;(
+                $"Classify this destination into a trip type: {dest}");
+            Console.WriteLine($"{dest.Split('—')[0].Trim(),-16} → {result.Result}");
+        }
+
+        // 2b — Complex record
+        Console.WriteLine("\n═══ Part 2b: Destination Profile ═══\n");
+
+        var profileResult = await chatClient.GetResponseAsync&lt;DestinationProfile&gt;(
+            "Create a travel profile for Reykjavik, Iceland. " +
+            "Include destination name, category, best season, estimated daily cost in USD, and top 3 attractions.");
+
+        var profile = profileResult.Result;
+        Console.WriteLine($"Destination : {profile.DestinationName}");
+        Console.WriteLine($"Category    : {profile.Category}");
+        Console.WriteLine($"Best Season : {profile.BestSeason}");
+        Console.WriteLine($"Daily Cost  : ${profile.EstimatedDailyCostUsd}");
+        Console.WriteLine($"Attractions : {string.Join(", ", profile.TopAttractions)}");
+
+        // 2c — List of structured items
+        Console.WriteLine("\n═══ Part 2c: Packing List Extraction ═══\n");
+
+        var tripDescription = """
+            We are going on a week-long winter trek through the Scottish Highlands.
+            Expect rain, muddy trails, near-freezing temperatures at night,
+            and limited access to shops once we leave Fort William.
+            """;
+
+        var packingResult = await chatClient.GetResponseAsync&lt;List&lt;PackingItem&gt;&gt;(
+            $"Generate a packing list for this trip: {tripDescription}");
+
+        foreach (var item in packingResult.Result)
+        {
+            var tag = item.Essential ? "ESSENTIAL" : "optional";
+            Console.WriteLine($"[{tag,-9}] {item.Item,-28} — {item.Reason}");
+        }
+
+        // ══════════════════════════════════════════════
+        // PART 3 — Combining Streaming + Structured Output
+        // ══════════════════════════════════════════════
+        Console.WriteLine("\n═══ Part 3: Stream then Structure ═══\n");
+
+        Console.WriteLine("Streaming a travel recommendation...\n");
+        StringBuilder streamed = new();
+        await foreach (var update in chatClient.GetStreamingResponseAsync(
+            "Recommend a 5-day road trip route through Portugal. Mention cities, driving times and highlights."))
+        {
+            Console.Write(update.Text);
+            streamed.Append(update.Text);
+        }
+
+        Console.WriteLine("\n\nExtracting structured stops...\n");
+
+        var stopsResult = await chatClient.GetResponseAsync&lt;List&lt;DestinationProfile&gt;&gt;(
+            $"Extract each city/stop from this road trip as a DestinationProfile: {streamed}");
+
+        foreach (var stop in stopsResult.Result)
+        {
+            Console.WriteLine($"  {stop.DestinationName} ({stop.Category}) — {string.Join(", ", stop.TopAttractions)}");
+        }
+
+        // ══════════════════════════════════════════════
+        // ChatOptions — Fine-tuning
+        // ══════════════════════════════════════════════
+        Console.WriteLine("\n═══ Bonus: ChatOptions ═══\n");
+
+        var options = new ChatOptions
+        {
+            Temperature = 0.2f,
+            MaxOutputTokens = 150
+        };
+
+        await foreach (var update in chatClient.GetStreamingResponseAsync(
+            "Give three safety tips for solo travelers in South America.", options))
+        {
+            Console.Write(update.Text);
+        }
+        Console.WriteLine();
+    }
+}</code></pre>
+
+<p>
+    <strong>Reference:</strong>
+    <a href="https://github.com/microsoft/Generative-AI-for-beginners-dotnet/blob/main/02-GenerativeAITechniques/02-streaming-structured-output.md">
+        Streaming and Structured Output — Generative AI for Beginners (.NET)
+    </a>
+</p>
+
+</body>
+</html>

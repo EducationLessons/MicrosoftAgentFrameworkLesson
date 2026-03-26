@@ -1,3 +1,3 @@
 ﻿using MicrosoftAgentFrameworkLesson.ConsoleApp;
 
-await TextCompletionsAndChatDemo.RunAsync();
+await StreamingAndStructuredOutputDemo.RunAsync();
