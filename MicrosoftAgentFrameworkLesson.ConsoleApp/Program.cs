@@ -1,3 +1,3 @@
 ﻿using MicrosoftAgentFrameworkLesson.ConsoleApp;
 
-await StreamingAndStructuredOutputDemo.RunAsync();
+await MiddlewarePipelineDemo.RunAsync();
