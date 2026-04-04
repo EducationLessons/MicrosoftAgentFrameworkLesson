@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Embeddings and Semantic Search with Microsoft.Extensions.AI</title>
+</head>
+<body>
+
+<h1>Embeddings and Semantic Search with Microsoft.Extensions.AI</h1>
+
+<p>
+    In this lesson you will learn how AI represents text meaning as numbers, how to measure the
+    similarity between those numbers, and how to build a semantic search system that finds results
+    by <em>intent</em> rather than exact keyword matching &mdash; all using
+    <code>Microsoft.Extensions.AI</code> and <code>Microsoft.Extensions.VectorData</code>.
+</p>
+
+<p>
+    The running example is a <strong>software consulting firm's internal knowledge base</strong>. The
+    firm's consultants need to find relevant technical articles quickly. A keyword search for
+    "separating reads from writes" would miss an article titled "Introduction to CQRS Pattern"
+    even though they mean the same thing. Semantic search solves this.
+</p>
+
+<hr>
+
+<h2>Part 1 &mdash; What Is an Embedding?</h2>
+
+<p>
+    An <strong>embedding</strong> is a fixed-length array of floating-point numbers that represents the
+    <em>meaning</em> of a piece of text. An AI model produces this array by projecting the text into a
+    high-dimensional space where similar meanings end up geometrically close to each other.
+</p>
+
+<pre><code>"CQRS separates read and write models" → [0.12, -0.45, 0.89, 0.23, -0.67, ...]
+"segregating queries from commands"    → [0.11, -0.43, 0.91, 0.25, -0.66, ...]  ← close!
+"quarterly report for finance team"   → [-0.34, 0.67, -0.12, 0.88,  0.02, ...]  ← far away</code></pre>
+
+<p>
+    Text-embedding models such as <code>text-embedding-3-small</code> output 1 536-dimensional vectors.
+    You do not need to understand the individual numbers; the model has learned that texts with related
+    meanings produce vectors that are numerically similar.
+</p>
+
+<h3>The <code>IEmbeddingGenerator</code> Interface</h3>
+
+<p>
+    <code>Microsoft.Extensions.AI</code> defines <code>IEmbeddingGenerator&lt;TInput, TEmbedding&gt;</code>
+    as the vendor-neutral abstraction for any embedding model. The OpenAI implementation is provided by the
+    <code>Microsoft.Extensions.AI.OpenAI</code> package:
+</p>
+
+<pre><code>IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; embeddingGenerator =
+    new OpenAIClient(apiKey)
+        .GetEmbeddingClient("text-embedding-3-small")
+        .AsIEmbeddingGenerator();</code></pre>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Call</th><th>Purpose</th></tr>
+    <tr><td><code>new OpenAIClient(apiKey)</code></td><td>Authenticates with the OpenAI API</td></tr>
+    <tr><td><code>.GetEmbeddingClient("text-embedding-3-small")</code></td><td>Selects the embedding model</td></tr>
+    <tr><td><code>.AsIEmbeddingGenerator()</code></td><td>Wraps it behind the standard interface</td></tr>
+</table>
+
+<h3>Generating a Single Embedding</h3>
+
+<pre><code>var embeddings = await embeddingGenerator.GenerateAsync(["CQRS separates read and write models"]);
+Console.WriteLine(embeddings[0].Vector.Length); // 1536</code></pre>
+
+<h3>Generating Embeddings in Bulk</h3>
+
+<p>
+    Send a batch of strings in one call to minimize round trips to the API:
+</p>
+
+<pre><code>string[] summaries = [
+    "CQRS separates read and write models ...",
+    "Event sourcing stores immutable events ...",
+    "REST API design covers resource naming ..."
+];
+
+var embeddings = await embeddingGenerator.GenerateAsync(summaries);</code></pre>
+
+<p>
+    The method returns a list where <code>embeddings[i]</code> corresponds to <code>summaries[i]</code>.
+    Each <code>Embedding&lt;float&gt;</code> exposes its numerical data through the
+    <code>Vector</code> property (<code>ReadOnlyMemory&lt;float&gt;</code>).
+</p>
+
+<hr>
+
+<h2>Part 2 &mdash; Measuring Similarity with Cosine Similarity</h2>
+
+<p>
+    Two embedding vectors are compared using <strong>cosine similarity</strong>, which measures the
+    angle between them. The formula returns a value between &minus;1 and 1:
+</p>
+
+<ul>
+    <li><strong>1.0</strong> &mdash; identical meaning</li>
+    <li><strong>0.0</strong> &mdash; unrelated</li>
+    <li><strong>&minus;1.0</strong> &mdash; opposite meaning</li>
+</ul>
+
+<p>The implementation in C# works directly on the <code>Span&lt;float&gt;</code> to avoid allocations:</p>
+
+<pre><code>static float CosineSimilarity(ReadOnlyMemory&lt;float&gt; a, ReadOnlyMemory&lt;float&gt; b)
+{
+    var spanA = a.Span;
+    var spanB = b.Span;
+
+    float dot = 0, normA = 0, normB = 0;
+    for (int i = 0; i &lt; spanA.Length; i++)
+    {
+        dot   += spanA[i] * spanB[i];
+        normA += spanA[i] * spanA[i];
+        normB += spanB[i] * spanB[i];
+    }
+
+    return dot / (MathF.Sqrt(normA) * MathF.Sqrt(normB));
+}</code></pre>
+
+<h3>Manual Ranked Search</h3>
+
+<p>
+    With embeddings and the cosine similarity function in hand, you can rank every article
+    in the knowledge base against a consultant's query:
+</p>
+
+<pre><code>const string consultantQuery =
+    "how to separate reading data from writing data in large applications";
+
+var queryVector = await embeddingGenerator.GenerateVectorAsync(consultantQuery);
+
+var ranked = ArticleData
+    .Zip(embeddings)
+    .Select(pair =&gt; (Article: pair.First, Score: CosineSimilarity(queryVector, pair.Second.Vector)))
+    .OrderByDescending(r =&gt; r.Score)
+    .ToList();</code></pre>
+
+<p>Expected output:</p>
+
+<pre><code>Consultant query: "how to separate reading data from writing data in large applications"
+
+Top 3 matches:
+  [0.891] Introduction to CQRS Pattern  (Architecture)
+  [0.823] Event Sourcing in Distributed Systems  (Architecture)
+  [0.761] Domain-Driven Design Aggregates  (Architecture)</code></pre>
+
+<p>
+    Notice that none of the query words appear in the article titles, yet the correct articles surface
+    at the top because the model has encoded their shared conceptual territory.
+</p>
+
+<hr>
+
+<h2>Part 3 &mdash; Storing Embeddings in an InMemoryVectorStore</h2>
+
+<p>
+    Recomputing embeddings for every search is wasteful. A <strong>vector store</strong> persists
+    embeddings alongside the original data and uses optimised algorithms to retrieve the nearest
+    neighbours quickly.
+</p>
+
+<p>
+    <code>Microsoft.SemanticKernel.Connectors.InMemory</code> provides <code>InMemoryVectorStore</code>,
+    which is ideal for development and learning before switching to a production store such as Azure AI
+    Search or Qdrant.
+</p>
+
+<h3>Defining the Data Model</h3>
+
+<p>
+    Annotate a plain C# class with attributes from <code>Microsoft.Extensions.VectorData</code>:
+</p>
+
+<pre><code>public class KnowledgeArticle
+{
+    [VectorStoreKey]
+    public int Id { get; set; }
+
+    [VectorStoreData]
+    public string Title { get; set; } = string.Empty;
+
+    [VectorStoreData]
+    public string Summary { get; set; } = string.Empty;
+
+    [VectorStoreData]
+    public string Category { get; set; } = string.Empty;
+
+    [VectorStoreVector(1536)]
+    public ReadOnlyMemory&lt;float&gt; Embedding { get; set; }
+}</code></pre>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Attribute</th><th>Purpose</th></tr>
+    <tr><td><code>[VectorStoreKey]</code></td><td>Unique identifier for the record</td></tr>
+    <tr><td><code>[VectorStoreData]</code></td><td>Searchable / filterable text field</td></tr>
+    <tr><td><code>[VectorStoreVector(1536)]</code></td><td>The embedding vector (1 536 dimensions)</td></tr>
+</table>
+
+<h3>Creating and Populating the Collection</h3>
+
+<pre><code>var vectorStore = new InMemoryVectorStore();
+var collection  = vectorStore.GetCollection&lt;int, KnowledgeArticle&gt;("articles");
+await collection.EnsureCollectionExistsAsync();
+
+for (int i = 0; i &lt; ArticleData.Length; i++)
+{
+    var (id, title, summary, category) = ArticleData[i];
+    await collection.UpsertAsync(new KnowledgeArticle
+    {
+        Id        = id,
+        Title     = title,
+        Summary   = summary,
+        Category  = category,
+        Embedding = embeddings[i].Vector,   // pre-computed above
+    });
+}</code></pre>
+
+<h3>Searching the Collection</h3>
+
+<pre><code>string query = "automating software delivery and reducing manual deployments";
+
+var qVector = await embeddingGenerator.GenerateVectorAsync(query);
+var results = collection.SearchAsync(qVector, top: 2);
+
+await foreach (var hit in results)
+{
+    Console.WriteLine($"[{hit.Score:F3}] {hit.Record.Title}  ({hit.Record.Category})");
+}</code></pre>
+
+<p>Expected output:</p>
+
+<pre><code>Query: "automating software delivery and reducing manual deployments"
+  [0.872] GitHub Actions CI/CD Pipelines  (DevOps)
+  [0.798] Kubernetes Horizontal Pod Autoscaling  (DevOps)</code></pre>
+
+<p>
+    The query mentions neither "GitHub" nor "Kubernetes", yet both DevOps articles rank highly because
+    the embedding model associates automated delivery with those technologies.
+</p>
+
+<hr>
+
+<h2>Part 4 &mdash; Production Vector Stores</h2>
+
+<p>
+    <code>InMemoryVectorStore</code> is ephemeral &mdash; data is lost when the process stops. For
+    production use, swap it for a persistent provider. The client code stays identical because all
+    providers implement the same <code>IVectorStore</code> abstraction.
+</p>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Provider</th><th>Package</th><th>Best For</th></tr>
+    <tr><td>Azure AI Search</td><td><code>Microsoft.Extensions.VectorData.AzureAISearch</code></td><td>Enterprise full-text + vector search</td></tr>
+    <tr><td>Qdrant</td><td><code>Microsoft.SemanticKernel.Connectors.Qdrant</code></td><td>High-performance dedicated vector DB</td></tr>
+    <tr><td>PostgreSQL + pgvector</td><td><code>Microsoft.SemanticKernel.Connectors.Postgres</code></td><td>SQL workflows with vector capabilities</td></tr>
+    <tr><td>Redis</td><td><code>Microsoft.SemanticKernel.Connectors.Redis</code></td><td>Low-latency caching scenarios</td></tr>
+</table>
+
+<pre><code>// Switch from in-memory to Qdrant by changing one line:
+// var vectorStore = new InMemoryVectorStore();
+var vectorStore = new QdrantVectorStore(new QdrantClient("localhost", 6333));
+
+// Everything below stays the same
+var collection = vectorStore.GetCollection&lt;int, KnowledgeArticle&gt;("articles");</code></pre>
+
+<hr>
+
+<h2>Review &mdash; What You Learned</h2>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Concept</th><th>Description</th></tr>
+    <tr><td>Embedding</td><td>A vector of floats that encodes the meaning of text</td></tr>
+    <tr><td><code>IEmbeddingGenerator</code></td><td>Vendor-neutral .NET interface for embedding models</td></tr>
+    <tr><td>Cosine similarity</td><td>Measure of angle between two vectors; 1.0 = identical meaning</td></tr>
+    <tr><td><code>VectorStoreVector</code></td><td>Attribute that marks the embedding property on a data model</td></tr>
+    <tr><td><code>InMemoryVectorStore</code></td><td>Development-friendly vector store; swap for a persistent provider in production</td></tr>
+    <tr><td>Semantic search</td><td>Find by intent and meaning, not by matching keywords</td></tr>
+</table>
+
+<hr>
+
+<h2>Full Example</h2>
+
+<p>
+    The complete source code for the demo &mdash; a consulting firm knowledge base with three parts
+    (bulk embedding generation, manual cosine similarity ranking, and <code>InMemoryVectorStore</code>
+    semantic search):
+</p>
+
+<pre><code>using Microsoft.Extensions.AI;
+using Microsoft.Extensions.VectorData;
+using Microsoft.SemanticKernel.Connectors.InMemory;
+using OpenAI;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp;
+
+// -- Data model stored in the vector store ----------------
+
+public class KnowledgeArticle
+{
+    [VectorStoreKey]
+    public int Id { get; set; }
+
+    [VectorStoreData]
+    public string Title { get; set; } = string.Empty;
+
+    [VectorStoreData]
+    public string Summary { get; set; } = string.Empty;
+
+    [VectorStoreData]
+    public string Category { get; set; } = string.Empty;
+
+    [VectorStoreVector(1536)]
+    public ReadOnlyMemory&lt;float&gt; Embedding { get; set; }
+}
+
+// -- Demo class -------------------------------------------
+
+public static class EmbeddingsSemanticSearchDemo
+{
+    // Consulting firm knowledge base -- articles without embeddings yet
+    private static readonly (int Id, string Title, string Summary, string Category)[] ArticleData =
+    [
+        (1,
+            "Introduction to CQRS Pattern",
+            "Command Query Responsibility Segregation separates read and write operations into distinct models, improving scalability and maintainability in complex business domains.",
+            "Architecture"),
+        (2,
+            "Event Sourcing in Distributed Systems",
+            "Event sourcing stores every change as an immutable event rather than overwriting state, enabling complete audit trails, temporal queries, and full event replay.",
+            "Architecture"),
+        (3,
+            "Designing RESTful HTTP APIs",
+            "Effective REST API design covers resource naming conventions, HTTP verb semantics, status code usage, pagination strategies, and versioning for long-lived interfaces.",
+            "API Design"),
+        (4,
+            "PostgreSQL Index Optimization",
+            "Choosing the right index type -- B-tree, GiST, GIN, or BRIN -- and reading query plans can dramatically cut execution time and improve database throughput.",
+            "Database"),
+        (5,
+            "GitHub Actions CI/CD Pipelines",
+            "Automating build, test, and deployment pipelines with GitHub Actions reduces human error and increases delivery frequency, enabling trunk-based development at scale.",
+            "DevOps"),
+        (6,
+            "Domain-Driven Design Aggregates",
+            "Aggregates are transactional consistency boundaries that group related entities under a single aggregate root, enforcing business invariants and isolating domain logic.",
+            "Architecture"),
+        (7,
+            "Kubernetes Horizontal Pod Autoscaling",
+            "HPA automatically adjusts pod replica counts based on real-time CPU utilization or custom Prometheus metrics so services scale to meet unpredictable traffic demand.",
+            "DevOps"),
+        (8,
+            "OAuth 2.0 and Token-Based Authorization",
+            "OAuth 2.0 delegates limited resource access through short-lived access tokens and refresh tokens, decoupling identity from API security without sharing passwords.",
+            "Security"),
+    ];
+
+    public static async Task RunAsync()
+    {
+        var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY");
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            Console.WriteLine("Please set the OPEN_AI_KEY environment variable.");
+            return;
+        }
+
+        // Create the embedding generator using the OpenAI text-embedding-3-small model
+        IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; embeddingGenerator =
+            new OpenAIClient(apiKey)
+                .GetEmbeddingClient("text-embedding-3-small")
+                .AsIEmbeddingGenerator();
+
+        // =============================================
+        // PART 1 -- Generate Embeddings for All Articles
+        // =============================================
+        Console.WriteLine("=== Part 1: Generating Embeddings ===\n");
+
+        var summaries = ArticleData.Select(a =&gt; a.Summary).ToArray();
+        var embeddings = await embeddingGenerator.GenerateAsync(summaries);
+
+        Console.WriteLine($"Generated {embeddings.Count} embeddings from article summaries.");
+        Console.WriteLine($"Each embedding vector has {embeddings[0].Vector.Length} dimensions.\n");
+
+        // =============================================
+        // PART 2 -- Manual Cosine Similarity Search
+        // =============================================
+        Console.WriteLine("=== Part 2: Cosine Similarity Search ===\n");
+
+        const string consultantQuery =
+            "how to separate reading data from writing data in large applications";
+
+        Console.WriteLine($"Consultant query: \"{consultantQuery}\"\n");
+
+        var queryVector = await embeddingGenerator.GenerateVectorAsync(consultantQuery);
+
+        var ranked = ArticleData
+            .Zip(embeddings)
+            .Select(pair =&gt; (Article: pair.First, Score: CosineSimilarity(queryVector, pair.Second.Vector)))
+            .OrderByDescending(r =&gt; r.Score)
+            .ToList();
+
+        Console.WriteLine("Top 3 matches:");
+        foreach (var (article, score) in ranked.Take(3))
+        {
+            Console.WriteLine($"  [{score:F3}] {article.Title}  ({article.Category})");
+        }
+
+        // =============================================
+        // PART 3 -- InMemoryVectorStore Semantic Search
+        // =============================================
+        Console.WriteLine("\n=== Part 3: InMemoryVectorStore Search ===\n");
+
+        var vectorStore = new InMemoryVectorStore();
+        var collection  = vectorStore.GetCollection&lt;int, KnowledgeArticle&gt;("articles");
+        await collection.EnsureCollectionExistsAsync();
+
+        // Populate the store with articles + their pre-computed embeddings
+        for (int i = 0; i &lt; ArticleData.Length; i++)
+        {
+            var (id, title, summary, category) = ArticleData[i];
+            await collection.UpsertAsync(new KnowledgeArticle
+            {
+                Id        = id,
+                Title     = title,
+                Summary   = summary,
+                Category  = category,
+                Embedding = embeddings[i].Vector,
+            });
+        }
+
+        Console.WriteLine("Knowledge base indexed. Running consultant queries...\n");
+
+        string[] queries =
+        [
+            "automating software delivery and reducing manual deployments",
+            "protecting APIs from unauthorized access using tokens",
+            "speeding up slow database queries with better indexing",
+        ];
+
+        foreach (var query in queries)
+        {
+            var qVector = await embeddingGenerator.GenerateVectorAsync(query);
+            var results = collection.SearchAsync(qVector, top: 2);
+
+            Console.WriteLine($"Query: \"{query}\"");
+            await foreach (var hit in results)
+            {
+                Console.WriteLine($"  [{hit.Score:F3}] {hit.Record.Title}  ({hit.Record.Category})");
+            }
+            Console.WriteLine();
+        }
+    }
+
+    // -- Cosine similarity helper ----------------------
+
+    private static float CosineSimilarity(ReadOnlyMemory&lt;float&gt; a, ReadOnlyMemory&lt;float&gt; b)
+    {
+        var spanA = a.Span;
+        var spanB = b.Span;
+
+        float dot = 0, normA = 0, normB = 0;
+        for (int i = 0; i &lt; spanA.Length; i++)
+        {
+            dot   += spanA[i] * spanB[i];
+            normA += spanA[i] * spanA[i];
+            normB += spanB[i] * spanB[i];
+        }
+
+        return dot / (MathF.Sqrt(normA) * MathF.Sqrt(normB));
+    }
+}</code></pre>
+
+<p>Entry point in <code>Program.cs</code>:</p>
+
+<pre><code>using MicrosoftAgentFrameworkLesson.ConsoleApp;
+
+await EmbeddingsSemanticSearchDemo.RunAsync();</code></pre>
+
+<hr>
+
+<p>
+    Reference:
+    <a href="https://github.com/microsoft/Generative-AI-for-beginners-dotnet/blob/main/03-AIPatternsAndApplications/01-embeddings-semantic-search.md">
+        Embeddings and Semantic Search &mdash; Generative AI for Beginners .NET
+    </a>
+</p>
+
+</body>
+</html>

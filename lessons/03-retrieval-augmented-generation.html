@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lesson 3: Retrieval-Augmented Generation (RAG)</title>
+</head>
+<body>
+
+<h1>Lesson 3: Retrieval-Augmented Generation (RAG)</h1>
+
+<p>
+In this lesson you will learn how to ground AI responses in your own data so that answers are
+accurate, current, and relevant to your specific domain — even when that information was never
+part of the model's training set.
+</p>
+
+<hr>
+
+<h2>The Knowledge Problem</h2>
+
+<p>Language models are trained on a fixed snapshot of the world. They cannot know about:</p>
+
+<ul>
+  <li>Your organisation's internal documents and policies</li>
+  <li>Events that occurred after their training cut-off</li>
+  <li>Private data they were never trained on</li>
+  <li>Domain-specific knowledge unique to your business</li>
+</ul>
+
+<p>
+<strong>Retrieval-Augmented Generation (RAG)</strong> solves this by fetching relevant documents
+from a knowledge base at query time and injecting them into the prompt before asking the model to
+answer.
+</p>
+
+<hr>
+
+<h2>Part 1: How RAG Works</h2>
+
+<p>RAG has two main phases that execute every time a user asks a question.</p>
+
+<h3>Phase 1 — Retrieve</h3>
+<p>
+The user's question is converted into an embedding vector.
+That vector is compared against a pre-built index of document embeddings.
+The most semantically similar documents are returned.
+</p>
+
+<h3>Phase 2 — Augment and Generate</h3>
+<p>
+The retrieved documents are inserted into the system prompt as context.
+The chat model reads the question together with that context and generates a grounded answer.
+</p>
+
+<h3>The RAG Flow</h3>
+
+<pre>
+User Question: "How do I cancel my gym membership?"
+        |
+        v
+1. RETRIEVE
+   - Embed the question  (text-embedding-3-small)
+   - Search the vector store  (top-K nearest neighbours)
+   - Return matching documents
+
+        |
+        v
+2. AUGMENT
+   - System: "Answer using ONLY the context below"
+   - Context: [retrieved documents injected here]
+   - User: original question
+
+        |
+        v
+3. GENERATE
+   - Chat model reads context + question
+   - Produces a grounded, accurate answer
+
+        |
+        v
+Answer: "Members may cancel by submitting a written
+         request 30 days in advance..."
+</pre>
+
+<hr>
+
+<h2>Part 2: Building a RAG System</h2>
+
+<p>
+Our demo uses a <strong>fitness center member portal</strong> as its domain — completely
+separate from the standard customer-support examples you see in tutorials.
+</p>
+
+<h3>Step 1 — Define the Data Model</h3>
+
+<p>
+Decorate a plain C# class with attributes from <code>Microsoft.Extensions.VectorData</code>.
+</p>
+
+<pre><code>public class FitnessFaq
+{
+    [VectorStoreKey]
+    public string DocId { get; set; } = string.Empty;
+
+    [VectorStoreData]
+    public string Title { get; set; } = string.Empty;
+
+    [VectorStoreData]
+    public string Content { get; set; } = string.Empty;
+
+    [VectorStoreData]
+    public string Category { get; set; } = string.Empty;
+
+    [VectorStoreVector(1536)]           // dimensions must match your embedding model
+    public ReadOnlyMemory&lt;float&gt; Embedding { get; set; }
+}
+</code></pre>
+
+<ul>
+  <li><code>[VectorStoreKey]</code> — the unique identifier for each document</li>
+  <li><code>[VectorStoreData]</code> — plain metadata stored alongside the vector</li>
+  <li><code>[VectorStoreVector(1536)]</code> — the embedding field; dimension must match the model
+      (<code>text-embedding-3-small</code> produces 1536-dimensional vectors)</li>
+</ul>
+
+<h3>Step 2 — Set Up the Services</h3>
+
+<pre><code>var openAiClient = new OpenAIClient(apiKey);
+
+// Embedding generator — converts text to vectors
+IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; embeddingGenerator =
+    openAiClient.GetEmbeddingClient("text-embedding-3-small")
+        .AsIEmbeddingGenerator();
+
+// Chat client — generates the final answer
+IChatClient chatClient =
+    openAiClient.GetChatClient("gpt-4o-mini")
+        .AsIChatClient();
+
+// In-memory vector store — index + search documents
+var vectorStore = new InMemoryVectorStore();
+var collection  = vectorStore.GetCollection&lt;string, FitnessFaq&gt;("fitness-kb");
+await collection.EnsureCollectionExistsAsync();
+</code></pre>
+
+<p>
+<code>IEmbeddingGenerator</code> and <code>IChatClient</code> are provider-neutral interfaces
+from <code>Microsoft.Extensions.AI</code>.
+Swapping from OpenAI to Azure OpenAI or a local Ollama model only requires changing the
+construction code — the rest of the RAG pipeline is identical.
+</p>
+
+<h3>Step 3 — Populate the Knowledge Base</h3>
+
+<pre><code>foreach (var doc in KnowledgeBase)
+{
+    var embedding = await embeddingGenerator.GenerateVectorAsync(doc.Content);
+    await collection.UpsertAsync(new FitnessFaq
+    {
+        DocId     = doc.DocId,
+        Title     = doc.Title,
+        Category  = doc.Category,
+        Content   = doc.Content,
+        Embedding = embedding
+    });
+    Console.WriteLine($"Indexed: [{doc.Category}] {doc.Title}");
+}
+</code></pre>
+
+<p>
+Each document's <em>content text</em> is embedded and stored alongside its metadata.
+This index step happens once (at application start, or as a background job when
+documents are added or updated).
+</p>
+
+<h3>Step 4 — Retrieve Relevant Documents</h3>
+
+<pre><code>var queryVector = await embeddingGenerator.GenerateVectorAsync(question);
+var hits = collection.SearchAsync(queryVector, top: 2);
+
+var docs = new List&lt;FitnessFaq&gt;();
+await foreach (var hit in hits)
+    docs.Add(hit.Record);
+</code></pre>
+
+<p>
+<code>SearchAsync</code> returns the <code>top</code> documents whose embedding vectors are
+closest to the query vector (cosine distance by default).
+</p>
+
+<h3>Step 5 — Build the Augmented Prompt</h3>
+
+<pre><code>var contextBlock = string.Join("\n\n", docs.Select(d =&gt;
+    $"### {d.Title}\n{d.Content}"));
+
+var prompt = $"""
+    You are a helpful fitness center staff assistant.
+    Answer the member's question using ONLY the information provided in the context below.
+    If the answer is not covered in the context, respond with:
+    "I don't have that information — please ask our front desk team."
+
+    ## Context
+    {contextBlock}
+
+    ## Member Question
+    {question}
+    """;
+</code></pre>
+
+<p>
+Four key constraints in the system prompt:
+</p>
+<ul>
+  <li>Define the assistant's role clearly</li>
+  <li>Restrict the model to <em>only</em> the provided context</li>
+  <li>Tell it what to say when the answer is absent from the context</li>
+  <li>Separate the context block from the user question visually</li>
+</ul>
+
+<h3>Step 6 — Generate the Answer</h3>
+
+<pre><code>var response = await chatClient.GetResponseAsync(prompt);
+return response.Text;
+</code></pre>
+
+<p>
+<code>GetResponseAsync</code> calls the chat model with the augmented prompt.
+The model reads the injected policy text and produces a grounded reply.
+It cannot hallucinate details that are not in the context when the prompt is engineered correctly.
+</p>
+
+<hr>
+
+<h2>Part 3: Chunking Strategy for Large Documents</h2>
+
+<p>
+Embedding models have an input-token limit (typically 8 192 tokens for
+<code>text-embedding-3-small</code>).
+Long documents must be split into overlapping chunks so that each chunk is small enough to embed
+and specific enough to be retrieved precisely.
+</p>
+
+<pre><code>IEnumerable&lt;string&gt; ChunkByWords(string text, int chunkSize, int overlap)
+{
+    var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var step  = chunkSize - overlap;
+    for (int i = 0; i &lt; words.Length; i += step)
+    {
+        var chunk = string.Join(" ", words.Skip(i).Take(chunkSize));
+        if (!string.IsNullOrWhiteSpace(chunk))
+            yield return chunk;
+    }
+}
+</code></pre>
+
+<p>
+The <code>overlap</code> parameter ensures that a sentence split across two chunk boundaries
+still appears in at least one complete chunk, preventing retrieval gaps.
+</p>
+
+<h3>Chunking Trade-offs</h3>
+<table border="1">
+<thead>
+  <tr><th>Factor</th><th>Smaller chunks</th><th>Larger chunks</th></tr>
+</thead>
+<tbody>
+  <tr><td>Retrieval precision</td><td>Higher — tightly focused matches</td><td>Lower — noisy context</td></tr>
+  <tr><td>Context completeness</td><td>Lower — may miss surrounding context</td><td>Higher — more background included</td></tr>
+  <tr><td>Token cost per query</td><td>Lower</td><td>Higher</td></tr>
+  <tr><td>Index size</td><td>Larger (more chunks to embed)</td><td>Smaller</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2>Part 4: RAG Best Practices</h2>
+
+<h3>Retrieval Quality Levers</h3>
+<table border="1">
+<thead>
+  <tr><th>Technique</th><th>Effect</th></tr>
+</thead>
+<tbody>
+  <tr><td>Increase top-K</td><td>More context provided; may add noise</td></tr>
+  <tr><td>Metadata filtering</td><td>Filter by category, date, or author before vector search</td></tr>
+  <tr><td>Reranking</td><td>Score retrieved docs by a cross-encoder for higher precision</td></tr>
+  <tr><td>Hybrid search</td><td>Combine vector search with keyword (BM25) search</td></tr>
+</tbody>
+</table>
+
+<h3>Provider Flexibility</h3>
+<p>
+Because both <code>IEmbeddingGenerator</code> and <code>IChatClient</code> are abstractions,
+you can run the same RAG pipeline locally with Ollama:
+</p>
+
+<pre><code>// Swap in Ollama models — zero other changes required
+IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; embeddingGenerator =
+    ollamaClient.AsIEmbeddingGenerator("all-minilm");
+
+IChatClient chatClient =
+    ollamaClient.AsIChatClient("phi4-mini");
+</code></pre>
+
+<h3>Production Vector Stores</h3>
+<table border="1">
+<thead>
+  <tr><th>Store</th><th>Package</th><th>Use Case</th></tr>
+</thead>
+<tbody>
+  <tr><td>InMemory</td><td>Microsoft.SemanticKernel.Connectors.InMemory</td><td>Local dev and prototyping</td></tr>
+  <tr><td>Azure AI Search</td><td>Microsoft.SemanticKernel.Connectors.AzureAISearch</td><td>Enterprise, hybrid search</td></tr>
+  <tr><td>Qdrant</td><td>Microsoft.SemanticKernel.Connectors.Qdrant</td><td>Open-source, self-hosted</td></tr>
+  <tr><td>Weaviate</td><td>Microsoft.SemanticKernel.Connectors.Weaviate</td><td>Open-source, GraphQL API</td></tr>
+  <tr><td>Postgres (pgvector)</td><td>Microsoft.SemanticKernel.Connectors.Postgres</td><td>Existing Postgres databases</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2>Let's Review: What You Learned</h2>
+
+<table border="1">
+<thead>
+  <tr><th>Concept</th><th>Summary</th></tr>
+</thead>
+<tbody>
+  <tr><td>The Knowledge Problem</td><td>LLMs only know what they were trained on; RAG fills the gap at query time</td></tr>
+  <tr><td>Retrieve phase</td><td>Embed the question, search the vector store, return top-K documents</td></tr>
+  <tr><td>Augment phase</td><td>Inject retrieved documents into the system prompt as context</td></tr>
+  <tr><td>Generate phase</td><td>The chat model answers using only the injected context</td></tr>
+  <tr><td>Chunking</td><td>Split large docs into overlapping word-windows before embedding</td></tr>
+  <tr><td>Provider flexibility</td><td>IEmbeddingGenerator and IChatClient abstractions allow any backend</td></tr>
+</tbody>
+</table>
+
+<h3>Quick Self-Check</h3>
+<ol>
+  <li>What are the three phases of a RAG pipeline?</li>
+  <li>Why do we chunk large documents instead of embedding them whole?</li>
+  <li>What should the model reply when the answer is not in the retrieved context?</li>
+  <li>Which NuGet package provides <code>InMemoryVectorStore</code>?</li>
+</ol>
+
+<hr>
+
+<h2>Full Example</h2>
+
+<p>Complete, verbatim source of <code>RagDemo.cs</code>:</p>
+
+<pre><code>using Microsoft.Extensions.AI;
+using Microsoft.Extensions.VectorData;
+using Microsoft.SemanticKernel.Connectors.InMemory;
+using OpenAI;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp;
+
+// &#x2500;&#x2500; Data model for the fitness center knowledge base &#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;
+
+public class FitnessFaq
+{
+    [VectorStoreKey]
+    public string DocId { get; set; } = string.Empty;
+
+    [VectorStoreData]
+    public string Title { get; set; } = string.Empty;
+
+    [VectorStoreData]
+    public string Content { get; set; } = string.Empty;
+
+    [VectorStoreData]
+    public string Category { get; set; } = string.Empty;
+
+    [VectorStoreVector(1536)]
+    public ReadOnlyMemory&lt;float&gt; Embedding { get; set; }
+}
+
+// &#x2500;&#x2500; RAG demo class &#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;
+
+public static class RagDemo
+{
+    // Fitness center knowledge base &#x2014; 8 policy and service documents
+    private static readonly (string DocId, string Title, string Category, string Content)[] KnowledgeBase =
+    [
+        ("mbr-001", "Membership Tiers and Pricing", "Membership",
+            "We offer three membership tiers. Basic ($29/month) gives access to the gym floor and locker rooms. " +
+            "Premium ($49/month) adds unlimited group classes and sauna access. " +
+            "Elite ($79/month) includes two personal training sessions per month, monthly nutrition consultations, and priority booking for all facilities."),
+
+        ("mbr-002", "Membership Cancellation Policy", "Membership",
+            "Members may cancel at any time by submitting a written request 30 days in advance. " +
+            "Monthly contracts require a 30-day notice period. Annual contracts carry a $75 early termination fee if cancelled before the 12-month term ends. " +
+            "Freeze options are available for up to 3 continuous months per year at no extra charge."),
+
+        ("mbr-003", "Guest Pass Rules", "Membership",
+            "Premium and Elite members may bring one guest per visit, up to 3 times per month at no charge. " +
+            "Basic members may purchase day passes for guests at $15 each. " +
+            "All guests must sign a liability waiver at the front desk. Guests may not use the sauna, steam room, or reserve group class spots."),
+
+        ("pt-001", "Personal Training Sessions", "Training",
+            "Personal training sessions are 60 minutes long and can be booked via the mobile app or at the front desk. " +
+            "Sessions must be cancelled at least 24 hours in advance to avoid being charged. " +
+            "Each trainer's profile lists their specializations: strength, weight loss, sports rehabilitation, and athletic performance."),
+
+        ("pt-002", "Injury Prevention and Medical Clearance", "Training",
+            "All new members receive a complimentary 30-minute orientation with a certified trainer. " +
+            "A functional movement screen is recommended before beginning any resistance training program. " +
+            "Members recovering from surgery or injury must present a signed physician clearance form before using free weights or resistance machines."),
+
+        ("cls-001", "Group Classes Schedule and Booking", "Classes",
+            "Group classes run Monday through Saturday. Available formats include HIIT, yoga, spin, Pilates, and kickboxing. " +
+            "Classes can be booked up to 7 days in advance through the member app. " +
+            "Waitlists open automatically when classes reach capacity, and spots are assigned as cancellations occur within 2 hours of class start."),
+
+        ("nut-001", "Nutrition Coaching Services", "Nutrition",
+            "Elite members receive one 45-minute nutrition consultation per month included in their membership. " +
+            "Additional sessions cost $60 each and are available to all membership tiers. " +
+            "Our registered dietitians provide personalized meal plans, macro-tracking guidance, and evidence-based supplement recommendations aligned with each member's fitness goals."),
+
+        ("eqp-001", "Equipment Usage and Safety Guidelines", "Facilities",
+            "All members must wipe down equipment before and after each use using the provided sanitizing wipes. " +
+            "Collars must be used on barbells at all times in the free weight area. Members under 16 must be accompanied by an adult guardian in the weight room. " +
+            "Report malfunctioning equipment to the front desk immediately &#x2014; do not continue to use it. Chalk is permitted only in the designated lifting platform zone."),
+    ];
+
+    public static async Task RunAsync()
+    {
+        var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY");
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            Console.WriteLine("Please set the OPEN_AI_KEY environment variable.");
+            return;
+        }
+
+        var openAiClient = new OpenAIClient(apiKey);
+
+        IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; embeddingGenerator =
+            openAiClient.GetEmbeddingClient("text-embedding-3-small")
+                .AsIEmbeddingGenerator();
+
+        IChatClient chatClient =
+            openAiClient.GetChatClient("gpt-4o-mini")
+                .AsIChatClient();
+
+        // &#x2500;&#x2500; Part 1: Index the Knowledge Base &#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;
+
+        Console.WriteLine("&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;");
+        Console.WriteLine("  PART 1: Indexing Fitness Center Knowledge Base");
+        Console.WriteLine("&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;\n");
+
+        var vectorStore = new InMemoryVectorStore();
+        var collection  = vectorStore.GetCollection&lt;string, FitnessFaq&gt;("fitness-kb");
+        await collection.EnsureCollectionExistsAsync();
+
+        foreach (var doc in KnowledgeBase)
+        {
+            var embedding = await embeddingGenerator.GenerateVectorAsync(doc.Content);
+            await collection.UpsertAsync(new FitnessFaq
+            {
+                DocId     = doc.DocId,
+                Title     = doc.Title,
+                Category  = doc.Category,
+                Content   = doc.Content,
+                Embedding = embedding
+            });
+            Console.WriteLine($"  Indexed: [{doc.Category,-12}] {doc.Title}");
+        }
+
+        Console.WriteLine($"\n  Total documents indexed: {KnowledgeBase.Length}\n");
+
+        // &#x2500;&#x2500; Part 2: RAG Pipeline (Retrieve &#x2192; Augment &#x2192; Generate) &#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;
+
+        Console.WriteLine("&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;");
+        Console.WriteLine("  PART 2: Retrieve &#x2192; Augment &#x2192; Generate");
+        Console.WriteLine("&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;\n");
+
+        string[] memberQuestions =
+        [
+            "I want to stop my gym membership &#x2014; what do I need to do?",
+            "Can I bring a friend along when I work out?",
+            "What nutrition help is available and how much does it cost?",
+        ];
+
+        // Local function captures collection, embeddingGenerator, and chatClient via closure
+        async Task&lt;string&gt; AskAsync(string question, int topK = 2)
+        {
+            // 1. RETRIEVE &#x2014; embed the question and search the knowledge base
+            var queryVector = await embeddingGenerator.GenerateVectorAsync(question);
+            var hits = collection.SearchAsync(queryVector, top: topK);
+
+            var docs = new List&lt;FitnessFaq&gt;();
+            await foreach (var hit in hits)
+                docs.Add(hit.Record);
+
+            Console.Write($"  Retrieved: ");
+            Console.WriteLine(string.Join(", ", docs.Select(d =&gt; d.Title)));
+
+            // 2. AUGMENT &#x2014; inject the retrieved documents into the prompt
+            var contextBlock = string.Join("\n\n", docs.Select(d =&gt;
+                $"### {d.Title}\n{d.Content}"));
+
+            var prompt = $"""
+                You are a helpful fitness center staff assistant.
+                Answer the member's question using ONLY the information provided in the context below.
+                If the answer is not covered in the context, respond with:
+                "I don't have that information &#x2014; please ask our front desk team."
+
+                ## Context
+                {contextBlock}
+
+                ## Member Question
+                {question}
+                """;
+
+            // 3. GENERATE &#x2014; call the chat model with the augmented prompt
+            var response = await chatClient.GetResponseAsync(prompt);
+            return response.Text;
+        }
+
+        foreach (var question in memberQuestions)
+        {
+            Console.WriteLine($"Question: {question}");
+            var answer = await AskAsync(question);
+            Console.WriteLine($"Answer:   {answer}");
+            Console.WriteLine(new string('&#x2500;', 55));
+        }
+
+        // &#x2500;&#x2500; Part 3: Text Chunking for Large Documents &#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;
+
+        Console.WriteLine("\n&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;");
+        Console.WriteLine("  PART 3: Chunking Strategy for Large Documents");
+        Console.WriteLine("&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;\n");
+
+        const string longHandbookSection =
+            "The Fitness Center Employee Handbook covers operational procedures across six sections. " +
+            "Section 1 explains shift scheduling, payroll processing, and overtime approval. " +
+            "Section 2 outlines member interaction standards, de-escalation techniques, and complaint resolution. " +
+            "Section 3 describes equipment maintenance intervals, safety inspection checklists, and vendor contact procedures. " +
+            "Section 4 details emergency protocols for fire evacuation, medical incidents, and power outages. " +
+            "Section 5 covers hygiene and sanitation standards for every facility area. " +
+            "Section 6 defines disciplinary procedures and the performance review cycle for all staff grades.";
+
+        var chunks = ChunkByWords(longHandbookSection, chunkSize: 25, overlap: 5).ToList();
+
+        Console.WriteLine($"  Document word count : {longHandbookSection.Split(' ').Length}");
+        Console.WriteLine($"  Chunk size          : 25 words  |  Overlap: 5 words");
+        Console.WriteLine($"  Chunks produced     : {chunks.Count}\n");
+
+        for (int i = 0; i &lt; chunks.Count; i++)
+            Console.WriteLine($"  Chunk {i + 1,2}: \"{chunks[i].Trim()}\"");
+
+        Console.WriteLine();
+    }
+
+    private static IEnumerable&lt;string&gt; ChunkByWords(string text, int chunkSize, int overlap)
+    {
+        var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var step  = chunkSize - overlap;
+        for (int i = 0; i &lt; words.Length; i += step)
+        {
+            var chunk = string.Join(" ", words.Skip(i).Take(chunkSize));
+            if (!string.IsNullOrWhiteSpace(chunk))
+                yield return chunk;
+        }
+    }
+}
+</code></pre>
+
+<hr>
+
+<p>
+Reference:
+<a href="https://github.com/microsoft/Generative-AI-for-beginners-dotnet/blob/main/03-AIPatternsAndApplications/02-retrieval-augmented-generation.md">
+Generative AI for Beginners .NET — Lesson: Retrieval-Augmented Generation
+</a>
+</p>
+
+</body>
+</html>
