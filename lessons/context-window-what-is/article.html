@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Context Window: The LLM's Working Memory</title>
+</head>
+<body>
+
+<h1>Context Window: The LLM's Working Memory</h1>
+
+<h2>Introduction</h2>
+<p>
+    When you interact with a large language model (LLM), it does not have unlimited memory.
+    The <strong>context window</strong> is the maximum amount of text the model can "see" at one time.
+    It includes everything: the system instructions, conversation history, your current message, any injected data, and the model's own generated response.
+    All of this must fit within a single token budget.
+</p>
+<p>
+    Understanding the context window is critical for developers because it directly affects how much information
+    you can include in prompts, how many turns a conversation can retain, and how the model handles large documents or datasets.
+</p>
+
+<h2>What Is a Context Window?</h2>
+<p>
+    A <strong>context window</strong> is defined as the maximum number of tokens an LLM can process in a single request.
+    Think of it as the model's <strong>working memory budget</strong>: everything the model reads and writes during one interaction
+    must fit inside this window.
+</p>
+<p>
+    The context window is shared between input and output. If a model has a 128,000-token context window and your prompt
+    uses 2,000 tokens, you have up to 126,000 tokens remaining for the response. In practice, you also reserve some capacity for
+    internal overhead and to avoid hitting the hard limit.
+</p>
+
+<h3>What Fills the Context Window?</h3>
+<p>
+    Every request to an LLM fills the context window from several sources:
+</p>
+<pre>
+ ┌──────────────────────────────────────────────────────────┐
+ │                    CONTEXT WINDOW                        │
+ │                                                          │
+ │  ┌──────────────────┐  ┌──────────────────────────────┐  │
+ │  │ System            │  │ Conversation History          │  │
+ │  │ Instructions      │  │ (previous turns)              │  │
+ │  └──────────────────┘  └──────────────────────────────┘  │
+ │                                                          │
+ │  ┌──────────────────┐  ┌──────────────────────────────┐  │
+ │  │ Injected Data     │  │ User's Current               │  │
+ │  │ (RAG, tools, etc.)│  │ Message                      │  │
+ │  └──────────────────┘  └──────────────────────────────┘  │
+ │                                                          │
+ │  ┌──────────────────────────────────────────────────────┐│
+ │  │ Model's Generated Response                           ││
+ │  └──────────────────────────────────────────────────────┘│
+ └──────────────────────────────────────────────────────────┘
+</pre>
+
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Source</th>
+            <th>Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>System instructions</strong></td>
+            <td>The system prompt that defines the model's role and behavior</td>
+        </tr>
+        <tr>
+            <td><strong>Conversation history</strong></td>
+            <td>Previous user messages and assistant replies in multi-turn conversations</td>
+        </tr>
+        <tr>
+            <td><strong>Injected data</strong></td>
+            <td>Retrieved documents (RAG), tool descriptions, function results, or any data added to the prompt</td>
+        </tr>
+        <tr>
+            <td><strong>User's current message</strong></td>
+            <td>The latest prompt or question from the user</td>
+        </tr>
+        <tr>
+            <td><strong>Generated response</strong></td>
+            <td>The tokens the model produces as its output — these also count against the window</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Context Window Sizes by Model</h2>
+<p>
+    Context window sizes have grown dramatically over time. Early models were limited to 4,000 tokens,
+    while modern models can process over 1 million tokens in a single request.
+</p>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Model</th>
+            <th>Context Window</th>
+            <th>Approximate Pages of Text</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>GPT-3.5 Turbo</td>
+            <td>16,385 tokens</td>
+            <td>~20 pages</td>
+        </tr>
+        <tr>
+            <td>GPT-4</td>
+            <td>128,000 tokens</td>
+            <td>~160 pages</td>
+        </tr>
+        <tr>
+            <td>GPT-4o</td>
+            <td>128,000 tokens</td>
+            <td>~160 pages</td>
+        </tr>
+        <tr>
+            <td>GPT-4o mini</td>
+            <td>128,000 tokens</td>
+            <td>~160 pages</td>
+        </tr>
+        <tr>
+            <td>GPT-4.1</td>
+            <td>1,047,576 tokens</td>
+            <td>~1,300 pages</td>
+        </tr>
+        <tr>
+            <td>Claude 3.5 Sonnet</td>
+            <td>200,000 tokens</td>
+            <td>~250 pages</td>
+        </tr>
+    </tbody>
+</table>
+<p>
+    <em>Note: "pages" is a rough estimate assuming ~800 tokens per page of English text.</em>
+</p>
+
+<h2>Why the Context Window Matters</h2>
+
+<h3>1. Information Capacity</h3>
+<p>
+    Larger context windows let you include more information in a single request.
+    With a small context window you might only fit a short question.
+    With a large context window you can include entire documents, database records, or lengthy conversation histories.
+</p>
+
+<h3>2. Multi-Turn Conversations</h3>
+<p>
+    In a chatbot, every previous message (both user and assistant) is sent to the model on each turn.
+    As the conversation grows, it consumes more of the context window.
+    When the history exceeds the window, the oldest messages must be dropped or summarized — and the model "forgets" them.
+</p>
+
+<h3>3. RAG and Tool Use</h3>
+<p>
+    Retrieval-Augmented Generation (RAG) injects retrieved documents into the prompt.
+    Tool descriptions and function call results also consume tokens.
+    A limited context window constrains how many documents or tool results you can provide.
+</p>
+
+<h3>4. Cost</h3>
+<p>
+    LLM APIs charge per token. A longer prompt means more input tokens, which means higher cost.
+    Sending the same large context on every request can become expensive.
+    Efficient context management directly reduces operational costs.
+</p>
+
+<h2>Strategies for Managing the Context Window</h2>
+
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Strategy</th>
+            <th>How It Works</th>
+            <th>Trade-off</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Trimming / Truncation</strong></td>
+            <td>Cut old messages or long text to a token limit</td>
+            <td>Simple but loses information abruptly</td>
+        </tr>
+        <tr>
+            <td><strong>Sliding Window</strong></td>
+            <td>Keep only the most recent N messages</td>
+            <td>Easy to implement; oldest context is discarded</td>
+        </tr>
+        <tr>
+            <td><strong>Summarization</strong></td>
+            <td>Summarize older conversation turns into a compact block</td>
+            <td>Preserves key facts but costs an extra LLM call</td>
+        </tr>
+        <tr>
+            <td><strong>Selective Injection (RAG)</strong></td>
+            <td>Only inject the most relevant documents rather than all available data</td>
+            <td>Requires a retrieval pipeline; relevance depends on the search quality</td>
+        </tr>
+        <tr>
+            <td><strong>Chunking</strong></td>
+            <td>Split large documents into smaller pieces and process them individually</td>
+            <td>Works well for extraction tasks; cross-chunk context can be lost</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Counting Tokens in .NET</h2>
+<p>
+    Before sending a request, you can measure exactly how many tokens your prompt will consume using the
+    <strong>Microsoft.ML.Tokenizers</strong> library. This lets you:
+</p>
+<ul>
+    <li>Calculate remaining context budget after system instructions and history</li>
+    <li>Decide how many documents or records to inject</li>
+    <li>Trim text precisely to a token boundary using <code>GetIndexByTokenCount</code></li>
+    <li>Estimate costs before making API calls</li>
+</ul>
+<pre><code>dotnet add package Microsoft.ML.Tokenizers
+dotnet add package Microsoft.ML.Tokenizers.Data.O200kBase</code></pre>
+
+<h2>Full Example</h2>
+<pre><code>using Microsoft.ML.Tokenizers;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp;
+
+public static class ContextWindowDemo
+{
+    // A library book catalog — completely unrelated to the official docs examples
+    private static readonly Dictionary&lt;string, string&gt; BookCatalog = new()
+    {
+        ["The Midnight Garden"] = "A retired botanist discovers that her neglected rooftop garden blooms only under moonlight, attracting rare nocturnal pollinators from across the city. As she documents each species, she uncovers a forgotten Victorian seed vault hidden beneath the building's foundations.",
+        ["Echoes of Iron"] = "Set in 1920s Pittsburgh, a young steelworker secretly photographs the brutal conditions inside the mills. When his images leak to the press, he becomes both a hero to the labor movement and a target for the industrialists who built the city.",
+        ["The Cartographer's Daughter"] = "Born on a remote island, Lina inherits her father's passion for mapping uncharted coastlines. She sails along the jagged northern shores, cataloging every inlet and reef, only to find that the most dangerous territory lies within her own family's past.",
+        ["Voltage"] = "A biomedical engineer develops a neural implant that restores movement to paralyzed patients. But when test subjects begin sharing the same vivid dream, she realizes the device is doing far more than stimulating motor neurons.",
+        ["Flour &amp; Flame"] = "After losing a Michelin-starred restaurant to a fire, a pastry chef rebuilds her career from a converted shipping container in a small harbor town. Her sourdough becomes legendary, but success threatens to pull her back into the high-pressure world she fled.",
+        ["The Glass Census"] = "In a near-future city where every citizen wears a biometric bracelet, a census worker discovers that thousands of people simply do not exist in the system. Her investigation reveals a parallel community living entirely off-grid beneath the gleaming towers.",
+        ["Canopy"] = "An arborist is hired to survey the oldest trees in a national forest scheduled for selective logging. Deep in the canopy, she finds carvings that predate European contact by centuries, forcing a collision between preservation science and indigenous land rights."
+    };
+
+    public static Task RunAsync()
+    {
+        Tokenizer tokenizer = TiktokenTokenizer.CreateForModel("gpt-4o");
+
+        // ══════════════════════════════════════════════════
+        // PART 1 — Visualize Context Window Budget
+        // ══════════════════════════════════════════════════
+        Console.WriteLine("═══ Part 1: Context Window Budget ═══\n");
+
+        const int gpt4oContextWindow = 128_000;
+        string systemMessage = "You are a helpful librarian assistant. Recommend books based on the reader's interests. Only recommend books from the catalog provided below.";
+        string userMessage = "I enjoy mystery novels with strong female leads and scientific themes.";
+
+        int systemTokens = tokenizer.CountTokens(systemMessage);
+        int userTokens = tokenizer.CountTokens(userMessage);
+        int reservedForOutput = 1_000; // reserve tokens for the model's response
+
+        Console.WriteLine($"Model context window     : {gpt4oContextWindow:N0} tokens");
+        Console.WriteLine($"System message           : {systemTokens} tokens");
+        Console.WriteLine($"User message             : {userTokens} tokens");
+        Console.WriteLine($"Reserved for output      : {reservedForOutput:N0} tokens");
+
+        int availableForCatalog = gpt4oContextWindow - systemTokens - userTokens - reservedForOutput;
+        Console.WriteLine($"Available for catalog    : {availableForCatalog:N0} tokens");
+
+        // ══════════════════════════════════════════════════
+        // PART 2 — Measure Token Cost Per Book
+        // ══════════════════════════════════════════════════
+        Console.WriteLine("\n═══ Part 2: Token Cost Per Book ═══\n");
+
+        Console.WriteLine($"{"Book Title",-35} {"Summary Chars",14} {"Tokens",7}");
+        Console.WriteLine(new string('─', 60));
+
+        int totalCatalogTokens = 0;
+        foreach ((string title, string summary) in BookCatalog)
+        {
+            string entry = $"Title: {title}\nSummary: {summary}\n";
+            int entryTokens = tokenizer.CountTokens(entry);
+            totalCatalogTokens += entryTokens;
+
+            string displayTitle = title.Length &gt; 32 ? title[..32] + "..." : title;
+            Console.WriteLine($"{displayTitle,-35} {summary.Length,14} {entryTokens,7}");
+        }
+
+        Console.WriteLine(new string('─', 60));
+        Console.WriteLine($"{"TOTAL",-35} {"",14} {totalCatalogTokens,7}");
+        Console.WriteLine($"\nFull catalog fits in budget: {(totalCatalogTokens &lt;= availableForCatalog ? "YES" : "NO")}");
+
+        // ══════════════════════════════════════════════════
+        // PART 3 — Simulate a Small Context Window
+        // ══════════════════════════════════════════════════
+        Console.WriteLine("\n═══ Part 3: Simulating a Small Context Window (500 tokens) ═══\n");
+
+        const int tinyContextWindow = 500;
+        int tinyAvailable = tinyContextWindow - systemTokens - userTokens - reservedForOutput;
+        Console.WriteLine($"Tiny context window      : {tinyContextWindow} tokens");
+        Console.WriteLine($"After system + user      : {tinyAvailable} tokens available for catalog\n");
+
+        // Greedily pack books until the budget runs out
+        int usedTokens = 0;
+        int booksIncluded = 0;
+        List&lt;string&gt; includedTitles = [];
+        List&lt;string&gt; excludedTitles = [];
+
+        foreach ((string title, string summary) in BookCatalog)
+        {
+            string entry = $"Title: {title}\nSummary: {summary}\n";
+            int entryTokens = tokenizer.CountTokens(entry);
+
+            if (usedTokens + entryTokens &lt;= tinyAvailable)
+            {
+                usedTokens += entryTokens;
+                booksIncluded++;
+                includedTitles.Add(title);
+            }
+            else
+            {
+                excludedTitles.Add(title);
+            }
+        }
+
+        Console.WriteLine($"Books that fit           : {booksIncluded} / {BookCatalog.Count}");
+        Console.WriteLine($"Tokens used              : {usedTokens} / {tinyAvailable}");
+        Console.WriteLine($"Included                 : {string.Join(", ", includedTitles)}");
+        Console.WriteLine($"Excluded (no room)       : {string.Join(", ", excludedTitles)}");
+
+        // ══════════════════════════════════════════════════
+        // PART 4 — Trimming Strategy with GetIndexByTokenCount
+        // ══════════════════════════════════════════════════
+        Console.WriteLine("\n═══ Part 4: Trimming Long Text to Fit ═══\n");
+
+        string fullCatalogText = string.Join("\n\n", BookCatalog.Select(b =&gt; $"Title: {b.Key}\nSummary: {b.Value}"));
+        int fullTokens = tokenizer.CountTokens(fullCatalogText);
+        Console.WriteLine($"Full catalog text tokens : {fullTokens}");
+
+        const int trimTarget = 200;
+        int trimIndex = tokenizer.GetIndexByTokenCount(fullCatalogText, trimTarget, out string? processedText, out _);
+        processedText ??= fullCatalogText;
+        string trimmedText = processedText[..trimIndex];
+        int trimmedTokens = tokenizer.CountTokens(trimmedText);
+
+        Console.WriteLine($"Trimmed to ~{trimTarget} tokens    : {trimmedTokens} actual tokens");
+        Console.WriteLine($"Trimmed text preview     :\n");
+        Console.WriteLine(trimmedText);
+        Console.WriteLine("\n  [... truncated ...]");
+
+        // ══════════════════════════════════════════════════
+        // PART 5 — Context Window Comparison Across Models
+        // ══════════════════════════════════════════════════
+        Console.WriteLine("\n═══ Part 5: Context Window Comparison ═══\n");
+
+        var models = new (string Name, int ContextWindow)[]
+        {
+            ("GPT-3.5 Turbo", 16_385),
+            ("GPT-4", 128_000),
+            ("GPT-4o", 128_000),
+            ("GPT-4o mini", 128_000),
+            ("GPT-4.1", 1_047_576),
+            ("Claude 3.5 Sonnet", 200_000)
+        };
+
+        int promptOverhead = systemTokens + userTokens + totalCatalogTokens;
+        Console.WriteLine($"{"Model",-25} {"Context Window",15} {"After Prompt",15} {"Utilization",12}");
+        Console.WriteLine(new string('─', 70));
+
+        foreach ((string name, int window) in models)
+        {
+            int remaining = window - promptOverhead;
+            double utilization = (double)promptOverhead / window * 100;
+            Console.WriteLine($"{name,-25} {window,15:N0} {remaining,15:N0} {utilization,10:F2} %");
+        }
+
+        return Task.CompletedTask;
+    }
+}</code></pre>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/agent-framework/journey/llm-fundamentals">LLM Fundamentals - Microsoft Learn</a>
+</p>
+
+</body>
+</html>

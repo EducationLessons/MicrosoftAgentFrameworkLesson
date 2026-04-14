@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Understanding Tokens in LLMs — Slides</title>
+</head>
+<body>
+
+<h1>Understanding Tokens in LLMs</h1>
+
+<hr>
+
+<h2>Slide 1 — What Is a Token?</h2>
+<ul>
+    <li>A <strong>token</strong> is the smallest unit of text an LLM can process</li>
+    <li>A word, part of a word, or punctuation</li>
+    <li>All text is converted into tokens before the model can work with it</li>
+    <li>The set of all unique tokens is called the model's <strong>vocabulary</strong></li>
+</ul>
+
+<hr>
+
+<h2>Slide 2 — Tokenization Example</h2>
+<p><strong>Input:</strong> <code>"I heard a dog bark loudly at a cat"</code></p>
+<p><strong>Tokens:</strong></p>
+<pre>["I", "heard", "a", "dog", "bark", "loudly", "at", "a", "cat"]</pre>
+<p><strong>Token IDs:</strong></p>
+<pre>[1, 2, 3, 4, 5, 6, 7, 3, 8]</pre>
+<p>→ Same word "a" uses the same ID (3)</p>
+
+<hr>
+
+<h2>Slide 3 — Tokenization Methods</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Method</th>
+            <th>Splits By</th>
+            <th>Example: "Hello"</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Word</strong></td>
+            <td>Spaces / delimiters</td>
+            <td>["Hello"]</td>
+        </tr>
+        <tr>
+            <td><strong>Character</strong></td>
+            <td>Individual characters</td>
+            <td>["H","e","l","l","o"]</td>
+        </tr>
+        <tr>
+            <td><strong>Subword (BPE)</strong></td>
+            <td>Frequent character groups</td>
+            <td>["Hel","lo"]</td>
+        </tr>
+    </tbody>
+</table>
+<p>GPT models use <strong>Byte-Pair Encoding (BPE)</strong> — a subword tokenizer</p>
+
+<hr>
+
+<h2>Slide 4 — Token Size Trade-Offs</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th></th>
+            <th>Smaller Tokens</th>
+            <th>Larger Tokens</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Pros</strong></td>
+            <td>Handles unknown words, typos</td>
+            <td>Fewer tokens per text, faster</td>
+        </tr>
+        <tr>
+            <td><strong>Cons</strong></td>
+            <td>More tokens per text, more compute</td>
+            <td>Larger vocabulary, struggles with unknowns</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+
+<h2>Slide 5 — How LLMs Use Tokens</h2>
+<ol>
+    <li>Text is tokenized → sequence of token IDs</li>
+    <li>Token IDs are mapped to <strong>embeddings</strong> (numeric vectors)</li>
+    <li>Model predicts the <strong>next token</strong> based on preceding tokens</li>
+    <li>Each output token feeds back as input for the next prediction</li>
+</ol>
+<p>This autoregressive process continues until a stop condition is reached.</p>
+
+<hr>
+
+<h2>Slide 6 — Context Window</h2>
+<ul>
+    <li>LLMs have a <strong>maximum token limit</strong> for input + output combined</li>
+    <li>This is called the <strong>context window</strong></li>
+</ul>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr><th>Model</th><th>Context Window</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>GPT-3.5 Turbo</td><td>16,385 tokens</td></tr>
+        <tr><td>GPT-4</td><td>128,000 tokens</td></tr>
+        <tr><td>GPT-4o</td><td>128,000 tokens</td></tr>
+    </tbody>
+</table>
+<p><strong>More input tokens = fewer output tokens available</strong></p>
+
+<hr>
+
+<h2>Slide 7 — Token-Based Pricing</h2>
+<ul>
+    <li>You are charged per <strong>token</strong>, not per request or per character</li>
+    <li>Input tokens and output tokens may have <strong>different prices</strong></li>
+    <li>Pricing is typically expressed per <strong>1 million tokens</strong></li>
+</ul>
+<p>Example (GPT-4o):</p>
+<table border="1" cellpadding="8" cellspacing="0">
+    <tr><td>Input</td><td>$2.50 / 1M tokens</td></tr>
+    <tr><td>Output</td><td>$10.00 / 1M tokens</td></tr>
+</table>
+
+<hr>
+
+<h2>Slide 8 — Approximate Token Ratios</h2>
+<ul>
+    <li>In English: <strong>1 token ≈ 4 characters</strong></li>
+    <li><strong>100 tokens ≈ 75 words</strong></li>
+    <li>Non-English, code, and special characters often use more tokens</li>
+</ul>
+<p>
+    <strong>Tip:</strong> Count tokens before sending requests to estimate costs and stay within limits.
+</p>
+
+<hr>
+
+<h2>Slide 9 — Microsoft.ML.Tokenizers in .NET</h2>
+<p>NuGet packages:</p>
+<pre>dotnet add package Microsoft.ML.Tokenizers
+dotnet add package Microsoft.ML.Tokenizers.Data.O200kBase</pre>
+<p>Create a tokenizer for GPT-4o:</p>
+<pre>Tokenizer tokenizer = TiktokenTokenizer.CreateForModel("gpt-4o");</pre>
+
+<hr>
+
+<h2>Slide 10 — Key Tokenizer Methods</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr><th>Method</th><th>Returns</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><code>CountTokens(text)</code></td><td>Number of tokens</td></tr>
+        <tr><td><code>EncodeToIds(text)</code></td><td>List of token IDs</td></tr>
+        <tr><td><code>EncodeToTokens(text)</code></td><td>Token value + ID pairs</td></tr>
+        <tr><td><code>Decode(ids)</code></td><td>Original text from IDs</td></tr>
+        <tr><td><code>GetIndexByTokenCount(text, n)</code></td><td>Character index at n tokens</td></tr>
+    </tbody>
+</table>
+
+<hr>
+
+<h2>Slide 11 — Demo: Token Count Comparison</h2>
+<pre>
+string[] recipes = { "Creamy mushroom risotto...", "Spicy Thai basil chicken..." };
+
+foreach (string recipe in recipes)
+{
+    int count = tokenizer.CountTokens(recipe);
+    Console.WriteLine($"{recipe} → {count} tokens");
+}
+</pre>
+<p>Different texts of similar character length can have very different token counts.</p>
+
+<hr>
+
+<h2>Slide 12 — Key Takeaways</h2>
+<ul>
+    <li>Tokens are the <strong>fundamental unit</strong> of LLM input and output</li>
+    <li>GPT models use <strong>BPE (subword)</strong> tokenization</li>
+    <li>The <strong>context window</strong> limits input + output tokens combined</li>
+    <li>You pay <strong>per token</strong> — counting tokens helps control costs</li>
+    <li>Use <strong>Microsoft.ML.Tokenizers</strong> to count and manage tokens in .NET</li>
+</ul>
+
+<hr>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/dotnet/ai/conceptual/understanding-tokens">Understand tokens — Microsoft Learn</a>
+</p>
+
+</body>
+</html>

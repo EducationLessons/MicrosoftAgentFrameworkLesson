@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Understanding Tokens in LLMs</title>
+</head>
+<body>
+
+<h1>Understanding Tokens in LLMs</h1>
+
+<h2>Introduction</h2>
+<p>
+    When you work with a large language model (LLM), the text you send is not processed character by character or word by word.
+    Instead, the model first breaks text into small pieces called <strong>tokens</strong>.
+    A token might be a word, part of a word, or even punctuation.
+    When you see "token limits," this refers to how much text the model can process at once.
+</p>
+<p>
+    Understanding tokens is essential for developers working with generative AI because tokens directly affect
+    <strong>billing</strong>, <strong>context window limits</strong>, and <strong>application design</strong>.
+</p>
+
+<h2>What Is a Token?</h2>
+<p>
+    A <strong>token</strong> is the smallest unit of text that an LLM can process.
+    During training, text is first broken into tokens by a <strong>tokenizer</strong>.
+    The LLM then analyzes the semantic relationships between tokens — how commonly they are used together or in similar contexts.
+    After training, the LLM uses those learned patterns to generate output tokens based on the input sequence.
+</p>
+<p>
+    For example, the sentence:
+</p>
+<pre>I heard a dog bark loudly at a cat</pre>
+<p>Could be tokenized into 9 tokens:</p>
+<ol>
+    <li><code>I</code></li>
+    <li><code>heard</code></li>
+    <li><code>a</code></li>
+    <li><code>dog</code></li>
+    <li><code>bark</code></li>
+    <li><code>loudly</code></li>
+    <li><code>at</code></li>
+    <li><code>a</code></li>
+    <li><code>cat</code></li>
+</ol>
+<p>
+    The set of all unique tokens the model knows is called its <strong>vocabulary</strong>.
+    Each token gets a unique <strong>ID</strong>.
+    The sentence above would be represented as a sequence of token IDs: <code>[1, 2, 3, 4, 5, 6, 7, 3, 8]</code>.
+    Notice that the word "a" appears twice but uses the same ID (3).
+</p>
+
+<h2>Common Tokenization Methods</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Method</th>
+            <th>Description</th>
+            <th>Example</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Word Tokenization</strong></td>
+            <td>Text is split into individual words based on a delimiter (e.g. spaces)</td>
+            <td><code>"Hello world"</code> → <code>["Hello", "world"]</code></td>
+        </tr>
+        <tr>
+            <td><strong>Character Tokenization</strong></td>
+            <td>Text is split into individual characters</td>
+            <td><code>"Hello"</code> → <code>["H", "e", "l", "l", "o"]</code></td>
+        </tr>
+        <tr>
+            <td><strong>Subword Tokenization</strong></td>
+            <td>Text is split into partial words or character sets (e.g. BPE)</td>
+            <td><code>"unbelievable"</code> → <code>["un", "believ", "able"]</code></td>
+        </tr>
+    </tbody>
+</table>
+<p>
+    GPT models use <strong>Byte-Pair Encoding (BPE)</strong>, a type of subword tokenization.
+    In typical English text, one token is approximately four characters, and 100 tokens are roughly 75 words.
+</p>
+
+<h3>Trade-offs Between Token Sizes</h3>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Token Size</th>
+            <th>Pros</th>
+            <th>Cons</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Smaller tokens</strong> (character/subword)</td>
+            <td>Handles unknown words, typos, and complex syntax well; may reduce vocabulary size</td>
+            <td>More tokens per text — more computation needed; smaller effective input/output</td>
+        </tr>
+        <tr>
+            <td><strong>Larger tokens</strong> (word)</td>
+            <td>Fewer tokens per text — less computation; larger effective input/output</td>
+            <td>Larger vocabulary needed; struggles with unknown words and typos</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>How LLMs Use Tokens</h2>
+<p>
+    After tokenization, each token is assigned a numeric ID. Text becomes a sequence of numbers.
+    These token ID sequences are then mapped to <strong>embeddings</strong> — multi-valued numeric vectors that represent semantic meaning.
+    Tokens used in similar contexts end up with similar embedding values.
+</p>
+<p>
+    During output generation, the model predicts the next token in the sequence:
+</p>
+<ol>
+    <li>The model assigns <strong>weights</strong> to each preceding token, representing its influence on what comes next.</li>
+    <li>It uses the weights and embeddings to <strong>calculate the predicted next vector value</strong>.</li>
+    <li>The model selects the <strong>most probable token</strong> from its vocabulary.</li>
+    <li>This process <strong>repeats iteratively</strong> — each output token feeds back as input for the next prediction.</li>
+</ol>
+
+<h2>Token Limits (Context Window)</h2>
+<p>
+    LLMs have a maximum number of tokens for input and output combined, called the <strong>context window</strong>.
+    The model's token limit and tokenization method together determine the maximum length of text that can be provided as input or generated as output.
+</p>
+<p>
+    For example, if a model has a context window of 100 tokens and your input consumes 9 word tokens,
+    you have 91 tokens left for the output.
+    With character tokenization, the same input might consume 34 tokens, leaving only 66 for the output.
+</p>
+<p>Common context window sizes:</p>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Model</th>
+            <th>Context Window</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>GPT-3.5 Turbo</td>
+            <td>16,385 tokens</td>
+        </tr>
+        <tr>
+            <td>GPT-4</td>
+            <td>128,000 tokens</td>
+        </tr>
+        <tr>
+            <td>GPT-4o</td>
+            <td>128,000 tokens</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Token-Based Pricing</h2>
+<p>
+    Generative AI services use <strong>token-based pricing</strong>.
+    The cost of each request depends on the number of input tokens (your prompt) and output tokens (the model's response).
+    Pricing is typically expressed as "price per 1 million tokens" and may differ between input and output.
+</p>
+<p>
+    This pricing model has a significant effect on how you design user interactions and how much preprocessing and post-processing you add.
+    Counting tokens before sending requests helps you estimate costs and stay within budget.
+</p>
+
+<h2>Tokenization in .NET with Microsoft.ML.Tokenizers</h2>
+<p>
+    The <strong>Microsoft.ML.Tokenizers</strong> NuGet library provides tools for tokenizing text in .NET applications.
+    It supports multiple tokenization algorithms including BPE, Tiktoken (used by GPT models), Llama, and CodeGen.
+</p>
+<p>Install the packages:</p>
+<pre><code>dotnet add package Microsoft.ML.Tokenizers
+dotnet add package Microsoft.ML.Tokenizers.Data.O200kBase</code></pre>
+
+<h3>Key Operations</h3>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Method</th>
+            <th>Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>CountTokens(text)</code></td>
+            <td>Returns the number of tokens in a text string</td>
+        </tr>
+        <tr>
+            <td><code>EncodeToIds(text)</code></td>
+            <td>Converts text to a list of token IDs</td>
+        </tr>
+        <tr>
+            <td><code>EncodeToTokens(text)</code></td>
+            <td>Returns detailed token information including values and IDs</td>
+        </tr>
+        <tr>
+            <td><code>Decode(ids)</code></td>
+            <td>Converts token IDs back to text</td>
+        </tr>
+        <tr>
+            <td><code>GetIndexByTokenCount(text, count)</code></td>
+            <td>Finds the character index for a specific token count from the start</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Full Example</h2>
+<pre><code>using Microsoft.ML.Tokenizers;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp;
+
+public static class TokenizationDemo
+{
+    // A small recipe catalog — completely unrelated to the official docs examples
+    private static readonly string[] RecipeCatalog =
+    [
+        "Creamy mushroom risotto with parmesan cheese and fresh thyme, slow-cooked for 25 minutes until perfectly al dente.",
+        "Spicy Thai basil chicken stir-fry served over jasmine rice with crispy shallots and a squeeze of lime.",
+        "Classic New York cheesecake with a graham cracker crust, topped with fresh strawberry compote.",
+        "Grilled salmon fillet glazed with honey-soy marinade, accompanied by roasted asparagus and quinoa.",
+        "Authentic Neapolitan margherita pizza with San Marzano tomatoes, fresh mozzarella, and basil leaves."
+    ];
+
+    public static Task RunAsync()
+    {
+        // Initialize the Tiktoken tokenizer for the gpt-4o model
+        Tokenizer tokenizer = TiktokenTokenizer.CreateForModel("gpt-4o");
+
+        // ══════════════════════════════════════════════
+        // PART 1 — Tokenize a Single Recipe
+        // ══════════════════════════════════════════════
+        Console.WriteLine("═══ Part 1: Tokenize a Single Recipe ═══\n");
+
+        string sampleRecipe = RecipeCatalog[0];
+        Console.WriteLine($"Original text:\n  \"{sampleRecipe}\"\n");
+
+        // Count tokens
+        int tokenCount = tokenizer.CountTokens(sampleRecipe);
+        Console.WriteLine($"Token count: {tokenCount}");
+
+        // Encode to token IDs
+        IReadOnlyList&lt;int&gt; tokenIds = tokenizer.EncodeToIds(sampleRecipe);
+        Console.WriteLine($"Token IDs: [{string.Join(", ", tokenIds)}]");
+
+        // Encode to detailed tokens (value + ID pairs)
+        IReadOnlyList&lt;EncodedToken&gt; detailedTokens = tokenizer.EncodeToTokens(sampleRecipe, out _);
+        Console.WriteLine("\nDetailed tokens:");
+        foreach (EncodedToken token in detailedTokens)
+        {
+            Console.WriteLine($"  ID: {token.Id,6}  →  \"{token.Value}\"");
+        }
+
+        // Decode back to text
+        string? decoded = tokenizer.Decode(tokenIds);
+        Console.WriteLine($"\nDecoded text:\n  \"{decoded}\"");
+        Console.WriteLine($"Round-trip match: {sampleRecipe == decoded}\n");
+
+        // ══════════════════════════════════════════════
+        // PART 2 — Compare Token Counts Across Recipes
+        // ══════════════════════════════════════════════
+        Console.WriteLine("═══ Part 2: Token Counts Across Recipes ═══\n");
+
+        Console.WriteLine($"{"Recipe",-60} {"Chars",6} {"Tokens",7}");
+        Console.WriteLine(new string('─', 75));
+
+        foreach (string recipe in RecipeCatalog)
+        {
+            int count = tokenizer.CountTokens(recipe);
+            string preview = recipe.Length &gt; 57 ? recipe[..57] + "..." : recipe;
+            Console.WriteLine($"{preview,-60} {recipe.Length,6} {count,7}");
+        }
+
+        // ══════════════════════════════════════════════
+        // PART 3 — Context Window Management
+        // ══════════════════════════════════════════════
+        Console.WriteLine("\n═══ Part 3: Context Window Management ═══\n");
+
+        // Simulate a prompt that combines all recipes
+        string fullPrompt = "You are a chef assistant. Summarize these recipes:\n\n"
+                            + string.Join("\n\n", RecipeCatalog.Select((r, i) =&gt; $"{i + 1}. {r}"));
+
+        int promptTokens = tokenizer.CountTokens(fullPrompt);
+        const int modelContextWindow = 128_000; // gpt-4o context window
+        int remainingTokens = modelContextWindow - promptTokens;
+
+        Console.WriteLine($"Full prompt token count : {promptTokens}");
+        Console.WriteLine($"Model context window    : {modelContextWindow:N0}");
+        Console.WriteLine($"Remaining for output    : {remainingTokens:N0}");
+
+        // Trim to first N tokens
+        const int maxInputTokens = 50;
+        int trimIndex = tokenizer.GetIndexByTokenCount(fullPrompt, maxInputTokens, out string? processed, out _);
+        processed ??= fullPrompt;
+        string trimmed = processed[..trimIndex];
+
+        Console.WriteLine($"\nTrimmed to first {maxInputTokens} tokens:");
+        Console.WriteLine($"  \"{trimmed}...\"");
+        Console.WriteLine($"  Actual token count: {tokenizer.CountTokens(trimmed)}");
+
+        // ══════════════════════════════════════════════
+        // PART 4 — Token-Based Cost Estimation
+        // ══════════════════════════════════════════════
+        Console.WriteLine("\n═══ Part 4: Token-Based Cost Estimation ═══\n");
+
+        // Hypothetical pricing: $2.50 per 1M input tokens, $10.00 per 1M output tokens (gpt-4o pricing)
+        const decimal inputPricePerMillionTokens = 2.50m;
+        const decimal outputPricePerMillionTokens = 10.00m;
+        const int estimatedOutputTokens = 200;
+
+        decimal inputCost = promptTokens / 1_000_000m * inputPricePerMillionTokens;
+        decimal outputCost = estimatedOutputTokens / 1_000_000m * outputPricePerMillionTokens;
+        decimal totalCost = inputCost + outputCost;
+
+        Console.WriteLine($"Input tokens     : {promptTokens,8}  →  ${inputCost:F6}");
+        Console.WriteLine($"Output tokens    : {estimatedOutputTokens,8}  →  ${outputCost:F6}");
+        Console.WriteLine($"Estimated total  :           →  ${totalCost:F6}");
+
+        return Task.CompletedTask;
+    }
+}</code></pre>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/dotnet/ai/conceptual/understanding-tokens">Understand tokens - Microsoft Learn</a>
+</p>
+
+</body>
+</html>

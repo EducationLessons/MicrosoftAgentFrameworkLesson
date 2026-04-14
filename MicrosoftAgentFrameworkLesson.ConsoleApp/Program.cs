@@ -1,3 +1,3 @@
 ﻿using MicrosoftAgentFrameworkLesson.ConsoleApp;
 
-await VisionDocumentDemo.RunAsync();
+await ContextWindowDemo.RunAsync();

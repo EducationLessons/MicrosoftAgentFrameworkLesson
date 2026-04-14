@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Context Window — Slides</title>
+</head>
+<body>
+
+<!-- SLIDE 1: Title -->
+<hr>
+<h1>Context Window: The LLM's Working Memory</h1>
+<p><em>How much text can an LLM "see" at one time — and why it matters</em></p>
+<hr>
+
+<!-- SLIDE 2: What Is a Context Window? -->
+<h2>Slide 1 — What Is a Context Window?</h2>
+<ul>
+    <li>The <strong>context window</strong> is the maximum number of tokens an LLM can process in a single request</li>
+    <li>Think of it as the model's <strong>working memory budget</strong></li>
+    <li>Everything the model reads <em>and</em> writes must fit inside this window</li>
+    <li>Once exceeded, the model simply cannot "see" the extra text</li>
+</ul>
+<hr>
+
+<!-- SLIDE 3: Shared Budget -->
+<h2>Slide 2 — Input + Output Share One Budget</h2>
+<p>The context window is <strong>shared</strong> between input and output:</p>
+<pre>
+Context Window = Input Tokens + Output Tokens
+
+Example (GPT-4o, 128K window):
+  System prompt       →    50 tokens
+  Conversation history → 2,000 tokens
+  User message         →   100 tokens
+  Injected documents   → 5,000 tokens
+  ─────────────────────────────────
+  Used by input        = 7,150 tokens
+  Available for output = 120,850 tokens
+</pre>
+<hr>
+
+<!-- SLIDE 4: What Fills the Window -->
+<h2>Slide 3 — What Fills the Context Window?</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <tr>
+        <th>Source</th>
+        <th>Example</th>
+    </tr>
+    <tr>
+        <td>System instructions</td>
+        <td>"You are a helpful librarian…"</td>
+    </tr>
+    <tr>
+        <td>Conversation history</td>
+        <td>All previous user + assistant turns</td>
+    </tr>
+    <tr>
+        <td>Injected data (RAG / tools)</td>
+        <td>Retrieved documents, function call results</td>
+    </tr>
+    <tr>
+        <td>User's current message</td>
+        <td>"Recommend a mystery novel"</td>
+    </tr>
+    <tr>
+        <td>Generated response</td>
+        <td>The model's reply (also counts!)</td>
+    </tr>
+</table>
+<hr>
+
+<!-- SLIDE 5: Diagram -->
+<h2>Slide 4 — Context Window Diagram</h2>
+<pre>
+ ┌─────────────────────────────────────────────┐
+ │              CONTEXT WINDOW                  │
+ │                                              │
+ │  ┌────────────────┐  ┌───────────────────┐  │
+ │  │ System Prompt   │  │ History           │  │
+ │  └────────────────┘  └───────────────────┘  │
+ │  ┌────────────────┐  ┌───────────────────┐  │
+ │  │ Injected Data   │  │ User Message      │  │
+ │  └────────────────┘  └───────────────────┘  │
+ │  ┌─────────────────────────────────────────┐│
+ │  │ Generated Response                      ││
+ │  └─────────────────────────────────────────┘│
+ └─────────────────────────────────────────────┘
+</pre>
+<hr>
+
+<!-- SLIDE 6: Sizes by Model -->
+<h2>Slide 5 — Context Window Sizes by Model</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <tr>
+        <th>Model</th>
+        <th>Context Window</th>
+        <th>~Pages</th>
+    </tr>
+    <tr>
+        <td>GPT-3.5 Turbo</td>
+        <td>16,385 tokens</td>
+        <td>~20</td>
+    </tr>
+    <tr>
+        <td>GPT-4</td>
+        <td>128,000 tokens</td>
+        <td>~160</td>
+    </tr>
+    <tr>
+        <td>GPT-4o</td>
+        <td>128,000 tokens</td>
+        <td>~160</td>
+    </tr>
+    <tr>
+        <td>GPT-4.1</td>
+        <td>1,047,576 tokens</td>
+        <td>~1,300</td>
+    </tr>
+    <tr>
+        <td>Claude 3.5 Sonnet</td>
+        <td>200,000 tokens</td>
+        <td>~250</td>
+    </tr>
+</table>
+<p><em>~800 tokens ≈ 1 page of English text</em></p>
+<hr>
+
+<!-- SLIDE 7: Why It Matters -->
+<h2>Slide 6 — Why the Context Window Matters</h2>
+<ol>
+    <li><strong>Information capacity</strong> — How much data you can send in one prompt</li>
+    <li><strong>Multi-turn conversations</strong> — Older messages get dropped when the window fills up</li>
+    <li><strong>RAG and tool use</strong> — Limits how many documents or tool results you can inject</li>
+    <li><strong>Cost</strong> — More tokens in the prompt = higher API cost per request</li>
+</ol>
+<hr>
+
+<!-- SLIDE 8: The Forgetting Problem -->
+<h2>Slide 7 — The "Forgetting" Problem</h2>
+<ul>
+    <li>LLMs are <strong>stateless</strong> — every request sends the full conversation again</li>
+    <li>As the conversation grows, it eats into the context window</li>
+    <li>When it overflows, you must <strong>drop or compress</strong> older turns</li>
+    <li>The model has no memory of removed messages — it "forgets"</li>
+</ul>
+<p><strong>Example:</strong> A 20-turn conversation may use 8,000 tokens of history. On a 16K model, that leaves only ~8,000 for everything else.</p>
+<hr>
+
+<!-- SLIDE 9: Management Strategies -->
+<h2>Slide 8 — Strategies for Managing the Window</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <tr>
+        <th>Strategy</th>
+        <th>How It Works</th>
+    </tr>
+    <tr>
+        <td>Trimming</td>
+        <td>Cut text to a precise token limit</td>
+    </tr>
+    <tr>
+        <td>Sliding Window</td>
+        <td>Keep only the most recent N messages</td>
+    </tr>
+    <tr>
+        <td>Summarization</td>
+        <td>Compress older turns into a short summary</td>
+    </tr>
+    <tr>
+        <td>Selective Injection (RAG)</td>
+        <td>Only insert the most relevant documents</td>
+    </tr>
+    <tr>
+        <td>Chunking</td>
+        <td>Split large documents and process them separately</td>
+    </tr>
+</table>
+<hr>
+
+<!-- SLIDE 10: Token Counting in .NET -->
+<h2>Slide 9 — Counting Tokens in .NET</h2>
+<p>Use <strong>Microsoft.ML.Tokenizers</strong> to measure tokens before sending a request:</p>
+<pre><code>Tokenizer tokenizer = TiktokenTokenizer.CreateForModel("gpt-4o");
+
+// Count tokens in a string
+int count = tokenizer.CountTokens("Your text here");
+
+// Trim text to a specific token budget
+int index = tokenizer.GetIndexByTokenCount(text, maxTokens, out _, out _);
+string trimmed = text[..index];</code></pre>
+<p>This lets you calculate exactly how much room you have left in the context window.</p>
+<hr>
+
+<!-- SLIDE 11: Demo Highlights -->
+<h2>Slide 10 — Demo: Library Book Catalog</h2>
+<ul>
+    <li><strong>Part 1:</strong> Calculate the context budget after system + user messages</li>
+    <li><strong>Part 2:</strong> Measure the token cost of each book entry in the catalog</li>
+    <li><strong>Part 3:</strong> Simulate a tiny 500-token window — only some books fit</li>
+    <li><strong>Part 4:</strong> Use <code>GetIndexByTokenCount</code> to trim catalog text precisely</li>
+    <li><strong>Part 5:</strong> Compare how the same prompt uses different percentages of various models' context windows</li>
+</ul>
+<hr>
+
+<!-- SLIDE 12: Key Takeaways -->
+<h2>Slide 11 — Key Takeaways</h2>
+<ul>
+    <li>The context window is the LLM's <strong>total working memory</strong> — input and output share it</li>
+    <li>Larger context windows let you include more information, but <strong>cost more per request</strong></li>
+    <li>In multi-turn conversations, history accumulates and eventually must be <strong>trimmed or summarized</strong></li>
+    <li>Always <strong>count tokens</strong> before sending a request to avoid truncation errors</li>
+    <li>Choose a management strategy (trimming, summarization, RAG) based on your application's needs</li>
+</ul>
+<hr>
+
+<!-- SLIDE 13: Reference -->
+<h2>Slide 12 — Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/agent-framework/journey/llm-fundamentals">LLM Fundamentals - Microsoft Learn</a>
+</p>
+<hr>
+
+</body>
+</html>
