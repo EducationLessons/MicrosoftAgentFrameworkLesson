@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>What Is Generative AI, Really?</title>
+</head>
+<body>
+
+<h1>What Is Generative AI, Really?</h1>
+
+<h2>Introduction</h2>
+<p>
+    <strong>Generative AI is software that creates new content</strong> (text, images, code, audio) based on patterns it learned from existing data.
+    Unlike traditional software that follows fixed rules, generative AI produces original outputs — from writing paragraphs to generating images — by recognizing and recreating patterns found in massive training datasets.
+</p>
+
+<h2>Large Language Models (LLMs)</h2>
+<p>
+    At the heart of most generative AI applications, usually, are <strong>Large Language Models (LLMs)</strong>.
+    These are neural networks trained on massive amounts of text data.
+    During training, they learn patterns, relationships, and structures in language.
+</p>
+<p>
+    LLMs are built on deep learning architectures, most commonly the <strong>Transformer</strong> architecture.
+    They use enormous numbers of parameters — from hundreds of millions to trillions — to capture the complexity of natural language.
+</p>
+
+<h3>Key Characteristics of LLMs</h3>
+<ul>
+    <li><strong>Scale:</strong> LLMs use architectures with an immense number of parameters. Models like GPT-3 have 175 billion parameters, and GPT-4 has 1.76 trillion, allowing them to capture complex patterns in language.</li>
+    <li><strong>Pretraining:</strong> LLMs are pretrained on a large corpus of text data from the internet. This pretraining enables them to learn grammar, syntax, semantics, and a broad range of knowledge about language and the world.</li>
+    <li><strong>Fine-tuning:</strong> After pretraining, LLMs can be fine-tuned on specific tasks or domains with smaller, task-specific datasets. This process allows them to adapt to specialized tasks such as text classification, translation, summarization, and question answering.</li>
+</ul>
+
+<h2>How Does Generative AI Work?</h2>
+<p>
+    All generative AI is built on <strong>models</strong>. These models are trained with large sets of data in the form of content, such as natural language, images, audio, and code.
+    Generative AI models use the patterns identified in the training data to produce new, statistically similar content.
+</p>
+<ol>
+    <li>The AI model <strong>parses your input</strong> into a form it can understand.</li>
+    <li>It then uses that data to <strong>identify matching patterns</strong> from its training.</li>
+    <li>It <strong>combines those patterns</strong> to build the final output.</li>
+</ol>
+<p>
+    Generative AI models are designed to produce unique content, so they typically won't generate the exact same output for identical inputs.
+</p>
+
+<h2>How Do LLMs Generate Text?</h2>
+<p>
+    When training an LLM, the training text is first broken down into <strong>tokens</strong>.
+    Each token identifies a unique text value — it can be a distinct word, a partial word, or a combination of words and punctuation.
+</p>
+<p>
+    After tokenization, a contextual vector called an <strong>embedding</strong> is assigned to each token.
+    These embedding vectors are multi-valued numeric data where each element represents a semantic attribute of the token.
+    Tokens that are used together or in similar contexts end up with similar embedding values.
+</p>
+<p>
+    The model then predicts the next token in the sequence based on the preceding tokens:
+</p>
+<ol>
+    <li>The model assigns a <strong>weight</strong> to each token in the existing sequence, representing its relative influence on the next token.</li>
+    <li>It uses the preceding tokens' weights and embeddings to <strong>calculate and predict the next vector value</strong>.</li>
+    <li>The most probable token is <strong>selected</strong> to continue the sequence.</li>
+    <li>This process repeats <strong>iteratively</strong> — each output is used regressively as input for the next iteration.</li>
+</ol>
+<p>
+    This is analogous to how <strong>auto-complete</strong> works: suggestions are based on what's been typed so far and updated with each new input.
+</p>
+
+<h2>Common Uses of Generative AI</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Use Case</th>
+            <th>Description</th>
+            <th>Examples</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Natural Language Generation</strong></td>
+            <td>Producing human-like text from prompts</td>
+            <td>Summaries, product descriptions, meal ideas, emails</td>
+        </tr>
+        <tr>
+            <td><strong>Image Generation</strong></td>
+            <td>Creating images from text descriptions</td>
+            <td>Logos, avatars, artistic concepts, marketing visuals</td>
+        </tr>
+        <tr>
+            <td><strong>Audio Generation</strong></td>
+            <td>Synthesizing speech or music from text</td>
+            <td>Voice assistants, music production, narration</td>
+        </tr>
+        <tr>
+            <td><strong>Code Generation</strong></td>
+            <td>Producing source code from natural language</td>
+            <td>Code completion, translation between languages, documentation</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Key Concepts Summary</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Concept</th>
+            <th>Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Generative AI</strong></td>
+            <td>AI that creates new content (text, images, code, audio) based on learned patterns</td>
+        </tr>
+        <tr>
+            <td><strong>LLM (Large Language Model)</strong></td>
+            <td>Neural network trained on massive text data to understand and generate human-like language</td>
+        </tr>
+        <tr>
+            <td><strong>Token</strong></td>
+            <td>The basic unit of text that an LLM processes — can be a word, part of a word, or punctuation</td>
+        </tr>
+        <tr>
+            <td><strong>Embedding</strong></td>
+            <td>A numeric vector that represents the semantic meaning of a token</td>
+        </tr>
+        <tr>
+            <td><strong>Transformer</strong></td>
+            <td>The deep learning architecture that powers most modern LLMs</td>
+        </tr>
+        <tr>
+            <td><strong>Pretraining</strong></td>
+            <td>Initial training phase using large datasets to learn language fundamentals</td>
+        </tr>
+        <tr>
+            <td><strong>Fine-tuning</strong></td>
+            <td>Customizing a pretrained model for specific tasks using smaller datasets</td>
+        </tr>
+        <tr>
+            <td><strong>NLP (Natural Language Processing)</strong></td>
+            <td>The AI discipline that enables machines to understand, interpret, and generate human language</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/dotnet/ai/conceptual/how-genai-and-llms-work">How generative AI and LLMs work - Microsoft Learn</a>
+</p>
+
+</body>
+</html>

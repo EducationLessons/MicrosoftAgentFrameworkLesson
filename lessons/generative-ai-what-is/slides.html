@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>What Is Generative AI, Really? - Slides</title>
+</head>
+<body>
+
+<!-- ============================================ -->
+<!-- SLIDE 1: Title -->
+<!-- ============================================ -->
+<hr>
+<h1>What Is Generative AI, Really?</h1>
+<p><em>Understanding Generative AI and Large Language Models</em></p>
+<hr>
+
+<!-- ============================================ -->
+<!-- SLIDE 2: What Is Generative AI? -->
+<!-- ============================================ -->
+<h2>Slide 1 — What Is Generative AI?</h2>
+<ul>
+    <li><strong>Generative AI</strong> is software that creates <strong>new content</strong></li>
+    <li>Content types: text, images, code, audio</li>
+    <li>It learns from <strong>patterns in existing data</strong></li>
+    <li>Unlike traditional software, it produces <strong>original outputs</strong></li>
+</ul>
+<hr>
+
+<!-- ============================================ -->
+<!-- SLIDE 3: Traditional AI vs Generative AI -->
+<!-- ============================================ -->
+<h2>Slide 2 — Traditional AI vs Generative AI</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th></th>
+            <th>Traditional AI</th>
+            <th>Generative AI</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Purpose</strong></td>
+            <td>Classify, predict, detect</td>
+            <td>Create new content</td>
+        </tr>
+        <tr>
+            <td><strong>Output</strong></td>
+            <td>Labels, numbers, categories</td>
+            <td>Text, images, code, audio</td>
+        </tr>
+        <tr>
+            <td><strong>Example</strong></td>
+            <td>Spam detection</td>
+            <td>Writing an email draft</td>
+        </tr>
+    </tbody>
+</table>
+<hr>
+
+<!-- ============================================ -->
+<!-- SLIDE 4: What Are LLMs? -->
+<!-- ============================================ -->
+<h2>Slide 3 — What Are Large Language Models (LLMs)?</h2>
+<ul>
+    <li>Neural networks trained on <strong>massive amounts of text data</strong></li>
+    <li>Built on the <strong>Transformer</strong> architecture</li>
+    <li>Learn patterns, relationships, and structures in language</li>
+    <li>Examples: GPT-4, GPT-3, LLaMA, PaLM</li>
+</ul>
+<hr>
+
+<!-- ============================================ -->
+<!-- SLIDE 5: Key Characteristics of LLMs -->
+<!-- ============================================ -->
+<h2>Slide 4 — Key Characteristics of LLMs</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Characteristic</th>
+            <th>Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Scale</strong></td>
+            <td>Hundreds of millions to trillions of parameters</td>
+        </tr>
+        <tr>
+            <td><strong>Pretraining</strong></td>
+            <td>Trained on large internet text corpus to learn grammar, syntax, semantics</td>
+        </tr>
+        <tr>
+            <td><strong>Fine-tuning</strong></td>
+            <td>Specialized for specific tasks with smaller datasets</td>
+        </tr>
+    </tbody>
+</table>
+<hr>
+
+<!-- ============================================ -->
+<!-- SLIDE 6: How Does Gen AI Work? -->
+<!-- ============================================ -->
+<h2>Slide 5 — How Does Generative AI Work?</h2>
+<ol>
+    <li>You provide an <strong>input</strong> (prompt)</li>
+    <li>The model <strong>parses</strong> the input</li>
+    <li>It <strong>identifies matching patterns</strong> from training data</li>
+    <li>It <strong>combines patterns</strong> to build the output</li>
+    <li>Output is <strong>unique</strong> — same input can yield different results</li>
+</ol>
+<hr>
+
+<!-- ============================================ -->
+<!-- SLIDE 7: Tokens and Embeddings -->
+<!-- ============================================ -->
+<h2>Slide 6 — Tokens and Embeddings</h2>
+<ul>
+    <li><strong>Tokens:</strong> Text is broken into units — words, sub-words, or punctuation</li>
+    <li>Each token gets a unique ID</li>
+    <li><strong>Embeddings:</strong> Numeric vectors that represent semantic meaning</li>
+    <li>Similar tokens get similar embedding values</li>
+</ul>
+<p><strong>Example:</strong></p>
+<pre>
+"Hello world" → Token 1: "Hello" → ID: 9906
+                Token 2: "world" → ID: 1917
+</pre>
+<hr>
+
+<!-- ============================================ -->
+<!-- SLIDE 8: Next-Token Prediction -->
+<!-- ============================================ -->
+<h2>Slide 7 — How LLMs Generate Text: Next-Token Prediction</h2>
+<ol>
+    <li>Assign <strong>weights</strong> to each preceding token</li>
+    <li>Calculate the <strong>predicted next vector</strong></li>
+    <li>Select the <strong>most probable token</strong></li>
+    <li><strong>Repeat</strong> — output feeds back as input</li>
+</ol>
+<p><strong>Analogy:</strong> Like auto-complete on your phone — suggestions update with each word you type.</p>
+<hr>
+
+<!-- ============================================ -->
+<!-- SLIDE 9: Common Use Cases -->
+<!-- ============================================ -->
+<h2>Slide 8 — Common Use Cases of Generative AI</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Use Case</th>
+            <th>Examples</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Text Generation</strong></td>
+            <td>Summaries, emails, articles, product descriptions</td>
+        </tr>
+        <tr>
+            <td><strong>Image Generation</strong></td>
+            <td>Logos, avatars, marketing visuals</td>
+        </tr>
+        <tr>
+            <td><strong>Audio Generation</strong></td>
+            <td>Voice synthesis, music production</td>
+        </tr>
+        <tr>
+            <td><strong>Code Generation</strong></td>
+            <td>Code completion, translation, documentation</td>
+        </tr>
+    </tbody>
+</table>
+<hr>
+
+<!-- ============================================ -->
+<!-- SLIDE 10: GPT Models Timeline -->
+<!-- ============================================ -->
+<h2>Slide 9 — GPT Models at a Glance</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Model</th>
+            <th>Year</th>
+            <th>Parameters</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>GPT-2</td>
+            <td>2019</td>
+            <td>1.5 billion</td>
+        </tr>
+        <tr>
+            <td>GPT-3</td>
+            <td>2020</td>
+            <td>175 billion</td>
+        </tr>
+        <tr>
+            <td>GPT-4</td>
+            <td>2023</td>
+            <td>1.76 trillion</td>
+        </tr>
+    </tbody>
+</table>
+<hr>
+
+<!-- ============================================ -->
+<!-- SLIDE 11: Key Concepts -->
+<!-- ============================================ -->
+<h2>Slide 10 — Key Concepts Summary</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <tbody>
+        <tr>
+            <td><strong>Generative AI</strong></td>
+            <td>Creates new content from learned patterns</td>
+        </tr>
+        <tr>
+            <td><strong>LLM</strong></td>
+            <td>Neural network trained on massive text data</td>
+        </tr>
+        <tr>
+            <td><strong>Token</strong></td>
+            <td>Basic text unit processed by the model</td>
+        </tr>
+        <tr>
+            <td><strong>Embedding</strong></td>
+            <td>Numeric vector for semantic meaning</td>
+        </tr>
+        <tr>
+            <td><strong>Transformer</strong></td>
+            <td>Architecture powering modern LLMs</td>
+        </tr>
+        <tr>
+            <td><strong>NLP</strong></td>
+            <td>Machines understanding and generating human language</td>
+        </tr>
+    </tbody>
+</table>
+<hr>
+
+<!-- ============================================ -->
+<!-- SLIDE 12: Reference -->
+<!-- ============================================ -->
+<h2>Slide 11 — Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/dotnet/ai/conceptual/how-genai-and-llms-work">How generative AI and LLMs work - Microsoft Learn</a>
+</p>
+
+</body>
+</html>
