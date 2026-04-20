@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>What Are Workflows? — Slides</title>
+</head>
+<body>
+
+<h1>What Are Workflows? From Idea to Goal in Agentic Systems</h1>
+
+<hr>
+
+<h2>Slide 1 — What Is a Workflow?</h2>
+<ul>
+    <li>A <strong>workflow</strong> is the sequence of steps that takes an <em>idea</em> to a <em>goal</em></li>
+    <li>As objectives grow in complexity, they need to be broken down into manageable steps</li>
+    <li>The breakdown gives you <strong>order, ownership, and a finishing condition</strong></li>
+</ul>
+<p>Idea &nbsp;&rarr;&nbsp; [step] &nbsp;&rarr;&nbsp; [step] &nbsp;&rarr;&nbsp; [step] &nbsp;&rarr;&nbsp; Goal</p>
+
+<hr>
+
+<h2>Slide 2 — Simple vs. Complex Initiatives</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+        <tr><th></th><th>Simple update</th><th>Complex initiative</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Duration</td><td>Hours</td><td>Days&ndash;months</td></tr>
+        <tr><td>Steps</td><td>Idea &rarr; Production</td><td>5 phases (gather &rarr; design &rarr; build &rarr; test &rarr; deploy)</td></tr>
+        <tr><td>Owners</td><td>1</td><td>Many specialists</td></tr>
+        <tr><td>Loops</td><td>None</td><td>Bug-found &rarr; back to implementation</td></tr>
+        <tr><td>Example</td><td>Today&rsquo;s daily soup</td><td>New signature dish launch</td></tr>
+    </tbody>
+</table>
+
+<hr>
+
+<h2>Slide 3 — The Five Phases of a Complex Workflow</h2>
+<ol>
+    <li><strong>Requirement gathering</strong> &mdash; what do we need?</li>
+    <li><strong>Design &amp; architecture</strong> &mdash; how will it work?</li>
+    <li><strong>Implementation</strong> &mdash; build it</li>
+    <li><strong>Testing</strong> &mdash; does it actually work?</li>
+    <li><strong>Deployment</strong> &mdash; ship it to users</li>
+</ol>
+<p>Same shape across software, product launches, kitchens, regulatory submissions.</p>
+
+<hr>
+
+<h2>Slide 4 — Four Observations About Real Workflows</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+        <tr><th>Observation</th><th>What It Means</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Subtasks</td><td>Each phase is a small workflow itself</td></tr>
+        <tr><td>Specialization</td><td>Different specialists own different phases</td></tr>
+        <tr><td>Non-linear progress</td><td>Bugs in testing send you back to implementation</td></tr>
+        <tr><td>Coordination</td><td>Success depends on planning &amp; communication, not just doing</td></tr>
+    </tbody>
+</table>
+
+<hr>
+
+<h2>Slide 5 — Agents + Workflows = Agentic Workflows</h2>
+<ul>
+    <li>Agents <strong>do not require</strong> workflows &mdash; a single agent can handle small goals</li>
+    <li>But agents <strong>supercharge</strong> workflows: each phase becomes adaptive</li>
+    <li>An agent inside a phase brings <strong>reasoning, tools, and context</strong></li>
+</ul>
+<p>Workflow shape stays the same. The contents become smarter.</p>
+
+<hr>
+
+<h2>Slide 6 — Multi-Agent Systems</h2>
+<p>When more than one phase is owned by an agent, you have a multi-agent system.</p>
+<table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+        <tr><th>Pattern</th><th>When to Use</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><strong>Sequential</strong></td><td>Each agent builds on the previous one&rsquo;s output</td></tr>
+        <tr><td><strong>Concurrent</strong></td><td>Independent subtasks run in parallel; results aggregated</td></tr>
+        <tr><td><strong>Handoff</strong></td><td>Control transfers to a specialist based on context</td></tr>
+        <tr><td><strong>Group Chat</strong></td><td>Agents collaborate in a shared conversation</td></tr>
+        <tr><td><strong>Magentic</strong></td><td>A manager agent dynamically picks who works next</td></tr>
+    </tbody>
+</table>
+
+<hr>
+
+<h2>Slide 7 — Demo: A Restaurant Menu Launch</h2>
+<p>The .NET console demo runs three workflows in the same kitchen domain:</p>
+<ol>
+    <li><strong>Simple</strong> &mdash; daily soup, three linear steps</li>
+    <li><strong>Complex</strong> &mdash; signature dish, 5 phases, with a QA failure that loops back to Implementation</li>
+    <li><strong>Agentic</strong> &mdash; same shape, but a tiny <code>ChefAgent</code> drives the Design phase by reasoning about the brief</li>
+</ol>
+<p>No LLM is called &mdash; the workflow <em>structure</em> is what the demo makes visible.</p>
+
+<hr>
+
+<h2>Slide 8 — Key Takeaways</h2>
+<ul>
+    <li>Workflow = ordered steps from <em>idea</em> to <em>goal</em></li>
+    <li>Simple goals don&rsquo;t need them; complex ones can&rsquo;t survive without them</li>
+    <li>Real workflows have subtasks, specialists, loops, and coordination</li>
+    <li>Drop an agent into a phase &rarr; that phase becomes adaptive</li>
+    <li>Drop agents into many phases &rarr; multi-agent system</li>
+    <li>Microsoft Agent Framework gives you 5 orchestration patterns to wire them together</li>
+</ul>
+
+<hr>
+
+<h2>Slide 9 — Reference</h2>
+<ul>
+    <li>Microsoft Learn &mdash; <a href="https://learn.microsoft.com/dotnet/ai/conceptual/agents#what-are-workflows">Agents: What are workflows?</a></li>
+    <li>Microsoft Learn &mdash; <a href="https://learn.microsoft.com/agent-framework/journey/workflows">Agent Framework Workflows overview</a></li>
+    <li>Microsoft Learn &mdash; <a href="https://learn.microsoft.com/agent-framework/workflows/orchestrations/">Workflow orchestrations</a></li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>What Are AI Agents? — Slides</title>
+</head>
+<body>
+
+<h1>What Are AI Agents? Reasoning, Tools, and Context</h1>
+
+<hr>
+
+<h2>Slide 1 — What Is an Agent?</h2>
+<ul>
+    <li>An <strong>agent</strong> is a system that uses an LLM to <em>accomplish an objective</em></li>
+    <li>Not just a chatbot: it <strong>plans</strong>, <strong>acts</strong>, and <strong>remembers</strong></li>
+    <li>The LLM decides <em>what to do next</em> &mdash; the framework executes it</li>
+</ul>
+<p>Every agent combines three pillars:</p>
+<ol>
+    <li>Reasoning &amp; Decision-Making</li>
+    <li>Tool Usage</li>
+    <li>Context Awareness</li>
+</ol>
+
+<hr>
+
+<h2>Slide 2 — Pillar 1: Reasoning &amp; Decision-Making</h2>
+<ul>
+    <li>The <strong>LLM</strong> is the reasoning engine</li>
+    <li>Inputs: system instructions, user objective, tool list, current context</li>
+    <li>Outputs: next action (a tool call) <em>or</em> a final answer</li>
+</ul>
+<p><strong>Powered by:</strong></p>
+<ul>
+    <li>Large Language Models</li>
+    <li>Search algorithms</li>
+    <li>Planning &amp; decision systems</li>
+</ul>
+
+<hr>
+
+<h2>Slide 3 — Pillar 2: Tool Usage</h2>
+<ul>
+    <li>A <strong>tool</strong> is anything the agent can call: a function, an API, an MCP server, code execution</li>
+    <li>Tools let the agent affect the outside world or fetch fresh data</li>
+    <li>The framework exposes tool signatures to the model as JSON schema</li>
+</ul>
+<p><strong>Common categories:</strong></p>
+<ul>
+    <li>MCP servers (Model Context Protocol)</li>
+    <li>Code execution sandboxes</li>
+    <li>External REST / SDK APIs</li>
+    <li>Local C# functions</li>
+</ul>
+
+<hr>
+
+<h2>Slide 4 — Pillar 3: Context Awareness</h2>
+<ul>
+    <li>Without memory every turn starts from zero</li>
+    <li>Context is injected <strong>before every model call</strong></li>
+</ul>
+<p><strong>Three main sources:</strong></p>
+<table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+        <tr><th>Source</th><th>Used For</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Chat history &amp; threads</td><td>Follow-up turns, session continuity</td></tr>
+        <tr><td>Vector stores / enterprise data</td><td>RAG, semantic retrieval</td></tr>
+        <tr><td>Knowledge graphs</td><td>Structured, precise lookups</td></tr>
+    </tbody>
+</table>
+
+<hr>
+
+<h2>Slide 5 — The Pillars Together</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr><th>Pillar</th><th>What It Adds</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Reasoning</td><td>Decides <em>what</em> to do next</td></tr>
+        <tr><td>Tools</td><td>Actually does it</td></tr>
+        <tr><td>Context</td><td>Grounds decisions in prior state</td></tr>
+    </tbody>
+</table>
+<p>Combined &rarr; agents operate <strong>autonomously, adaptively, intelligently</strong>.</p>
+
+<hr>
+
+<h2>Slide 6 — Agent vs Chatbot vs Workflow</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+        <tr><th>System</th><th>Decides path?</th><th>Calls tools?</th><th>Remembers?</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Chatbot</td><td>No</td><td>No</td><td>Only chat history</td></tr>
+        <tr><td>Workflow</td><td>No (fixed graph)</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td><strong>Agent</strong></td><td><strong>Yes (LLM-driven)</strong></td><td><strong>Yes</strong></td><td><strong>Yes</strong></td></tr>
+    </tbody>
+</table>
+<p>If the task has fixed steps, use a workflow. If the path is open-ended, use an agent.</p>
+
+<hr>
+
+<h2>Slide 7 — .NET Demo: Antique Workshop Agent</h2>
+<ul>
+    <li>Domain: restoring antique pocket watches and jewelry boxes</li>
+    <li>Three sequential objectives; context accumulates across them</li>
+    <li>Each pillar is a distinct part of the code:</li>
+</ul>
+<pre>  Reason(...)          → Pillar 1: planning
+  EraLookupTool(...)
+  MaterialLookupTool()  → Pillar 2: tools
+  PriceEstimateTool()
+  _appraisalCache      → Pillar 3: memory
+  _history</pre>
+<p>The third objective hits the cache instead of calling the price tool again.</p>
+
+<hr>
+
+<h2>Slide 8 — From Simulation to Real Agent</h2>
+<ul>
+    <li><code>Reason(...)</code> &rarr; replaced by <code>client.AsAIAgent(...)</code> (Foundry / Azure OpenAI / OpenAI)</li>
+    <li>Tool methods &rarr; registered with the agent; schemas are auto-generated</li>
+    <li>Dictionary memory &rarr; replaced by <em>agent session</em> + <em>context providers</em></li>
+</ul>
+<p>The <strong>shape</strong> (plan &rarr; call tools &rarr; remember) stays the same across frameworks.</p>
+
+<hr>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/agent-framework/overview/">Microsoft Agent Framework overview</a><br>
+    <a href="https://learn.microsoft.com/azure/foundry/agents/overview">What is Microsoft Foundry Agent Service?</a><br>
+    <a href="https://learn.microsoft.com/azure/cloud-adoption-framework/ai-agents/">AI agent adoption &mdash; Microsoft Learn</a>
+</p>
+
+</body>
+</html>

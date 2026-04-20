@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>What Are Workflows? From Idea to Goal in Agentic Systems</title>
+</head>
+<body>
+
+<h1>What Are Workflows? From Idea to Goal in Agentic Systems</h1>
+
+<h2>Introduction</h2>
+<p>
+    A <strong>workflow</strong> is the sequence of steps required to take an
+    <em>idea</em> and turn it into a <em>goal</em>. As objectives grow in
+    complexity, they have to be broken down into manageable steps &mdash;
+    that breakdown is the workflow. Workflows pre-date AI by decades; what
+    is new is that the steps inside them can now be performed by
+    <strong>AI agents</strong> with reasoning, tools, and context, which
+    turns a rigid pipeline into an <strong>agentic workflow</strong>.
+</p>
+<p>
+    This article walks through the diagram on the slide: simple vs. complex
+    initiatives, the four observations that make real workflows messy, and
+    how agents fit on top. The .NET demo at the bottom simulates a
+    restaurant launching a new menu item &mdash; it runs entirely
+    deterministically so the structural concepts are visible without any
+    LLM call.
+</p>
+
+<h2>Workflows Define the Sequence from Idea to Goal</h2>
+<p>
+    The shortest definition: <em>workflows define the sequence of steps
+    required to achieve an objective.</em> Inputs flow in on one side, work
+    happens, and an output comes out the other. What a workflow gives you
+    that an ad-hoc set of tasks does not is <strong>order, ownership, and a
+    finishing condition</strong>. The graph structure makes it possible to
+    parallelise where you can, retry where you must, and hand off where
+    different specialists are needed.
+</p>
+
+<h2>Simple vs. Complex Initiatives</h2>
+<p>
+    Not every objective deserves a five-phase pipeline. The diagram makes
+    this contrast explicit:
+</p>
+<ul>
+    <li>
+        <strong>Simple update (hours).</strong> Idea goes straight to
+        production. Example: today&rsquo;s daily soup, a CSS tweak, a typo
+        fix. Two or three steps, one owner, no formal phases.
+    </li>
+    <li>
+        <strong>Complex initiative (days&ndash;months).</strong> Example: a
+        new product launch. The idea has to be decomposed into:
+        <ol>
+            <li>Requirement gathering</li>
+            <li>Design and architecture</li>
+            <li>Implementation</li>
+            <li>Testing</li>
+            <li>Deployment</li>
+        </ol>
+        Multiple owners, multiple skill sets, and rework loops between
+        phases.
+    </li>
+</ul>
+<p>
+    The five-phase shape is not specific to software &mdash; it is the same
+    shape behind product launches, kitchen menus, regulatory submissions,
+    and clinical trials. That is why the lesson is general.
+</p>
+
+<h2>Four Observations About Real Workflows</h2>
+<p>
+    The diagram highlights four properties of real-world workflows that an
+    over-simplified box-and-arrow picture misses.
+</p>
+<h3>1. Subtasks</h3>
+<p>
+    Each phase is itself a small workflow. &ldquo;Design&rdquo; is not one
+    action; it is sketching, reviewing, picking suppliers, and writing it
+    up. Treat phases as <em>containers of subtasks</em>, not as atomic
+    steps. This matters when an agent later has to plan inside a phase.
+</p>
+<h3>2. Specialization</h3>
+<p>
+    Different specialists own different phases. A product manager owns
+    requirements; an architect owns design; a QA lead owns testing. The
+    workflow has to <em>route the work to the right owner</em> with the
+    right context. In a multi-agent system this maps directly to
+    <strong>specialised agents</strong> &mdash; one per phase.
+</p>
+<h3>3. Non-linear progress</h3>
+<p>
+    Progress is not always forward. A bug in testing sends you back to
+    implementation. A failed compliance check sends a regulatory submission
+    back to design. The workflow needs <em>back-edges</em>, not just
+    forward arrows. Built-in orchestration patterns (sequential, handoff,
+    group chat) all account for this in different ways.
+</p>
+<h3>4. Coordination</h3>
+<p>
+    The hardest part is rarely doing any single phase &mdash; it is
+    <em>orchestrating</em> them: who is waiting on whom, what state is
+    shared, how the next owner is briefed. In an agentic workflow, an
+    orchestrator (a manager agent, a workflow runtime, or both) takes on
+    this role.
+</p>
+
+<h2>Agents + Workflows = Agentic Workflows</h2>
+<p>
+    Agents do not <em>require</em> workflows &mdash; a single agent can
+    accomplish a small objective on its own. But for large objectives,
+    agents <strong>supercharge</strong> workflows: each phase that used to
+    require a human can now be handled by an agent that
+    <strong>reasons</strong> about what subtask to do next,
+    <strong>uses tools</strong> to act on the world, and
+    <strong>remembers context</strong> from earlier phases.
+</p>
+<p>
+    The result is a workflow whose individual steps are adaptive. A rigid
+    &ldquo;Design&rdquo; phase that always produced the same template
+    becomes a Design phase that consults market data, drafts three
+    variants, and picks one based on the brief. The shape of the workflow
+    stays the same; the contents become smarter.
+</p>
+
+<h2>Multi-Agent Systems</h2>
+<p>
+    When more than one phase is owned by an agent, the workflow becomes a
+    <strong>multi-agent system</strong>. Microsoft Agent Framework offers
+    five built-in orchestration patterns to coordinate them:
+</p>
+<table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+        <tr><th>Pattern</th><th>When to Use</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><strong>Sequential</strong></td><td>Each agent builds on the previous one&rsquo;s output</td></tr>
+        <tr><td><strong>Concurrent</strong></td><td>Independent subtasks run in parallel; results aggregated</td></tr>
+        <tr><td><strong>Handoff</strong></td><td>Control transfers to a specialist based on context</td></tr>
+        <tr><td><strong>Group Chat</strong></td><td>Agents collaborate in a shared conversation</td></tr>
+        <tr><td><strong>Magentic</strong></td><td>A manager agent dynamically picks who works next</td></tr>
+    </tbody>
+</table>
+
+<h2>The Demo: A Restaurant Launching a New Menu Item</h2>
+<p>
+    The demo simulates three workflows in the same domain so that the
+    contrast is direct. None of them call an LLM &mdash; the goal is to make
+    the workflow <em>structure</em> visible, not the AI.
+</p>
+<ol>
+    <li>
+        <strong>Simple workflow.</strong> A daily soup goes from idea to
+        the dining room in three linear steps.
+    </li>
+    <li>
+        <strong>Complex workflow.</strong> A signature dish moves through
+        five phases (Requirements &rarr; Design &rarr; Implementation
+        &rarr; Testing &rarr; Deployment), each with its own owner and
+        subtasks. The first QA pass <em>fails</em> &mdash; the salt is too
+        high &mdash; which forces a non-linear loop back to Implementation
+        before QA passes on the second attempt.
+    </li>
+    <li>
+        <strong>Agentic workflow.</strong> The same shape, but the Design
+        phase is handed to a tiny <code>ChefAgent</code> that picks the
+        protein, sauce, and plating based on the brief. The agent is
+        rule-based here so the workflow concept stays in focus, but the
+        structural slot it occupies is exactly the same one a real
+        Microsoft Agent Framework agent would fill.
+    </li>
+</ol>
+
+<h2>Full Example</h2>
+<p>The complete source of <code>WhatAreWorkflowsDemo.cs</code>:</p>
+<pre><code>namespace MicrosoftAgentFrameworkLesson.ConsoleApp;
+
+// Domain: a restaurant launching a new menu item.
+// Purpose: illustrate what a workflow is — a sequence of steps that take an idea
+// to a goal — and the four observations from the diagram:
+//   1. Subtasks      — each step contains smaller steps
+//   2. Specialization — different specialists own different phases
+//   3. Non-linear    — testing can send you back to implementation
+//   4. Coordination  — planning and communication tie it together
+// The demo also contrasts a SIMPLE workflow (daily soup) against a COMPLEX one
+// (new signature dish), and finally hints at how an AI agent would supercharge
+// a single phase — turning the workflow into an agentic workflow.
+public static class WhatAreWorkflowsDemo
+{
+    public static Task RunAsync()
+    {
+        Console.WriteLine("╔══════════════════════════════════════════════════════════╗");
+        Console.WriteLine("║  What Are Workflows? — Restaurant Menu Launch Simulation ║");
+        Console.WriteLine("╚══════════════════════════════════════════════════════════╝\n");
+
+        // ── 1. SIMPLE workflow: idea → production in a few steps ──
+        Console.WriteLine("&gt;&gt; SIMPLE workflow: today's daily soup\n");
+        SimpleWorkflow daily = new("Tomato-basil bisque");
+        daily.Run();
+
+        Console.WriteLine(new string('═', 60) + "\n");
+
+        // ── 2. COMPLEX workflow: a five-phase initiative with specialists,
+        //    subtasks, and a non-linear loop when QA fails. ──
+        Console.WriteLine("&gt;&gt; COMPLEX workflow: launching a new signature dish\n");
+        ComplexWorkflow launch = new("Smoked-paprika lamb tagine");
+        launch.Run();
+
+        Console.WriteLine(new string('═', 60) + "\n");
+
+        // ── 3. AGENTIC workflow: same complex pipeline, but one phase is
+        //    handed to an "agent" that reasons about which subtask to do. ──
+        Console.WriteLine("&gt;&gt; AGENTIC workflow: an agent drives the Design phase\n");
+        AgenticWorkflow agentic = new("Charred-citrus sea bass");
+        agentic.Run();
+
+        Console.WriteLine("\nWorkflows turn an idea into a goal. Agents inside them turn rigid steps into adaptive ones.");
+        return Task.CompletedTask;
+    }
+}
+
+// ── SIMPLE: minimal sequence, no branching, no specialists. ──
+internal sealed class SimpleWorkflow
+{
+    private readonly string _idea;
+    public SimpleWorkflow(string idea) =&gt; _idea = idea;
+
+    public void Run()
+    {
+        Console.WriteLine($"  Idea     : {_idea}");
+        Console.WriteLine("  Step 1   : Pull ingredients from pantry");
+        Console.WriteLine("  Step 2   : Cook on stove for 25 minutes");
+        Console.WriteLine("  Step 3   : Serve to dining room");
+        Console.WriteLine($"  Goal     : {_idea} on the menu (≈ 30 minutes)");
+    }
+}
+
+// ── COMPLEX: five phases, each with subtasks, owned by different specialists,
+//    with a non-linear retry when QA finds a defect. ──
+internal sealed class ComplexWorkflow
+{
+    private readonly string _dishName;
+    private int _qaAttempts;
+
+    public ComplexWorkflow(string dishName) =&gt; _dishName = dishName;
+
+    public void Run()
+    {
+        Console.WriteLine($"  Idea: {_dishName}\n");
+
+        RunPhase("1. Requirements", "Product Manager", new[]
+        {
+            "Survey regulars about flavour preferences",
+            "Pick a $24–$32 price band",
+            "Confirm dietary tags (gluten-free, halal)"
+        });
+
+        RunPhase("2. Design &amp; Architecture", "Head Chef", new[]
+        {
+            "Sketch the plating",
+            "Pick proteins, spices, and side starches",
+            "Source two backup suppliers per ingredient"
+        });
+
+        RunPhase("3. Implementation", "Sous Chef", new[]
+        {
+            "Cook three test batches",
+            "Time each batch to ≤ 12 minutes service-window",
+            "Document the final recipe card"
+        });
+
+        // PHASE 4 demonstrates Non-Linear Progress:
+        // QA fails the first time, which forces a loop back to Implementation.
+        bool qaPassed = false;
+        while (!qaPassed)
+        {
+            _qaAttempts++;
+            Console.WriteLine($"  ─── 4. Testing (QA, attempt #{_qaAttempts}) ────────────────");
+            Console.WriteLine("       Owner: QA Lead");
+            Console.WriteLine("       • Blind taste panel of 6 regulars");
+            Console.WriteLine("       • Cross-check allergen labels");
+            Console.WriteLine("       • Verify food-safety temperatures");
+
+            if (_qaAttempts == 1)
+            {
+                Console.WriteLine("       ✗ DEFECT: panel reports the sauce is too salty.");
+                Console.WriteLine("       ↩  Loop back to phase 3 (Implementation)\n");
+
+                // Non-linear loop: re-run a slimmer Implementation pass.
+                RunPhase("3'. Implementation (rework)", "Sous Chef", new[]
+                {
+                    "Reduce salt by 20% in the reduction",
+                    "Re-run one test batch"
+                });
+            }
+            else
+            {
+                Console.WriteLine("       ✓ All checks pass.\n");
+                qaPassed = true;
+            }
+        }
+
+        RunPhase("5. Deployment", "Floor Manager", new[]
+        {
+            "Print menu inserts and update POS",
+            "Brief servers on allergens and pairings",
+            "Schedule launch-night service"
+        });
+
+        Console.WriteLine($"  Goal: \"{_dishName}\" launched after {_qaAttempts} QA cycle(s) " +
+                          "across 5 specialists — coordination held it together.");
+    }
+
+    // Each phase prints owner + subtasks, satisfying the "Subtasks",
+    // "Specialization", and "Coordination" observations from the diagram.
+    private static void RunPhase(string phaseName, string owner, string[] subtasks)
+    {
+        Console.WriteLine($"  ─── {phaseName} ──────────────────────────────");
+        Console.WriteLine($"       Owner: {owner}");
+        foreach (string t in subtasks)
+        {
+            Console.WriteLine($"       • {t}");
+        }
+        Console.WriteLine("       ✓ Phase complete.\n");
+    }
+}
+
+// ── AGENTIC: same shape as a workflow phase, but one step is handed to a
+// tiny "agent" that picks a subtask based on the input. The agent has no LLM
+// here — it is rule-based — so the structural idea is what matters: a phase
+// becomes adaptive when a reasoning component decides what to do inside it. ──
+internal sealed class AgenticWorkflow
+{
+    private readonly string _dishName;
+    public AgenticWorkflow(string dishName) =&gt; _dishName = dishName;
+
+    public void Run()
+    {
+        Console.WriteLine($"  Idea: {_dishName}\n");
+
+        Console.WriteLine("  ─── 1. Requirements (human) ──────────────────");
+        Console.WriteLine("       • Brief: 'a light, citrus-forward summer entrée'\n");
+
+        // The Design phase is the agentic part.
+        DesignBrief brief = new(
+            DishName: _dishName,
+            Style: "light",
+            Season: "summer",
+            FlavourCue: "citrus");
+
+        Console.WriteLine("  ─── 2. Design (agent-driven) ─────────────────");
+        Console.WriteLine("       Owner: ChefAgent (reasoning + tools + context)\n");
+
+        ChefAgent agent = new();
+        agent.DesignDish(brief);
+
+        Console.WriteLine("\n  ─── 3..5 (handled by the rest of the workflow) ─");
+        Console.WriteLine("       Implementation, Testing, Deployment proceed as before.\n");
+
+        Console.WriteLine($"  Goal: \"{_dishName}\" designed by an agent, then executed by humans.");
+    }
+}
+
+// A trivial stand-in for an LLM-powered agent: it inspects the brief and picks
+// a plating, a protein, and a sauce. In a real Microsoft Agent Framework demo
+// this would be an AIAgent built from a ChatClient with tools; here it is a
+// switch expression so the lesson stays focused on the workflow concept.
+internal sealed class ChefAgent
+{
+    public void DesignDish(DesignBrief brief)
+    {
+        Console.WriteLine($"       [Reason] Brief is {brief.Style}/{brief.Season}/{brief.FlavourCue}");
+
+        string protein = PickProtein(brief);
+        string sauce = PickSauce(brief);
+        string plating = PickPlating(brief);
+
+        Console.WriteLine($"       [Tool: ProteinPicker] → {protein}");
+        Console.WriteLine($"       [Tool: SaucePicker]   → {sauce}");
+        Console.WriteLine($"       [Tool: PlatingPicker] → {plating}");
+        Console.WriteLine($"       [Decision] Final design for \"{brief.DishName}\":");
+        Console.WriteLine($"                  {protein} with {sauce}, plated {plating}.");
+    }
+
+    private static string PickProtein(DesignBrief b) =&gt; b.Style switch
+    {
+        "light" =&gt; "wild sea bass fillet",
+        "rich"  =&gt; "braised short rib",
+        _        =&gt; "roast chicken thigh"
+    };
+
+    private static string PickSauce(DesignBrief b) =&gt; b.FlavourCue switch
+    {
+        "citrus" =&gt; "charred-lemon beurre blanc",
+        "smoke"  =&gt; "smoked-paprika jus",
+        _         =&gt; "herb butter"
+    };
+
+    private static string PickPlating(DesignBrief b) =&gt; b.Season switch
+    {
+        "summer" =&gt; "on a chilled stone slab with shaved fennel",
+        "winter" =&gt; "on a warmed bowl with root-vegetable purée",
+        _         =&gt; "on a flat white plate with seasonal greens"
+    };
+}
+
+internal sealed record DesignBrief(
+    string DishName,
+    string Style,
+    string Season,
+    string FlavourCue);
+</code></pre>
+
+<h2>Reference</h2>
+<p>
+    Microsoft Learn &mdash;
+    <a href="https://learn.microsoft.com/dotnet/ai/conceptual/agents#what-are-workflows">
+        Agents: What are workflows?
+    </a>
+    and
+    <a href="https://learn.microsoft.com/agent-framework/journey/workflows">
+        Agent Framework Workflows overview
+    </a>.
+</p>
+
+</body>
+</html>

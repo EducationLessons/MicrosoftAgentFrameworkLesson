@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>How LLMs Work — Slides</title>
+</head>
+<body>
+
+<h1>How LLMs Work: From Raw Text to Predictive Generation &amp; Training</h1>
+
+<hr>
+
+<h2>Slide 1 — The Four-Stage Pipeline</h2>
+<ol>
+    <li><strong>Tokenization &amp; ID Assignment</strong> — split text into tokens, assign numeric IDs</li>
+    <li><strong>Contextual Embedding</strong> — map IDs to vectors that capture meaning</li>
+    <li><strong>Next Token Prediction</strong> — iteratively pick the next most probable token</li>
+    <li><strong>Training Loop</strong> — compare predictions to truth, adjust weights with backpropagation</li>
+</ol>
+<p>Stages 1–3 describe inference. Stage 4 is how the model was trained.</p>
+
+<hr>
+
+<h2>Slide 2 — Stage 1: Tokenization &amp; ID Assignment</h2>
+<ul>
+    <li>Raw text is broken into <strong>tokens</strong> (words, subwords, punctuation)</li>
+    <li>Each unique token maps to a unique <strong>ID</strong></li>
+    <li>The full set of IDs is the <strong>vocabulary</strong></li>
+</ul>
+<p><strong>Example:</strong></p>
+<pre>"The quick brown fox."
+→ [The] [ quick] [ brown] [ fox] [.]
+→ IDs: 464, 2017, 3652, 18814, 13</pre>
+<p>From here on, the model only sees numbers.</p>
+
+<hr>
+
+<h2>Slide 3 — Stage 2: Contextual Embedding</h2>
+<ul>
+    <li>Each token ID is looked up in an <strong>embedding layer</strong> to get a dense vector</li>
+    <li>Vectors are <strong>learned during training</strong></li>
+    <li>Tokens used in similar contexts end up with similar vectors</li>
+</ul>
+<p><strong>Intuition:</strong></p>
+<pre>"quick" ≈ "fast" ≈ "speedy"
+"fox"   ≈ "dog"  ≈ "animal"</pre>
+<p>Embeddings are what let the model <em>generalize</em> to text it has never seen.</p>
+
+<hr>
+
+<h2>Slide 4 — Stage 3: Next Token Prediction (Autoregressive)</h2>
+<ol>
+    <li>Take the sequence of embedding vectors</li>
+    <li>Run through the <strong>transformer block</strong> (attention + feed-forward)</li>
+    <li>Produce a <strong>predicted next vector</strong></li>
+    <li>Pick the most probable token from the vocabulary</li>
+    <li>Append and repeat → one token at a time</li>
+</ol>
+<p>This is why responses <strong>stream word by word</strong>.</p>
+
+<hr>
+
+<h2>Slide 5 — Stage 4: Training Loop (Loss)</h2>
+<ul>
+    <li>At each position, compare the <strong>predicted</strong> probability to the <strong>actual</strong> next token</li>
+    <li>Use <strong>cross-entropy loss</strong>: <code>loss = -log(p<sub>correct</sub>)</code></li>
+    <li>High probability for the truth → low loss</li>
+    <li><strong>Backpropagation</strong> adjusts every weight to reduce loss</li>
+</ul>
+<p>Done over billions of tokens → a model that predicts fluent, coherent text.</p>
+
+<hr>
+
+<h2>Slide 6 — Example Loss Calculation</h2>
+<p><strong>Truth:</strong> <code>shines</code></p>
+<table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+        <tr><th>Candidate</th><th>Probability</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>shines</td><td>0.62 ← truth</td></tr>
+        <tr><td>glows</td><td>0.21</td></tr>
+        <tr><td>burns</td><td>0.10</td></tr>
+        <tr><td>orbits</td><td>0.05</td></tr>
+        <tr><td>spins</td><td>0.02</td></tr>
+    </tbody>
+</table>
+<pre>loss = -log(0.62) ≈ 0.4780</pre>
+<p>Lower loss means the model is already fairly confident in the right answer.</p>
+
+<hr>
+
+<h2>Slide 7 — Why It Matters for Developers</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr><th>Stage</th><th>Developer Concern</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>1. Tokenization</td><td>Billing, token limits, context window</td></tr>
+        <tr><td>2. Embeddings</td><td>Semantic search, RAG, similarity</td></tr>
+        <tr><td>3. Next token prediction</td><td>Streaming, latency, temperature</td></tr>
+        <tr><td>4. Training loop</td><td>Fine-tuning on your own data</td></tr>
+    </tbody>
+</table>
+
+<hr>
+
+<h2>Slide 8 — .NET Demo Summary</h2>
+<ul>
+    <li>Real tokenization with <code>Microsoft.ML.Tokenizers</code> (GPT-4o tiktoken)</li>
+    <li>Deterministic pseudo-embeddings to illustrate the lookup</li>
+    <li>Step-by-step autoregressive context growth</li>
+    <li>Cross-entropy loss over a hand-picked probability distribution</li>
+</ul>
+<p>Domain: <strong>constellation descriptions</strong> — a single sentence traced through all four stages.</p>
+
+<hr>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/dotnet/ai/conceptual/how-genai-and-llms-work">How generative AI and LLMs work — Microsoft Learn</a>
+</p>
+
+</body>
+</html>

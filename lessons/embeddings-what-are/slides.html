@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Embeddings: The Language of Meaning for LLMs — Slides</title>
+</head>
+<body>
+
+<h1>Embeddings: The Language of Meaning for LLMs</h1>
+<p><em>Numeric representations capturing semantic relationships.</em></p>
+
+<hr>
+
+<h2>Slide 1 — What Is an Embedding?</h2>
+<ul>
+    <li>A <strong>numeric vector</strong> that represents non-numeric data (text, image, audio)</li>
+    <li>Produced by an <strong>embedding model</strong> from raw input</li>
+    <li>Preserves <strong>semantic meaning</strong> — similar content → similar vectors</li>
+    <li>LLMs can't work on raw text directly; they reason over embeddings</li>
+</ul>
+
+<hr>
+
+<h2>Slide 2 — Non-Numeric Data → Numeric Vectors</h2>
+<pre>Raw text:  "Apple", "Banana", "Cat"
+                ↓   (embedding model)
+Vectors:   [ 0.2, -0.5,  0.8, ...]
+           [ 0.1,  0.9, -0.3, ...]
+           [-0.6,  0.2,  0.4, ...]</pre>
+<p>Each vector has a <strong>fixed length</strong> (e.g. 1,536 dimensions with <code>text-embedding-3-small</code>).</p>
+
+<hr>
+
+<h2>Slide 3 — Capturing Relationships</h2>
+<ul>
+    <li>LLMs map concepts into a <strong>high-dimensional vector space</strong></li>
+    <li>Related ideas land <strong>close together</strong>, unrelated ideas land far apart</li>
+</ul>
+<pre>    Fruits           Animals
+   ┌───────┐        ┌─────────┐
+   │ Apple │        │   Cat   │
+   │Banana │        │   Dog   │
+   └───────┘        └─────────┘
+        ← Semantic distance →</pre>
+<p><strong>Cosine similarity</strong> measures how close two vectors are: <code>-1</code> … <code>1</code>.</p>
+
+<hr>
+
+<h2>Slide 4 — Practical Applications</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Application</th>
+            <th>What Embeddings Do</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td>Semantic Search</td><td>Find results by <em>meaning</em>, not by keywords</td></tr>
+        <tr><td>Text Summarization</td><td>Identify chunks that carry the most core meaning</td></tr>
+        <tr><td>Classification</td><td>Group texts by their position in vector space</td></tr>
+        <tr><td>Text-to-Image</td><td>Translate a prompt into a visual concept</td></tr>
+        <tr><td>Recommendations</td><td>Suggest items whose vectors are closest</td></tr>
+        <tr><td>RAG</td><td>Retrieve grounded context to answer questions</td></tr>
+    </tbody>
+</table>
+
+<hr>
+
+<h2>Slide 5 — Semantic Memory &amp; Vector Databases</h2>
+<ul>
+    <li>Embeddings are generated <strong>once</strong> and stored</li>
+    <li><strong>Vector databases</strong> are optimized to store and search them</li>
+    <li>They give LLMs <strong>long-term memory</strong> about your own data</li>
+</ul>
+<pre>Vectors  ──►  [ Vector Database ]  ──►  LLM (grounded answer)</pre>
+
+<hr>
+
+<h2>Slide 6 — The Vector Search Workflow</h2>
+<ol>
+    <li>Generate an embedding for every record in your data</li>
+    <li>Store vectors + records in a vector database</li>
+    <li>Convert the user's question into an embedding (same model)</li>
+    <li>Ask the database for the nearest vectors</li>
+    <li>Feed those records back into an LLM to produce the final answer</li>
+</ol>
+
+<hr>
+
+<h2>Slide 7 — Embeddings in .NET</h2>
+<p>NuGet packages:</p>
+<pre>dotnet add package Microsoft.Extensions.AI.OpenAI
+dotnet add package Microsoft.SemanticKernel.Connectors.InMemory</pre>
+<p>Core abstraction:</p>
+<pre>IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; generator =
+    new OpenAIClient(apiKey)
+        .GetEmbeddingClient("text-embedding-3-small")
+        .AsIEmbeddingGenerator();</pre>
+
+<hr>
+
+<h2>Slide 8 — Generating Vectors</h2>
+<pre>string[] notes = { "Snow Leopard...", "Mango Tree...", "Arctic Fox..." };
+
+var vectors = await generator.GenerateAsync(notes);
+
+Console.WriteLine(vectors[0].Vector.Length);   // 1536</pre>
+<p>One call → a vector for each string. One string → one vector.</p>
+
+<hr>
+
+<h2>Slide 9 — Measuring Similarity</h2>
+<pre>float CosineSimilarity(ReadOnlyMemory&lt;float&gt; a, ReadOnlyMemory&lt;float&gt; b)
+{
+    float dot = 0, na = 0, nb = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        dot += a.Span[i] * b.Span[i];
+        na  += a.Span[i] * a.Span[i];
+        nb  += b.Span[i] * b.Span[i];
+    }
+    return dot / (MathF.Sqrt(na) * MathF.Sqrt(nb));
+}</pre>
+<p>Values near <strong>1</strong> → very similar. Values near <strong>0</strong> → unrelated.</p>
+
+<hr>
+
+<h2>Slide 10 — Vector Store Record</h2>
+<pre>public class SpeciesRecord
+{
+    [VectorStoreKey]    public int Id { get; set; }
+    [VectorStoreData]   public string CommonName { get; set; } = "";
+    [VectorStoreData]   public string Habitat    { get; set; } = "";
+    [VectorStoreData]   public string FieldNote  { get; set; } = "";
+    [VectorStoreVector(1536)]
+    public ReadOnlyMemory&lt;float&gt; Embedding { get; set; }
+}</pre>
+<p>Attributes describe how fields map into the vector store.</p>
+
+<hr>
+
+<h2>Slide 11 — Semantic Search in Action</h2>
+<pre>var queryVector = await generator.GenerateVectorAsync(
+    "a predator that lives where it is very cold");
+
+var hits = collection.SearchAsync(queryVector, top: 2);
+
+await foreach (var hit in hits)
+    Console.WriteLine($"[{hit.Score:F3}] {hit.Record.CommonName}");</pre>
+<p>Example result:</p>
+<pre>[0.612]  Arctic Fox        (Tundra)
+[0.588]  Snow Leopard      (Himalayan Mountains)</pre>
+
+<hr>
+
+<h2>Slide 12 — Key Takeaways</h2>
+<ul>
+    <li>Embeddings turn <strong>meaning</strong> into <strong>numbers</strong></li>
+    <li>Similar meaning → similar vectors (measured by cosine similarity)</li>
+    <li>They power <strong>search, RAG, classification, recommendations, text-to-image</strong></li>
+    <li>Vector databases give LLMs <strong>long-term semantic memory</strong></li>
+    <li>In .NET: <code>IEmbeddingGenerator</code> + a vector-store connector = a full pipeline</li>
+</ul>
+
+<hr>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/dotnet/ai/conceptual/embeddings">Embeddings in .NET — Microsoft Learn</a>
+</p>
+
+</body>
+</html>

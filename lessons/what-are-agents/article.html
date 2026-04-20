@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>What Are AI Agents? Reasoning, Tools, and Context</title>
+</head>
+<body>
+
+<h1>What Are AI Agents? Reasoning, Tools, and Context</h1>
+
+<h2>Introduction</h2>
+<p>
+    An <strong>AI agent</strong> is a software system that uses a large language model to <em>accomplish an objective</em>.
+    Where a plain chatbot only produces text, an agent <strong>decides what to do next</strong>, <strong>calls external
+    systems</strong> to actually do it, and <strong>remembers</strong> what has happened so far. These three abilities are
+    what separate an agent from a simple prompt&ndash;response wrapper around a model.
+</p>
+<p>
+    This article walks through the three pillars that every agent combines &mdash; reasoning &amp; decision-making,
+    tool usage, and context awareness &mdash; and shows a .NET console demo that illustrates each pillar with a
+    small, dependency-free simulation.
+</p>
+
+<h2>An Agent Is a System That Accomplishes Objectives</h2>
+<p>
+    The simplest definition: an agent takes a goal in natural language, figures out the steps, executes those steps,
+    and returns a result. The goal can be anything from &ldquo;summarize this PDF&rdquo; to &ldquo;reconcile last month&rsquo;s
+    invoices.&rdquo; What makes the system an <em>agent</em> rather than a script is that it does not follow a fixed
+    procedure &mdash; it <strong>plans</strong> the procedure using an LLM.
+</p>
+<p>
+    Internally, an agent runs a loop: look at the current state, decide on the next action, perform it, observe the result,
+    and decide again. The loop ends when the objective is satisfied. Microsoft Agent Framework calls this the
+    <em>default agent runtime execution model</em>.
+</p>
+
+<h2>Pillar 1 &mdash; Reasoning &amp; Decision-Making</h2>
+<p>
+    The &ldquo;brain&rdquo; of the agent is the LLM. Given the objective, the conversation so far, and the list of
+    available tools, the model emits a plan: which tool to call next, with which arguments, or whether the objective
+    is already complete. This is the step where the agent chooses <em>what to do</em>.
+</p>
+<p>Typical inputs to reasoning:</p>
+<ul>
+    <li><strong>System instructions</strong> that define scope and style</li>
+    <li><strong>The user&rsquo;s objective</strong> in natural language</li>
+    <li><strong>Tool descriptions</strong> &mdash; name, purpose, parameter schema</li>
+    <li><strong>Current context</strong> &mdash; past messages, retrieved knowledge, prior tool results</li>
+</ul>
+<p>
+    The model&rsquo;s output is either a final answer or a structured tool call. When the reasoning produces a tool call,
+    control moves to pillar 2.
+</p>
+
+<h2>Pillar 2 &mdash; Tool Usage</h2>
+<p>
+    A tool is anything the agent can invoke to affect the outside world or fetch fresh information: a C# method, an
+    HTTP API, an MCP server, a database query, a code-execution sandbox. Tools are what let the agent move beyond
+    the model&rsquo;s training data and take real action.
+</p>
+<p>Common categories of tools:</p>
+<ul>
+    <li><strong>MCP servers</strong> (Model Context Protocol) &mdash; a standard way to expose tools to any agent</li>
+    <li><strong>Code execution</strong> &mdash; the agent runs code it wrote to answer a question</li>
+    <li><strong>External APIs</strong> &mdash; REST, GraphQL, or SDK calls to business systems</li>
+    <li><strong>Local functions</strong> &mdash; any method you register with the agent at build time</li>
+</ul>
+<p>
+    Tool descriptions live alongside the system prompt, so the model sees every available tool every turn and can
+    pick among them. Good descriptions matter: when too many tools share similar purposes, the model picks poorly.
+    In .NET, a tool is just a function &mdash; the framework generates its JSON schema from the method signature.
+</p>
+
+<h2>Pillar 3 &mdash; Context Awareness</h2>
+<p>
+    Reasoning plus tools would already beat a chatbot, but without memory every turn starts from zero. Context
+    awareness is what lets an agent answer follow-up questions, reuse earlier results, and draw on knowledge that
+    does not fit in a single prompt.
+</p>
+<p>The three main sources of context:</p>
+<ul>
+    <li><strong>Chat history &amp; threads</strong> &mdash; prior user and assistant messages, managed by the agent session</li>
+    <li><strong>Vector stores &amp; enterprise data</strong> &mdash; documents retrieved by semantic similarity (the core of RAG)</li>
+    <li><strong>Knowledge graphs</strong> &mdash; structured relationships the agent can traverse for precise lookups</li>
+</ul>
+<p>
+    In Microsoft Agent Framework, <em>context providers</em> inject this information automatically before each model
+    call, so the agent always sees the latest relevant slice. Tool results from earlier turns are also folded into
+    the next reasoning step, which is how the agent &ldquo;learns&rdquo; within a session.
+</p>
+
+<h2>Why the Three Pillars Work Together</h2>
+<p>
+    Each pillar on its own is limited. Reasoning without tools can only describe what it would do. Tools without
+    reasoning must be wired together by hand. Context without either is just a search box. Combine all three and
+    the agent becomes something meaningfully new: a system that operates <strong>autonomously</strong> (chooses its
+    own steps), <strong>adaptively</strong> (reacts to new information mid-task), and <strong>intelligently</strong>
+    (grounds decisions in prior state and retrieved knowledge).
+</p>
+<p>
+    That is also why agents introduce nondeterminism that traditional software does not have. The same objective
+    can produce different tool sequences on different runs, which means testing, observability, and guardrails
+    matter more, not less, than for deterministic code.
+</p>
+
+<h2>A .NET Demo of the Three Pillars</h2>
+<p>
+    The demo below is a small <strong>antique-restoration workshop agent</strong>. It does not call a real LLM &mdash;
+    instead, each pillar is implemented with plain C# so you can trace the behavior step by step. The domain is
+    deliberately unfamiliar so the <em>shape</em> of an agent stands out more than the specifics of any one API.
+</p>
+<p>The demo runs three sequential objectives:</p>
+<ol>
+    <li>Appraise and restore a Victorian pocket watch</li>
+    <li>Estimate restoration for an Art Deco jewelry box</li>
+    <li>Revalue the pocket watch after polishing &mdash; this one hits the context cache</li>
+</ol>
+<p>Watch how the third objective reuses the prior appraisal instead of calling the price tool fresh.</p>
+
+<h2>Full Example</h2>
+<pre><code>namespace MicrosoftAgentFrameworkLesson.ConsoleApp;
+
+// Domain: an antique-restoration workshop agent.
+// Purpose: illustrate the three agent pillars &mdash; Reasoning &amp; Decision-Making,
+// Tool Usage, and Context Awareness &mdash; without calling a real LLM.
+// Every "AI" step here is deterministic and hand-written so the concept is visible.
+public static class WhatAreAgentsDemo
+{
+    public static Task RunAsync()
+    {
+        Console.WriteLine("╔══════════════════════════════════════════════════════════╗");
+        Console.WriteLine("║  What Are Agents? — Three Pillars (Workshop Simulation)  ║");
+        Console.WriteLine("╚══════════════════════════════════════════════════════════╝\n");
+
+        WorkshopAgent agent = new();
+
+        // A series of restoration requests that arrive over time.
+        // The agent accumulates context across them.
+        string[] objectives =
+        [
+            "Appraise and restore a 1890s brass pocket watch with a cracked crystal.",
+            "Estimate restoration for a 1920s walnut jewelry box with a loose hinge.",
+            "Revalue the same 1890s pocket watch after polishing."
+        ];
+
+        foreach (string objective in objectives)
+        {
+            agent.Accomplish(objective);
+            Console.WriteLine(new string('═', 60));
+        }
+
+        Console.WriteLine("\nThe agent combined reasoning, tools, and context to accomplish each objective.");
+        return Task.CompletedTask;
+    }
+}
+
+// A deliberately small "agent" implementation whose three methods map directly
+// to the three pillars in the diagram: Reason → UseTools → RememberContext.
+internal sealed class WorkshopAgent
+{
+    // PILLAR 3 — Context Awareness: durable memory across objectives.
+    private readonly List&lt;string&gt; _history = [];
+    private readonly Dictionary&lt;string, decimal&gt; _appraisalCache = new(StringComparer.OrdinalIgnoreCase);
+
+    public void Accomplish(string objective)
+    {
+        Console.WriteLine($"\n► Objective: {objective}\n");
+
+        // PILLAR 1 — Reasoning &amp; Decision-Making:
+        // The agent inspects the objective and decides which tools are needed.
+        Plan plan = Reason(objective);
+        Console.WriteLine("  [Reasoning] Selected plan:");
+        foreach (string step in plan.Steps)
+        {
+            Console.WriteLine($"    - {step}");
+        }
+        Console.WriteLine();
+
+        // PILLAR 2 — Tool Usage:
+        // Each step invokes a concrete tool (a normal C# function).
+        decimal totalCost = 0;
+        string itemKey = plan.ItemKey;
+
+        if (plan.NeedsEraLookup)
+        {
+            string era = EraLookupTool(itemKey);
+            Console.WriteLine($"  [Tool: EraLookup]      \"{itemKey}\" → {era}");
+        }
+
+        if (plan.NeedsMaterialLookup)
+        {
+            string material = MaterialLookupTool(itemKey);
+            Console.WriteLine($"  [Tool: MaterialLookup] \"{itemKey}\" → {material}");
+        }
+
+        if (plan.NeedsPriceEstimate)
+        {
+            // Context-aware: reuse cached appraisal if we've seen this item before.
+            if (_appraisalCache.TryGetValue(itemKey, out decimal cached))
+            {
+                totalCost = cached * 0.9m; // post-polish revaluation discount
+                Console.WriteLine($"  [Context Hit]          prior appraisal for \"{itemKey}\" = {cached:C}");
+                Console.WriteLine($"  [Tool: PriceEstimate]  revalued at {totalCost:C} (−10% post-polish)");
+            }
+            else
+            {
+                totalCost = PriceEstimateTool(itemKey);
+                _appraisalCache[itemKey] = totalCost;
+                Console.WriteLine($"  [Tool: PriceEstimate]  {totalCost:C}");
+            }
+        }
+
+        // PILLAR 3 — Context Awareness: record what we did so future objectives benefit.
+        string outcome = $"{itemKey} → {totalCost:C}";
+        _history.Add(outcome);
+
+        Console.WriteLine($"\n  [Memory] history now has {_history.Count} past job(s):");
+        foreach (string h in _history)
+        {
+            Console.WriteLine($"    • {h}");
+        }
+        Console.WriteLine($"\n  ✓ Objective accomplished.");
+    }
+
+    // ----- Reasoning -----
+    // In a real agent an LLM produces the plan. Here, a simple rule-based planner
+    // stands in so the concept is visible without an API key.
+    private static Plan Reason(string objective)
+    {
+        string lower = objective.ToLowerInvariant();
+        string itemKey =
+            lower.Contains("pocket watch") ? "1890s brass pocket watch" :
+            lower.Contains("jewelry box") ? "1920s walnut jewelry box" :
+            "unknown artifact";
+
+        bool revalue = lower.Contains("revalue") || lower.Contains("after polishing");
+
+        List&lt;string&gt; steps = [];
+        if (!revalue) steps.Add("Identify era");
+        if (!revalue) steps.Add("Identify material");
+        steps.Add(revalue ? "Revalue against prior appraisal" : "Estimate restoration price");
+
+        return new Plan(
+            ItemKey: itemKey,
+            Steps: steps,
+            NeedsEraLookup: !revalue,
+            NeedsMaterialLookup: !revalue,
+            NeedsPriceEstimate: true);
+    }
+
+    // ----- Tools (PILLAR 2) -----
+    // Each method is a "tool the agent can call" — just a normal function.
+    private static string EraLookupTool(string item) =&gt; item switch
+    {
+        "1890s brass pocket watch" =&gt; "Late Victorian (1890–1901)",
+        "1920s walnut jewelry box" =&gt; "Art Deco (1920–1935)",
+        _ =&gt; "Unknown era"
+    };
+
+    private static string MaterialLookupTool(string item) =&gt; item switch
+    {
+        "1890s brass pocket watch" =&gt; "Brass case, mineral-glass crystal",
+        "1920s walnut jewelry box" =&gt; "American black walnut, brass hinges",
+        _ =&gt; "Unknown material"
+    };
+
+    private static decimal PriceEstimateTool(string item) =&gt; item switch
+    {
+        "1890s brass pocket watch" =&gt; 240.00m,
+        "1920s walnut jewelry box" =&gt; 180.00m,
+        _ =&gt; 0m
+    };
+
+    private sealed record Plan(
+        string ItemKey,
+        List&lt;string&gt; Steps,
+        bool NeedsEraLookup,
+        bool NeedsMaterialLookup,
+        bool NeedsPriceEstimate);
+}
+</code></pre>
+
+<h2>From Simulation to Real Agent</h2>
+<p>
+    To turn this skeleton into a Microsoft Agent Framework agent, three things change:
+</p>
+<ul>
+    <li>The <code>Reason</code> method is replaced by a call to an LLM (for example, <code>client.AsAIAgent(...)</code>
+        with Microsoft Foundry, Azure OpenAI, or OpenAI)</li>
+    <li>The tool methods stay almost unchanged &mdash; you register them with the agent and the framework handles
+        schema generation and invocation</li>
+    <li>The dictionary-based memory is replaced by an <em>agent session</em> (for chat history) and optionally a
+        <em>context provider</em> backed by a vector store or knowledge graph</li>
+</ul>
+<p>
+    The overall shape &mdash; plan, call tools, remember &mdash; is the same. That is the mental model the rest of
+    this tutorial series builds on.
+</p>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/agent-framework/overview/">Microsoft Agent Framework overview &mdash; Microsoft Learn</a><br>
+    <a href="https://learn.microsoft.com/azure/foundry/agents/overview">What is Microsoft Foundry Agent Service? &mdash; Microsoft Learn</a><br>
+    <a href="https://learn.microsoft.com/azure/cloud-adoption-framework/ai-agents/">AI agent adoption &mdash; Microsoft Learn</a>
+</p>
+
+</body>
+</html>

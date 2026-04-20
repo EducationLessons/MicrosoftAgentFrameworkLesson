@@ -1,3 +1,3 @@
-﻿using MicrosoftAgentFrameworkLesson.ConsoleApp;
+using MicrosoftAgentFrameworkLesson.ConsoleApp;
 
-await TemperatureDemo.RunAsync();
+await EmbeddingsLanguageOfMeaningDemo.RunAsync();

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>How LLMs Work: From Raw Text to Predictive Generation &amp; Training</title>
+</head>
+<body>
+
+<h1>How LLMs Work: From Raw Text to Predictive Generation &amp; Training</h1>
+
+<h2>Introduction</h2>
+<p>
+    Large language models (LLMs) look like magic from the outside &mdash; you type text, and the model writes a thoughtful answer.
+    Under the hood, the process is a four-stage pipeline: raw text is broken into <strong>tokens</strong>, each token becomes a
+    <strong>vector</strong>, a transformer predicts the <strong>next token</strong>, and during training a <strong>loss</strong>
+    is used to adjust the model&rsquo;s weights. The same loop that trained the model is the loop that generates every output.
+</p>
+<p>
+    This article walks through the four stages end-to-end and shows a working .NET example using the
+    <strong>Microsoft.ML.Tokenizers</strong> library that implements the first stage and simulates the rest for teaching purposes.
+</p>
+
+<h2>Stage 1 &mdash; Tokenization &amp; ID Assignment</h2>
+<p>
+    The first thing a model does with text is chop it into <strong>tokens</strong>. A token can be a whole word, part of a word,
+    a single character, or punctuation. The tokenizer is the component that performs this split, and it also assigns every
+    unique token a numeric <strong>ID</strong>. The full set of IDs the tokenizer knows is called the <strong>vocabulary</strong>.
+</p>
+<p>
+    Example &mdash; the sentence <code>"The quick brown fox."</code> might tokenize to:
+</p>
+<pre>[The] [ quick] [ brown] [ fox] [.]
+IDs: 464  2017    3652    18814  13</pre>
+<p>
+    From this point on, the model never sees text. It only sees numbers. Every downstream stage operates on these IDs.
+</p>
+
+<h2>Stage 2 &mdash; Contextual Embedding (Semantic Representation)</h2>
+<p>
+    A raw integer ID says nothing about meaning: ID <code>464</code> isn&rsquo;t &ldquo;close to&rdquo; ID <code>465</code> in any
+    useful way. To capture meaning, the model passes each ID through an <strong>embedding layer</strong> &mdash; essentially a big
+    lookup table that maps every token ID to a high-dimensional vector of floating-point numbers.
+</p>
+<p>
+    These vectors are learned during training so that tokens that appear in similar contexts end up with similar vectors. The word
+    <code>quick</code> sits near <code>fast</code> and <code>speedy</code>; <code>fox</code> sits near <code>dog</code> and <code>animal</code>.
+    The model does not know what a fox <em>is</em>, but it knows which other tokens behave like it.
+</p>
+<p>
+    Embeddings are what let the model generalize: a sentence it has never seen can still be represented in roughly the same region
+    of vector space as sentences it was trained on.
+</p>
+
+<h2>Stage 3 &mdash; Next Token Prediction (Iterative Inference)</h2>
+<p>
+    With the input represented as a sequence of embedding vectors, the <strong>transformer block</strong> comes next. It applies
+    <strong>attention</strong>, which computes how much influence each prior token should have on what comes next, and then a
+    feed-forward network mixes that information to produce a <strong>predicted next vector</strong>.
+</p>
+<p>
+    The predicted vector is compared to every token in the vocabulary, producing a probability for each. The candidate with the
+    highest score (or one sampled from the distribution) becomes the <strong>next token</strong>. That token is appended to the
+    context and the whole process repeats. This is the <strong>autoregressive loop</strong>:
+</p>
+<ol>
+    <li>Take all tokens so far.</li>
+    <li>Run them through the transformer.</li>
+    <li>Pick the next token.</li>
+    <li>Append it and go back to step 1.</li>
+</ol>
+<p>
+    One token at a time is why LLMs &ldquo;stream&rdquo; their answers word by word.
+</p>
+
+<h2>Stage 4 &mdash; Training Loop (Learning from Loss)</h2>
+<p>
+    Stages 1&ndash;3 describe how a <em>trained</em> model generates text. Stage 4 is how the model became trained in the first place.
+</p>
+<p>
+    During training, the model is given a real piece of text and asked to predict the next token at every position. Its prediction
+    (a probability distribution over the vocabulary) is compared against the <strong>actual next token</strong> from the training
+    data using a <strong>loss function</strong> &mdash; usually cross-entropy:
+</p>
+<pre>loss = -log(probability assigned to the correct next token)</pre>
+<p>
+    If the model gave the correct token a high probability, the loss is small. If it gave it a low probability, the loss is large.
+    <strong>Backpropagation</strong> then computes how each weight in the network contributed to that loss and nudges every weight
+    in the direction that would have reduced it. Repeat this across billions of training tokens and the model gradually becomes
+    good at predicting what comes next.
+</p>
+
+<h2>Why This Matters for Developers</h2>
+<ul>
+    <li><strong>Billing</strong> is tied to Stage 1 &mdash; you pay per token, not per character.</li>
+    <li><strong>Semantic search, retrieval, and RAG</strong> use Stage 2 &mdash; embeddings let you compare meaning.</li>
+    <li><strong>Streaming responses</strong> and <strong>latency</strong> come from Stage 3 &mdash; one token per forward pass.</li>
+    <li><strong>Fine-tuning</strong> is Stage 4 applied to your own data, usually with a much smaller loss-and-update loop.</li>
+</ul>
+
+<h2>A .NET Demo of the Pipeline</h2>
+<p>
+    The example below uses <strong>Microsoft.ML.Tokenizers</strong> for Stage 1 with the real GPT-4o tokenizer, and it simulates
+    the other three stages with clearly illustrative (not real) math so you can trace a single sentence through every stage.
+    The scenario is deliberately simple: short descriptions of constellations.
+</p>
+<p>Install the packages:</p>
+<pre><code>dotnet add package Microsoft.ML.Tokenizers
+dotnet add package Microsoft.ML.Tokenizers.Data.O200kBase</code></pre>
+
+<h2>Full Example</h2>
+<pre><code>using Microsoft.ML.Tokenizers;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp;
+
+public static class HowLlmsWorkDemo
+{
+    // Original domain: short astronomy / constellation descriptions.
+    private static readonly string[] ConstellationTexts =
+    [
+        "Orion the hunter shines in the winter sky.",
+        "Cassiopeia forms a distinct W shape above.",
+        "Ursa Major hosts the famous Big Dipper stars."
+    ];
+
+    public static Task RunAsync()
+    {
+        Console.WriteLine("╔══════════════════════════════════════════════════════╗");
+        Console.WriteLine("║  How LLMs Work — Four-Stage Pipeline (Simulation)    ║");
+        Console.WriteLine("╚══════════════════════════════════════════════════════╝\n");
+
+        Tokenizer tokenizer = TiktokenTokenizer.CreateForModel("gpt-4o");
+        string sample = ConstellationTexts[0];
+
+        // ══════════════════════════════════════════════
+        // STAGE 1 — Tokenization & ID Assignment
+        // ══════════════════════════════════════════════
+        Console.WriteLine("═══ Stage 1: Tokenization & ID Assignment ═══");
+        Console.WriteLine($"Input : \"{sample}\"\n");
+
+        IReadOnlyList&lt;EncodedToken&gt; tokens = tokenizer.EncodeToTokens(sample, out _);
+        Console.WriteLine($"{"Token",-15} {"ID",10}");
+        Console.WriteLine(new string('─', 27));
+        foreach (EncodedToken t in tokens)
+        {
+            Console.WriteLine($"{"\"" + t.Value + "\"",-15} {t.Id,10}");
+        }
+
+        IReadOnlyList&lt;int&gt; ids = tokenizer.EncodeToIds(sample);
+        Console.WriteLine($"\nID sequence: [{string.Join(", ", ids)}]\n");
+
+        // ══════════════════════════════════════════════
+        // STAGE 2 — Contextual Embedding (Simulated)
+        // ══════════════════════════════════════════════
+        Console.WriteLine("═══ Stage 2: Contextual Embedding (Simulated) ═══");
+        Console.WriteLine("Each token ID is mapped to a dense vector that captures its meaning.\n");
+
+        foreach (EncodedToken t in tokens.Take(5))
+        {
+            double[] emb = SimulateEmbedding(t.Id, dim: 4);
+            string vec = "[" + string.Join(", ", emb.Select(x =&gt; x.ToString("F3"))) + "]";
+            Console.WriteLine($"  \"{t.Value}\"  →  {vec}");
+        }
+        Console.WriteLine();
+
+        // ══════════════════════════════════════════════
+        // STAGE 3 — Next Token Prediction (Autoregressive Loop)
+        // ══════════════════════════════════════════════
+        Console.WriteLine("═══ Stage 3: Next Token Prediction (Autoregressive) ═══");
+        Console.WriteLine("The model uses prior tokens to predict the most probable next token.\n");
+
+        List&lt;int&gt; context = [];
+        for (int i = 0; i &lt; Math.Min(6, ids.Count); i++)
+        {
+            int nextId = ids[i];
+            string soFar = context.Count == 0 ? "(empty)" : tokenizer.Decode(context) ?? "";
+            Console.WriteLine($"  Step {i + 1}");
+            Console.WriteLine($"    Context so far : \"{soFar}\"");
+            Console.WriteLine($"    Predicted next : ID {nextId} (\"{tokens[i].Value}\")\n");
+            context.Add(nextId);
+        }
+
+        // ══════════════════════════════════════════════
+        // STAGE 4 — Training Loop (Loss + Weight Adjustment)
+        // ══════════════════════════════════════════════
+        Console.WriteLine("═══ Stage 4: Training Loop (Simulated Loss) ═══");
+        Console.WriteLine("Predicted probabilities are compared to the ground-truth token using cross-entropy.\n");
+
+        Dictionary&lt;string, double&gt; candidateProbs = new()
+        {
+            { "shines", 0.62 },
+            { "glows",  0.21 },
+            { "burns",  0.10 },
+            { "orbits", 0.05 },
+            { "spins",  0.02 }
+        };
+        const string truth = "shines";
+        double pCorrect = candidateProbs[truth];
+        double crossEntropyLoss = -Math.Log(pCorrect);
+
+        Console.WriteLine($"{"Candidate",-12} {"Probability",12}");
+        Console.WriteLine(new string('─', 25));
+        foreach ((string word, double p) in candidateProbs)
+        {
+            string marker = word == truth ? "  ← truth" : "";
+            Console.WriteLine($"{word,-12} {p,12:F3}{marker}");
+        }
+
+        Console.WriteLine();
+        Console.WriteLine($"Cross-entropy loss = -log({pCorrect:F3}) = {crossEntropyLoss:F4}");
+        Console.WriteLine("Backpropagation then adjusts the weights so P(truth) grows next time.\n");
+
+        return Task.CompletedTask;
+    }
+
+    private static double[] SimulateEmbedding(int tokenId, int dim)
+    {
+        // Deterministic pseudo-random unit vector derived from the token ID.
+        // NOT a real embedding — illustrative only.
+        Random rng = new(tokenId);
+        double[] v = new double[dim];
+        double norm = 0;
+        for (int i = 0; i &lt; dim; i++)
+        {
+            v[i] = rng.NextDouble() * 2 - 1;
+            norm += v[i] * v[i];
+        }
+        norm = Math.Sqrt(norm);
+        for (int i = 0; i &lt; dim; i++) v[i] /= norm;
+        return v;
+    }
+}
+</code></pre>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/dotnet/ai/conceptual/how-genai-and-llms-work">How generative AI and LLMs work - Microsoft Learn</a>
+</p>
+
+</body>
+</html>
