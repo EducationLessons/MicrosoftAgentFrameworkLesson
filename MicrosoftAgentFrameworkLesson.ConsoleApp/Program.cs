@@ -1,3 +1,3 @@
 using MicrosoftAgentFrameworkLesson.ConsoleApp;
 
-await EmbeddingsLanguageOfMeaningDemo.RunAsync();
+await VectorDatabaseMuseumDemo.RunAsync();

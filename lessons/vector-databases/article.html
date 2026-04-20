@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vector Databases</title>
+</head>
+<body>
+
+<h1>Vector Databases</h1>
+
+<h2>Introduction</h2>
+<p>
+    A <strong>vector database</strong> is a specialized storage system designed to hold and search
+    <strong>embedding vectors</strong> — the numeric representations of words, images, and audio
+    that preserve their semantic meaning. While a traditional relational database is optimized for
+    exact matches on columns, a vector database is optimized for <em>similarity</em>: finding the
+    items whose vectors are <strong>closest</strong> to a query vector in a high-dimensional space.
+</p>
+<p>
+    Vector databases are the storage backbone behind semantic search, recommendations,
+    classification, image retrieval, and <strong>retrieval-augmented generation (RAG)</strong>.
+    They give an LLM <strong>long-term memory</strong> over data it was never trained on.
+</p>
+
+<h2>Why a Dedicated Database?</h2>
+<p>
+    Embedding vectors are typically 512–3,072 floats each. Comparing a query vector against
+    millions of stored vectors with brute-force math is too slow for interactive use. Vector
+    databases solve this with specialized <strong>approximate nearest neighbor (ANN) indexes</strong>
+    such as HNSW, IVF, and DiskANN, which can run similarity searches in milliseconds.
+</p>
+<p>
+    On top of fast search, a modern vector database provides:
+</p>
+<ul>
+    <li><strong>CRUD</strong> operations — upsert, retrieve, delete records.</li>
+    <li><strong>Metadata storage</strong> — keep the original payload next to the vector.</li>
+    <li><strong>Filtering</strong> — combine vector similarity with structured WHERE-style filters.</li>
+    <li><strong>Hybrid search</strong> — merge vector similarity with full-text keyword search.</li>
+    <li><strong>Scalability</strong> — handle millions or billions of vectors.</li>
+</ul>
+
+<h2>The End-to-End Workflow</h2>
+<ol>
+    <li><strong>Inputs</strong> — raw non-numeric data: words, images, audio.</li>
+    <li><strong>Vectorization</strong> — an embedding model turns each input into a numeric vector that preserves its meaning.</li>
+    <li><strong>Vector Database</strong> — the vectors (plus the original record) are stored and indexed.</li>
+    <li><strong>AI Model</strong> — at query time the model compares a user's vector against the stored vectors and pulls the most relevant records.</li>
+    <li><strong>Outputs</strong> — the retrieved records are used to summarize text, find related data, or generate new content such as images.</li>
+</ol>
+
+<h2>Common Vector Database Providers</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Provider</th>
+            <th>Type</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td>Azure AI Search</td><td>Cloud service</td><td>Full-text + vector + hybrid search, with enterprise features.</td></tr>
+        <tr><td>Azure Cosmos DB</td><td>Multi-model database</td><td>Vector search alongside document, key-value, and graph data.</td></tr>
+        <tr><td>Azure SQL / SQL Server 2025</td><td>Relational database</td><td>Native <code>vector</code> column type.</td></tr>
+        <tr><td>PostgreSQL + pgvector</td><td>Relational database</td><td>Open-source extension that adds vector columns and indexes.</td></tr>
+        <tr><td>Qdrant / Milvus / Weaviate / Pinecone</td><td>Dedicated vector DB</td><td>Purpose-built for high-volume vector workloads.</td></tr>
+        <tr><td>InMemoryVectorStore</td><td>In-process</td><td>Lightweight store, ideal for prototyping and demos.</td></tr>
+    </tbody>
+</table>
+
+<h2>Vector Databases in .NET</h2>
+<p>
+    The <strong>Microsoft.Extensions.VectorData</strong> library defines a provider-agnostic API.
+    Every provider implements the same <code>VectorStore</code> and
+    <code>VectorStoreCollection&lt;TKey,TRecord&gt;</code> abstractions, so you can swap one
+    backend for another without rewriting your application logic.
+</p>
+<p>Install the packages used in this demo:</p>
+<pre><code>dotnet add package Microsoft.Extensions.AI.OpenAI
+dotnet add package Microsoft.SemanticKernel.Connectors.InMemory</code></pre>
+
+<h3>Defining a Vector Store Record</h3>
+<p>A record is a plain C# class decorated with attributes:</p>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr><th>Attribute</th><th>Purpose</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><code>[VectorStoreKey]</code></td><td>Marks the primary key property.</td></tr>
+        <tr><td><code>[VectorStoreData]</code></td><td>Marks a payload property stored alongside the vector.</td></tr>
+        <tr><td><code>[VectorStoreData(IsIndexed = true)]</code></td><td>Makes a property usable in filters.</td></tr>
+        <tr><td><code>[VectorStoreVector(n)]</code></td><td>Marks the embedding property, where <code>n</code> is the vector dimension.</td></tr>
+    </tbody>
+</table>
+
+<h3>Core Collection Operations</h3>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+        <tr><th>Method</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><code>EnsureCollectionExistsAsync()</code></td><td>Creates the collection if it doesn't already exist.</td></tr>
+        <tr><td><code>UpsertAsync(record or IEnumerable)</code></td><td>Inserts or replaces one or many records in a single call.</td></tr>
+        <tr><td><code>GetAsync(key)</code></td><td>Retrieves a single record by its key.</td></tr>
+        <tr><td><code>SearchAsync(vector, top: N)</code></td><td>Returns the N most similar records.</td></tr>
+        <tr><td><code>SearchAsync(vector, top: N, new VectorSearchOptions&lt;T&gt; { Filter = ... })</code></td><td>Similarity search with a LINQ metadata filter.</td></tr>
+        <tr><td><code>DeleteAsync(key)</code></td><td>Deletes a record by its key.</td></tr>
+    </tbody>
+</table>
+
+<h2>Full Example</h2>
+<p>
+    The following demo builds a small <strong>museum artifact catalog</strong>. Each artifact has
+    an era, a title, and a curator's description. The demo creates a collection, batch-upserts all
+    artifacts, runs a plain semantic search, runs a filtered search restricted to one era, then
+    retrieves, updates, and deletes individual records to show every core CRUD operation.
+</p>
+<pre><code>using Microsoft.Extensions.AI;
+using Microsoft.Extensions.VectorData;
+using Microsoft.SemanticKernel.Connectors.InMemory;
+using OpenAI;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp;
+
+// ── Vector-store record for a museum artifact ──────────────
+
+public class MuseumArtifact
+{
+    [VectorStoreKey]
+    public int InventoryNumber { get; set; }
+
+    [VectorStoreData(IsIndexed = true)]
+    public string Era { get; set; } = string.Empty;
+
+    [VectorStoreData]
+    public string Title { get; set; } = string.Empty;
+
+    [VectorStoreData]
+    public string Description { get; set; } = string.Empty;
+
+    [VectorStoreVector(1536)]
+    public ReadOnlyMemory&lt;float&gt; DescriptionVector { get; set; }
+}
+
+// ── Demo class ────────────────────────────────────────────
+
+public static class VectorDatabaseMuseumDemo
+{
+    // Archive of museum artifacts — each with an era for metadata filtering
+    private static readonly (int InventoryNumber, string Era, string Title, string Description)[] ArtifactCatalog =
+    [
+        (1001, "Ancient Egypt",
+            "Alabaster Canopic Jar",
+            "Carved ceremonial jar used to preserve the liver of a pharaoh during mummification, decorated with a jackal-headed stopper representing the god Duamutef."),
+        (1002, "Ancient Egypt",
+            "Gilded Funerary Mask",
+            "Wooden funerary mask covered in gold leaf and inlaid with lapis lazuli eyes, once placed over the face of a high-priest in the Valley of the Kings."),
+        (1003, "Ancient Rome",
+            "Bronze Gladius Short Sword",
+            "Double-edged cast bronze military short sword used by Roman legionaries during close-quarter formation combat along the Rhine frontier."),
+        (1004, "Ancient Rome",
+            "Frescoed Wall Panel from Pompeii",
+            "Fragment of a villa wall showing a seated muse holding a stringed lyre, painted with mineral pigments shortly before the eruption of Vesuvius in 79 AD."),
+        (1005, "Medieval Europe",
+            "Illuminated Psalter Manuscript",
+            "Hand-copied book of psalms with gold-leaf initials, ornate marginal drolleries, and blue pigment ground from lapis imported along the Silk Road."),
+        (1006, "Medieval Europe",
+            "Chainmail Hauberk",
+            "Knee-length protective garment woven from thousands of riveted iron rings, worn by a mounted knight under a surcoat during the Crusades."),
+        (1007, "Edo Japan",
+            "Lacquered Samurai Kabuto Helmet",
+            "War helmet formed from iron plates and finished with red urushi lacquer, topped with a pair of forged-metal crescent horns signaling clan identity."),
+        (1008, "Edo Japan",
+            "Ukiyo-e Woodblock Print",
+            "Multi-colored woodblock print depicting a crashing wave over Mount Fuji, printed on mulberry paper using carved cherry-wood blocks and mineral pigments."),
+    ];
+
+    public static async Task RunAsync()
+    {
+        var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY");
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            Console.WriteLine("Please set the OPEN_AI_KEY environment variable.");
+            return;
+        }
+
+        IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; embeddingGenerator =
+            new OpenAIClient(apiKey)
+                .GetEmbeddingClient("text-embedding-3-small")
+                .AsIEmbeddingGenerator();
+
+        // ══════════════════════════════════════════════
+        // PART 1 — Create the Collection
+        // ══════════════════════════════════════════════
+        Console.WriteLine("═══ Part 1: Create the Vector Store Collection ═══\n");
+
+        var vectorStore = new InMemoryVectorStore();
+        var collection  = vectorStore.GetCollection&lt;int, MuseumArtifact&gt;("artifacts");
+        await collection.EnsureCollectionExistsAsync();
+
+        Console.WriteLine("Collection 'artifacts' is ready.\n");
+
+        // ══════════════════════════════════════════════
+        // PART 2 — Vectorize and Batch Upsert
+        // ══════════════════════════════════════════════
+        Console.WriteLine("═══ Part 2: Vectorize and Batch Upsert ═══\n");
+
+        var descriptions = ArtifactCatalog.Select(a =&gt; a.Description).ToArray();
+        var vectors = await embeddingGenerator.GenerateAsync(descriptions);
+
+        var artifacts = ArtifactCatalog
+            .Select((a, i) =&gt; new MuseumArtifact
+            {
+                InventoryNumber   = a.InventoryNumber,
+                Era               = a.Era,
+                Title             = a.Title,
+                Description       = a.Description,
+                DescriptionVector = vectors[i].Vector,
+            })
+            .ToList();
+
+        await collection.UpsertAsync(artifacts);
+        Console.WriteLine($"Indexed {artifacts.Count} artifacts across multiple eras.\n");
+
+        // ══════════════════════════════════════════════
+        // PART 3 — Plain Vector Search
+        // ══════════════════════════════════════════════
+        Console.WriteLine("═══ Part 3: Semantic Vector Search ═══\n");
+
+        const string curatorQuestion = "a protective piece of armor worn by a warrior in battle";
+        Console.WriteLine($"Question: \"{curatorQuestion}\"");
+
+        var questionVector = await embeddingGenerator.GenerateVectorAsync(curatorQuestion);
+        var hits = collection.SearchAsync(questionVector, top: 3);
+
+        await foreach (var hit in hits)
+        {
+            Console.WriteLine($"  [{hit.Score:F3}] {hit.Record.Title}  ({hit.Record.Era})");
+        }
+        Console.WriteLine();
+
+        // ══════════════════════════════════════════════
+        // PART 4 — Filtered Vector Search (Metadata Pre-Filter)
+        // ══════════════════════════════════════════════
+        Console.WriteLine("═══ Part 4: Filtered Vector Search ═══\n");
+
+        const string eraQuestion = "an artwork depicting a natural landscape";
+        Console.WriteLine($"Question: \"{eraQuestion}\"  (filter: Era == \"Edo Japan\")");
+
+        var eraVector  = await embeddingGenerator.GenerateVectorAsync(eraQuestion);
+        var eraResults = collection.SearchAsync(
+            eraVector,
+            top: 3,
+            new VectorSearchOptions&lt;MuseumArtifact&gt;
+            {
+                Filter = a =&gt; a.Era == "Edo Japan",
+            });
+
+        await foreach (var hit in eraResults)
+        {
+            Console.WriteLine($"  [{hit.Score:F3}] {hit.Record.Title}");
+        }
+        Console.WriteLine();
+
+        // ══════════════════════════════════════════════
+        // PART 5 — Retrieve, Update, and Delete
+        // ══════════════════════════════════════════════
+        Console.WriteLine("═══ Part 5: Retrieve, Update, and Delete ═══\n");
+
+        // Get by key
+        var original = await collection.GetAsync(1008);
+        Console.WriteLine($"Retrieved #{original!.InventoryNumber}: {original.Title}");
+
+        // Update: extend description then re-embed and re-upsert (same key → replace)
+        original.Description += " The print is considered a masterpiece of ukiyo-e and has inspired generations of European impressionist painters.";
+        original.DescriptionVector = await embeddingGenerator.GenerateVectorAsync(original.Description);
+        await collection.UpsertAsync(original);
+        Console.WriteLine($"Updated #{original.InventoryNumber} with extended curator notes.");
+
+        // Delete
+        await collection.DeleteAsync(key: 1003);
+        Console.WriteLine("Deleted #1003 (Bronze Gladius Short Sword).");
+
+        // Confirm deletion
+        var shouldBeNull = await collection.GetAsync(1003);
+        Console.WriteLine($"Lookup of #1003 after delete returned: {(shouldBeNull is null ? "null ✓" : "still present ✗")}");
+    }
+}</code></pre>
+
+<h2>Key Takeaways</h2>
+<ul>
+    <li>A vector database stores <strong>embedding vectors</strong> and searches them by <strong>similarity</strong>.</li>
+    <li>It turns raw words, images, and audio into long-term <strong>semantic memory</strong> for AI models.</li>
+    <li>Modern vector DBs combine similarity search with <strong>metadata filters</strong> and <strong>hybrid keyword search</strong>.</li>
+    <li>In .NET, the <strong>Microsoft.Extensions.VectorData</strong> abstractions let you swap providers (InMemory, Azure AI Search, Cosmos DB, Qdrant…) without rewriting app logic.</li>
+    <li>The core operations are <code>Upsert</code>, <code>Get</code>, <code>Search</code>, and <code>Delete</code> — just like any database.</li>
+</ul>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/dotnet/ai/vector-stores/overview">Vector databases for .NET AI apps — Microsoft Learn</a>
+</p>
+
+</body>
+</html>

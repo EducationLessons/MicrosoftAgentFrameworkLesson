@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vector Databases — Slides</title>
+</head>
+<body>
+
+<h1>Vector Databases</h1>
+<p><em>Semantic memory for AI applications.</em></p>
+
+<hr>
+
+<h2>Slide 1 — What Is a Vector Database?</h2>
+<ul>
+    <li>A database built to store and search <strong>embedding vectors</strong></li>
+    <li>Finds records by <strong>similarity</strong>, not by exact matches</li>
+    <li>Used for semantic search, recommendations, classification, RAG</li>
+    <li>Gives LLMs <strong>long-term memory</strong> over your own data</li>
+</ul>
+
+<hr>
+
+<h2>Slide 2 — End-to-End Workflow</h2>
+<pre>
+  WORDS ──┐
+  IMAGES ─┼──► VECTORIZATION ──► VECTOR DB ──► AI MODEL ──► SUMMARIZE TEXT
+  AUDIO ──┘    (numeric form)    (storage &amp;     (compares   FIND RELATED DATA
+                                  index)        &amp; uses)      CREATE IMAGES
+</pre>
+<p>Inputs are vectorized once, stored, and compared against user queries on demand.</p>
+
+<hr>
+
+<h2>Slide 3 — Why a Dedicated Database?</h2>
+<ul>
+    <li>Vectors are large — hundreds to thousands of floats per record</li>
+    <li>Brute-force similarity doesn't scale — millions of comparisons per query</li>
+    <li>Vector DBs use <strong>ANN indexes</strong> (HNSW, IVF, DiskANN) for millisecond searches</li>
+    <li>They also provide CRUD, filtering, hybrid search, and horizontal scalability</li>
+</ul>
+
+<hr>
+
+<h2>Slide 4 — Common Providers</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead><tr><th>Provider</th><th>Type</th></tr></thead>
+    <tbody>
+        <tr><td>Azure AI Search</td><td>Cloud search service</td></tr>
+        <tr><td>Azure Cosmos DB</td><td>Multi-model database</td></tr>
+        <tr><td>Azure SQL / SQL Server 2025</td><td>Relational DB with <code>vector</code> type</td></tr>
+        <tr><td>PostgreSQL + pgvector</td><td>Open-source extension</td></tr>
+        <tr><td>Qdrant, Milvus, Weaviate, Pinecone</td><td>Dedicated vector DBs</td></tr>
+        <tr><td>InMemoryVectorStore</td><td>In-process — great for prototyping</td></tr>
+    </tbody>
+</table>
+
+<hr>
+
+<h2>Slide 5 — .NET Abstractions</h2>
+<p>NuGet packages:</p>
+<pre>dotnet add package Microsoft.Extensions.AI.OpenAI
+dotnet add package Microsoft.SemanticKernel.Connectors.InMemory</pre>
+<p>All providers implement the same contract:</p>
+<ul>
+    <li><code>VectorStore</code></li>
+    <li><code>VectorStoreCollection&lt;TKey, TRecord&gt;</code></li>
+</ul>
+<p>→ swap one backend for another without changing app logic.</p>
+
+<hr>
+
+<h2>Slide 6 — Defining a Record</h2>
+<pre>public class MuseumArtifact
+{
+    [VectorStoreKey]                         public int InventoryNumber { get; set; }
+    [VectorStoreData(IsIndexed = true)]      public string Era         { get; set; } = "";
+    [VectorStoreData]                        public string Title       { get; set; } = "";
+    [VectorStoreData]                        public string Description { get; set; } = "";
+
+    [VectorStoreVector(1536)]
+    public ReadOnlyMemory&lt;float&gt; DescriptionVector { get; set; }
+}</pre>
+<p><code>IsIndexed</code> → the property can be used in filters.</p>
+
+<hr>
+
+<h2>Slide 7 — Creating the Collection</h2>
+<pre>var vectorStore = new InMemoryVectorStore();
+var collection  = vectorStore.GetCollection&lt;int, MuseumArtifact&gt;("artifacts");
+await collection.EnsureCollectionExistsAsync();</pre>
+<p>One line per step — create the store, get a named collection, ensure it exists.</p>
+
+<hr>
+
+<h2>Slide 8 — Batch Upsert</h2>
+<pre>var vectors = await generator.GenerateAsync(descriptions);
+
+var artifacts = data.Select((a, i) =&gt; new MuseumArtifact
+{
+    InventoryNumber   = a.Id,
+    Era               = a.Era,
+    Title             = a.Title,
+    Description       = a.Description,
+    DescriptionVector = vectors[i].Vector,
+});
+
+await collection.UpsertAsync(artifacts);</pre>
+<p>Batch calls reduce roundtrips and embedding API calls.</p>
+
+<hr>
+
+<h2>Slide 9 — Plain Vector Search</h2>
+<pre>var queryVector = await generator.GenerateVectorAsync(
+    "a protective piece of armor worn by a warrior in battle");
+
+var hits = collection.SearchAsync(queryVector, top: 3);
+
+await foreach (var hit in hits)
+    Console.WriteLine($"[{hit.Score:F3}] {hit.Record.Title}");</pre>
+<p>Returns the top-N records, ranked by similarity score.</p>
+
+<hr>
+
+<h2>Slide 10 — Filtered Vector Search</h2>
+<pre>var results = collection.SearchAsync(
+    queryVector,
+    top: 3,
+    new VectorSearchOptions&lt;MuseumArtifact&gt;
+    {
+        Filter = a =&gt; a.Era == "Edo Japan",
+    });</pre>
+<ul>
+    <li>LINQ expression filters records <strong>before</strong> vector comparison</li>
+    <li>Reduces cost and enforces access rules (e.g. per-tenant, per-category)</li>
+</ul>
+
+<hr>
+
+<h2>Slide 11 — Retrieve, Update, Delete</h2>
+<pre>// Get by key
+var item = await collection.GetAsync(1008);
+
+// Update (upsert with same key → replace)
+item!.Description += " ...extended notes...";
+item.DescriptionVector = await generator.GenerateVectorAsync(item.Description);
+await collection.UpsertAsync(item);
+
+// Delete
+await collection.DeleteAsync(key: 1003);</pre>
+
+<hr>
+
+<h2>Slide 12 — VectorSearchOptions</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+    <thead><tr><th>Option</th><th>Purpose</th></tr></thead>
+    <tbody>
+        <tr><td><code>Filter</code></td><td>LINQ expression to pre-filter records</td></tr>
+        <tr><td><code>VectorProperty</code></td><td>Which vector to search when there are several</td></tr>
+        <tr><td><code>Skip</code></td><td>Skip N results (paging)</td></tr>
+        <tr><td><code>IncludeVectors</code></td><td>Return vectors in results (default: false)</td></tr>
+    </tbody>
+</table>
+
+<hr>
+
+<h2>Slide 13 — Hybrid Search (When Supported)</h2>
+<ul>
+    <li>Combines <strong>vector similarity</strong> with <strong>full-text keyword search</strong></li>
+    <li>Captures exact terms that vector search may miss</li>
+    <li>Only providers that support it implement <code>IKeywordHybridSearchable&lt;T&gt;</code></li>
+</ul>
+<pre>var hybrid = (IKeywordHybridSearchable&lt;Artifact&gt;)collection;
+var results = hybrid.HybridSearchAsync(
+    "a helmet worn by a samurai",
+    ["helmet", "samurai"],
+    top: 3);</pre>
+
+<hr>
+
+<h2>Slide 14 — Key Takeaways</h2>
+<ul>
+    <li>Vector DBs store <strong>meaning</strong> and search by <strong>similarity</strong></li>
+    <li>They complete the AI pipeline: <em>inputs → vectors → DB → model → outputs</em></li>
+    <li>Use one for semantic search, recommendations, and RAG</li>
+    <li>In .NET, the <code>Microsoft.Extensions.VectorData</code> abstractions are provider-agnostic</li>
+    <li>Start with <code>InMemoryVectorStore</code>, swap in a production provider later</li>
+</ul>
+
+<hr>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/dotnet/ai/vector-stores/overview">Vector databases for .NET AI apps — Microsoft Learn</a>
+</p>
+
+</body>
+</html>
