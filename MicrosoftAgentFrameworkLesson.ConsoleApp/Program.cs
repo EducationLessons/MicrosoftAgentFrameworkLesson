@@ -1,3 +1,3 @@
 ﻿using MicrosoftAgentFrameworkLesson.ConsoleApp;
 
-await ContextWindowDemo.RunAsync();
+await TemperatureDemo.RunAsync();

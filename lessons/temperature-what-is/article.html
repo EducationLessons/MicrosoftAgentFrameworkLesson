@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Temperature – What Is It?</title>
+</head>
+<body>
+
+<h1>Temperature – What Is It?</h1>
+
+<h2>Introduction</h2>
+<p>
+    When you send a prompt to a large language model (LLM), the model does not simply look up a fixed answer.
+    It calculates a probability distribution over its vocabulary and samples the next token from that distribution.
+    <strong>Temperature</strong> is the parameter that controls how that sampling is performed — and therefore
+    how predictable or creative the model's output will be.
+</p>
+<p>
+    Understanding temperature is essential for anyone building AI-powered applications because choosing the wrong
+    value can make an agent unreliable (too high) or dull and repetitive (too low).
+</p>
+
+<h2>What Is Temperature?</h2>
+<p>
+    Temperature is a floating-point number — typically between <strong>0.0</strong> and <strong>2.0</strong> depending
+    on the provider — that scales the logits (raw prediction scores) before they are converted to probabilities via
+    the softmax function.
+</p>
+<ul>
+    <li><strong>Lower temperature (0.0 – 0.3)</strong> — The probability mass is concentrated on the top tokens.
+        The model almost always picks the highest-probability token, producing <em>deterministic, focused</em> output.</li>
+    <li><strong>Medium temperature (0.4 – 0.6)</strong> — A balanced middle ground that introduces some variety
+        without sacrificing too much coherence.</li>
+    <li><strong>Higher temperature (0.7 – 1.0)</strong> — The probability distribution flattens out, giving lower-ranked
+        tokens a better chance of being selected. The result is <em>more creative, varied</em> output.</li>
+    <li><strong>Very high temperature (1.0 – 2.0)</strong> — The distribution becomes nearly uniform. Output may become
+        incoherent or nonsensical because extremely unlikely tokens are now chosen frequently.</li>
+</ul>
+
+<h2>How Temperature Affects the Probability Distribution</h2>
+<p>
+    Imagine the model has narrowed down the next token to three candidates with the following raw logits:
+</p>
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr>
+        <th>Token</th>
+        <th>Logit</th>
+        <th>Probability at T=0.2</th>
+        <th>Probability at T=1.0</th>
+    </tr>
+    <tr>
+        <td>"sun"</td>
+        <td>5.0</td>
+        <td>~99.7%</td>
+        <td>~72.1%</td>
+    </tr>
+    <tr>
+        <td>"moon"</td>
+        <td>2.0</td>
+        <td>~0.3%</td>
+        <td>~17.9%</td>
+    </tr>
+    <tr>
+        <td>"star"</td>
+        <td>1.0</td>
+        <td>~0.0%</td>
+        <td>~9.9%</td>
+    </tr>
+</table>
+<p>
+    At low temperature the winner ("sun") takes almost all the probability. At higher temperature the distribution
+    flattens and "moon" or "star" have a reasonable chance of being picked.
+</p>
+
+<h2>Temperature Value Guide</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr>
+        <th>Temperature</th>
+        <th>Behavior</th>
+        <th>Best For</th>
+    </tr>
+    <tr>
+        <td>0.0</td>
+        <td>Near-deterministic; almost always picks the top token</td>
+        <td>Data extraction, classification, code generation</td>
+    </tr>
+    <tr>
+        <td>0.1 – 0.3</td>
+        <td>Focused with slight variation</td>
+        <td>Summaries, Q&amp;A, agent tool-calling</td>
+    </tr>
+    <tr>
+        <td>0.4 – 0.6</td>
+        <td>Moderate variety</td>
+        <td>Drafting emails, general chat</td>
+    </tr>
+    <tr>
+        <td>0.7 – 1.0</td>
+        <td>Creative and diverse</td>
+        <td>Creative writing, brainstorming, storytelling</td>
+    </tr>
+    <tr>
+        <td>&gt;1.0</td>
+        <td>Highly random; may lose coherence</td>
+        <td>Experimental / artistic generation</td>
+    </tr>
+</table>
+
+<h2>Related Parameters</h2>
+<p>Temperature does not work in isolation. Two sibling parameters often interact with it:</p>
+<ul>
+    <li><strong>Top P (nucleus sampling)</strong> — Instead of scaling logits, Top P truncates the candidate
+        list to the smallest set whose cumulative probability is at least <em>P</em>. A value of 0.9 means
+        "consider only tokens that together account for 90% of the probability." Microsoft recommends
+        changing <em>either</em> Temperature <em>or</em> Top P, but not both at once.</li>
+    <li><strong>Frequency / Presence Penalty</strong> — These reduce the chance of tokens that have already
+        appeared in the output, discouraging repetition independently of temperature.</li>
+</ul>
+
+<h2>Temperature in Agent Applications</h2>
+<p>
+    For AI agents that call tools, make decisions, and interact with external systems, low temperatures
+    (0.0 – 0.3) are strongly recommended. Agent frameworks rely on structured, repeatable responses —
+    a creative answer that randomly reformats JSON or invents a non-existent tool call can break the
+    entire workflow. Even at temperature 0, LLM outputs are not fully deterministic due to floating-point
+    arithmetic and batching differences, but they are consistent enough for reliable agent behavior.
+</p>
+
+<h2>Setting Temperature in .NET with Microsoft.Extensions.AI</h2>
+<p>
+    The <code>Microsoft.Extensions.AI</code> library provides the <code>ChatOptions</code> class with a
+    <code>Temperature</code> property. You can set it per-call so a single application can use different
+    temperatures for different tasks — low for data extraction, high for creative content.
+</p>
+<pre><code>
+var options = new ChatOptions { Temperature = 0.3f };
+var response = await chatClient.GetResponseAsync(prompt, options);
+</code></pre>
+
+<h2>Full Example</h2>
+<pre><code>using Microsoft.Extensions.AI;
+using OpenAI;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp;
+
+public static class TemperatureDemo
+{
+    // Pet adoption profiles — a fresh domain unrelated to official docs examples
+    private static readonly string[] PetProfiles =
+    [
+        "Luna is a 3-year-old tabby cat who loves sunny windowsills and gentle chin scratches.",
+        "Baxter is a 5-year-old golden retriever who knows 12 tricks and adores swimming.",
+        "Pepper is a 2-year-old rabbit who enjoys exploring cardboard tunnels and munching kale."
+    ];
+
+    public static async Task RunAsync()
+    {
+        var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY");
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            Console.WriteLine("Please set the OPEN_AI_KEY environment variable.");
+            return;
+        }
+
+        var openAiClient = new OpenAIClient(apiKey);
+        IChatClient chatClient = openAiClient
+            .GetChatClient("gpt-4o-mini")
+            .AsIChatClient();
+
+        // ══════════════════════════════════════════════════════
+        // PART 1 — Same Prompt, Different Temperatures
+        // ══════════════════════════════════════════════════════
+        Console.WriteLine("═══ Part 1: Same Prompt, Different Temperatures ═══\n");
+
+        string adoptionPrompt =
+            "Write a one-sentence catchy adoption slogan for this pet:\n" +
+            PetProfiles[0]; // Luna the tabby cat
+
+        float[] temperatures = [0.0f, 0.3f, 0.7f, 1.0f];
+
+        foreach (float temp in temperatures)
+        {
+            Console.WriteLine($"── Temperature: {temp:F1} ──");
+
+            var options = new ChatOptions { Temperature = temp };
+
+            // Generate two responses at the same temperature to show consistency vs. variation
+            for (int attempt = 1; attempt &lt;= 2; attempt++)
+            {
+                var response = await chatClient.GetResponseAsync(adoptionPrompt, options);
+                Console.WriteLine($"  Attempt {attempt}: {response.Text}");
+            }
+
+            Console.WriteLine();
+        }
+
+        // ══════════════════════════════════════════════════════
+        // PART 2 — Low Temperature for Factual Tasks
+        // ══════════════════════════════════════════════════════
+        Console.WriteLine("═══ Part 2: Low Temperature for Factual Tasks ═══\n");
+
+        string factualPrompt =
+            "Extract the following fields from this pet profile and return them as a " +
+            "comma-separated list: Name, Species, Age, Favorite Activity.\n\n" +
+            PetProfiles[1]; // Baxter the golden retriever
+
+        Console.WriteLine($"Prompt: {factualPrompt}\n");
+
+        var lowTempOptions = new ChatOptions { Temperature = 0.0f };
+
+        for (int i = 1; i &lt;= 3; i++)
+        {
+            var response = await chatClient.GetResponseAsync(factualPrompt, lowTempOptions);
+            Console.WriteLine($"  Run {i}: {response.Text}");
+        }
+
+        Console.WriteLine("\n→ Low temperature produces consistent, predictable output for data extraction.\n");
+
+        // ══════════════════════════════════════════════════════
+        // PART 3 — High Temperature for Creative Tasks
+        // ══════════════════════════════════════════════════════
+        Console.WriteLine("═══ Part 3: High Temperature for Creative Tasks ═══\n");
+
+        string creativePrompt =
+            "Write a short, playful 2-sentence story about this pet finding a forever home:\n\n" +
+            PetProfiles[2]; // Pepper the rabbit
+
+        Console.WriteLine($"Prompt: {creativePrompt}\n");
+
+        var highTempOptions = new ChatOptions { Temperature = 1.0f };
+
+        for (int i = 1; i &lt;= 3; i++)
+        {
+            var response = await chatClient.GetResponseAsync(creativePrompt, highTempOptions);
+            Console.WriteLine($"  Story {i}: {response.Text}");
+            Console.WriteLine();
+        }
+
+        Console.WriteLine("→ High temperature produces diverse, creative variations each time.\n");
+
+        // ══════════════════════════════════════════════════════
+        // PART 4 — Temperature Comparison Table
+        // ══════════════════════════════════════════════════════
+        Console.WriteLine("═══ Part 4: Temperature Comparison Table ═══\n");
+
+        Console.WriteLine($"{"Temperature",-13} {"Best For",-30} {"Trait"}");
+        Console.WriteLine(new string('─', 70));
+        Console.WriteLine($"{"0.0",-13} {"Data extraction, classification",-30} {"Deterministic, consistent"}");
+        Console.WriteLine($"{"0.1 – 0.3",-13} {"Summaries, Q&amp;A, code generation",-30} {"Focused, reliable"}");
+        Console.WriteLine($"{"0.4 – 0.6",-13} {"Balanced tasks, drafting",-30} {"Moderate variety"}");
+        Console.WriteLine($"{"0.7 – 1.0",-13} {"Creative writing, brainstorming",-30} {"Diverse, imaginative"}");
+    }
+}
+</code></pre>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/agent-framework/journey/llm-fundamentals">
+        Microsoft Learn – LLM Fundamentals (Temperature and Determinism)
+    </a>
+</p>
+
+</body>
+</html>

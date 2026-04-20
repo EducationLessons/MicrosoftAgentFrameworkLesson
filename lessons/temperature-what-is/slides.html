@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Temperature – Slides</title>
+</head>
+<body>
+
+<h1>Temperature – What Is It?</h1>
+<p>A setting that controls how random or focused an LLM's output is.</p>
+
+<hr>
+
+<h2>Slide 1 – The Core Idea</h2>
+<ul>
+    <li>LLMs predict the <strong>next token</strong> by computing probabilities over the vocabulary.</li>
+    <li><strong>Temperature</strong> scales those probabilities before sampling.</li>
+    <li>Low temperature → top token dominates → predictable output.</li>
+    <li>High temperature → flatter distribution → varied, creative output.</li>
+</ul>
+
+<hr>
+
+<h2>Slide 2 – Temperature Range</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Range</th><th>Behavior</th></tr>
+    <tr><td>0.0</td><td>Near-deterministic (greedy decoding)</td></tr>
+    <tr><td>0.1 – 0.3</td><td>Focused with slight variation</td></tr>
+    <tr><td>0.4 – 0.6</td><td>Moderate variety</td></tr>
+    <tr><td>0.7 – 1.0</td><td>Creative and diverse</td></tr>
+    <tr><td>&gt;1.0</td><td>Highly random; may lose coherence</td></tr>
+</table>
+
+<hr>
+
+<h2>Slide 3 – How It Works (Softmax)</h2>
+<p>Before sampling, logits are divided by the temperature value:</p>
+<p><code>probability_i = exp(logit_i / T) / Σ exp(logit_j / T)</code></p>
+<ul>
+    <li>Small <strong>T</strong> → large exponents → winner-take-all.</li>
+    <li>Large <strong>T</strong> → smaller exponents → more equal probabilities.</li>
+</ul>
+
+<hr>
+
+<h2>Slide 4 – Probability Distribution Example</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Token</th><th>Logit</th><th>P at T=0.2</th><th>P at T=1.0</th></tr>
+    <tr><td>"sun"</td><td>5.0</td><td>~99.7%</td><td>~72.1%</td></tr>
+    <tr><td>"moon"</td><td>2.0</td><td>~0.3%</td><td>~17.9%</td></tr>
+    <tr><td>"star"</td><td>1.0</td><td>~0.0%</td><td>~9.9%</td></tr>
+</table>
+<p>At T=0.2, "sun" always wins. At T=1.0, "moon" and "star" get a real chance.</p>
+
+<hr>
+
+<h2>Slide 5 – Low Temperature Use Cases</h2>
+<ul>
+    <li>Data extraction and classification</li>
+    <li>Code generation</li>
+    <li>Summarization and Q&amp;A</li>
+    <li>Agent tool-calling and structured output</li>
+</ul>
+<p><strong>Guideline:</strong> Use 0.0 – 0.3 when correctness and consistency matter.</p>
+
+<hr>
+
+<h2>Slide 6 – High Temperature Use Cases</h2>
+<ul>
+    <li>Creative writing and storytelling</li>
+    <li>Brainstorming and ideation</li>
+    <li>Marketing slogans and taglines</li>
+    <li>Game dialogue and NPC responses</li>
+</ul>
+<p><strong>Guideline:</strong> Use 0.7 – 1.0 when diversity and novelty matter.</p>
+
+<hr>
+
+<h2>Slide 7 – Temperature for Agents</h2>
+<ul>
+    <li>Agent frameworks rely on structured, repeatable outputs.</li>
+    <li>A creative response can break tool calls or JSON parsing.</li>
+    <li>Recommended: <strong>0.0 – 0.3</strong> for agent applications.</li>
+    <li>Even at T=0, LLMs are not perfectly deterministic (floating-point differences).</li>
+</ul>
+
+<hr>
+
+<h2>Slide 8 – Related Parameters</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Parameter</th><th>What It Does</th></tr>
+    <tr><td>Top P (nucleus sampling)</td><td>Restricts candidate tokens to those whose cumulative probability ≥ P</td></tr>
+    <tr><td>Frequency Penalty</td><td>Reduces likelihood of tokens that already appeared (prevents repetition)</td></tr>
+    <tr><td>Presence Penalty</td><td>Reduces likelihood of any token that appeared at least once</td></tr>
+</table>
+<p><strong>Tip:</strong> Adjust Temperature or Top P, not both at once.</p>
+
+<hr>
+
+<h2>Slide 9 – Setting Temperature in .NET</h2>
+<pre><code>var options = new ChatOptions { Temperature = 0.3f };
+var response = await chatClient.GetResponseAsync(prompt, options);
+Console.WriteLine(response.Text);
+</code></pre>
+<ul>
+    <li><code>ChatOptions.Temperature</code> from Microsoft.Extensions.AI</li>
+    <li>Set per-call — one app can use different temperatures for different tasks</li>
+</ul>
+
+<hr>
+
+<h2>Slide 10 – Demo Overview (Pet Adoption Agency)</h2>
+<p>The demo sends the same prompt at four temperature values (0.0, 0.3, 0.7, 1.0) to illustrate:</p>
+<ul>
+    <li><strong>Part 1:</strong> Same prompt, different temperatures — see consistency vs. variation</li>
+    <li><strong>Part 2:</strong> Low temperature for factual extraction — repeatable results</li>
+    <li><strong>Part 3:</strong> High temperature for creative stories — every run is unique</li>
+    <li><strong>Part 4:</strong> Quick-reference comparison table</li>
+</ul>
+
+<hr>
+
+<h2>Slide 11 – Key Takeaways</h2>
+<ul>
+    <li>Temperature controls randomness in token sampling.</li>
+    <li>0.0 – 0.3 = focused and reliable (agents, code, data tasks).</li>
+    <li>0.7 – 1.0 = creative and varied (writing, brainstorming).</li>
+    <li>Values above 1.0 risk incoherent output.</li>
+    <li>In agent applications, always prefer low temperature.</li>
+    <li>Adjust Temperature <em>or</em> Top P, not both simultaneously.</li>
+</ul>
+
+<hr>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://learn.microsoft.com/agent-framework/journey/llm-fundamentals">
+        Microsoft Learn – LLM Fundamentals (Temperature and Determinism)
+    </a>
+</p>
+
+</body>
+</html>

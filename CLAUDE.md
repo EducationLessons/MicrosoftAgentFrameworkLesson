@@ -11,3 +11,4 @@
 - Each lesson topic (article + slides) must be placed in its own folder under `lessons/` (e.g. `lessons/generative-ai-what-is/`).
 - Article and slides must be separate HTML files: `article.html` and `slides.html`.
 - Use Microsoft Docs MCP to fetch reference content when writing articles and slides.
+- After writing or modifying any .cs code, the project MUST be built (`dotnet build`). The build MUST succeed with no errors before proceeding. If the build fails, fix all errors and rebuild until it passes.
