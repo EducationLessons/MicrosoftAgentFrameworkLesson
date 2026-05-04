@@ -12,6 +12,23 @@ builder.Services
     .AddMcpServer()
     .WithStdioServerTransport()
     .WithTools<RandomNumberTools>()
-    .WithTools<ExchangeRateTools>();
+    .WithTools<ExchangeRateTools>()
+    .WithTools<TextContentTools>()
+    .WithTools<ImageContentTools>()
+    .WithTools<AudioContentTools>()
+    .WithTools<EmbeddedResourceTools>()
+    .WithTools<MixedContentTools>()
+    .WithTools<AnnotatedContentTools>()
+    .WithTools<ToolErrorTools>()
+    .WithTools<McpExceptionTools>()
+    .WithTools<ProtocolErrorTools>()
+    .WithTools<CancellationTools>()
+    .WithTools<LoggingTools>()
+    .WithResources<AppConfigResources>()
+    .WithResources<UserProfileResources>()
+    .WithResources<ProductCatalogResources>()
+    .WithPrompts<BasicPrompts>()
+    .WithPrompts<CodeAssistantPrompts>()
+    .WithPrompts<RichContentPrompts>();
 
 await builder.Build().RunAsync();
