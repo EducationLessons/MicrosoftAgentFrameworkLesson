@@ -1,0 +1,17 @@
+{
+  "inputs": [],
+  "servers": {
+    "helloword.mcp": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "C:\\Users\\f-cak\\source\\repos\\Lessons\\MicrosoftAgentFrameworkLesson\\helloword.mcp"
+      ],
+      "env": {
+        "USD_TRY_BASE_RATE": "38.50"
+      }
+    }
+  }
+}

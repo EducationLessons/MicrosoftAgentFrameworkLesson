@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="helloword.mcp/helloword.mcp.csproj" Id="2a11156e-5bc3-4dd9-8607-9082c1088abc" />
   <Project Path="MicrosoftAgentFrameworkLesson.ConsoleApp/MicrosoftAgentFrameworkLesson.ConsoleApp.csproj" />
 </Solution>
