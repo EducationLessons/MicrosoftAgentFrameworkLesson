@@ -39,9 +39,9 @@ internal static class McpClientDemo
         foreach (var tool in tools)
             Console.WriteLine($"  [{tool.Name}] {tool.Description}");
 
-        Console.WriteLine("\n--- Calling GetRandomNumber(min=1, max=50) ---");
+        Console.WriteLine("\n--- Calling get_random_number(min=1, max=50) ---");
         var result = await client.CallToolAsync(
-            "GetRandomNumber",
+            "get_random_number",
             new Dictionary<string, object?> { ["min"] = 1, ["max"] = 50 },
             cancellationToken: ct);
 
