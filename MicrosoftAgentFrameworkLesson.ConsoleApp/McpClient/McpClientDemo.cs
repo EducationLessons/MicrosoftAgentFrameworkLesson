@@ -76,8 +76,8 @@ internal static class McpClientDemo
         foreach (var prompt in prompts)
             Console.WriteLine($"  [{prompt.Name}] {prompt.Description}");
 
-        Console.WriteLine("\n--- Getting Greeting prompt ---");
-        var result = await client.GetPromptAsync("Greeting", cancellationToken: ct);
+        Console.WriteLine("\n--- Getting greeting prompt ---");
+        var result = await client.GetPromptAsync("greeting", cancellationToken: ct);
         foreach (var message in result.Messages)
         {
             if (message.Content is TextContentBlock text)
