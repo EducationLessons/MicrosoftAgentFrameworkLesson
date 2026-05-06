@@ -64,8 +64,20 @@ public class TodoAgentDemo
             if (string.IsNullOrWhiteSpace(input))
                 break;
 
-            var response = await agent.RunAsync(input, session);
-            Console.WriteLine($"Agent: {response}");
+            try
+            {
+                var response = await agent.RunAsync(input, session);
+                Console.WriteLine($"Agent: {response}");
+            }
+            catch (Exception ex)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"[ERROR] {ex.GetType().Name}: {ex.Message}");
+                if (ex.InnerException is not null)
+                    Console.WriteLine($"        Inner: {ex.InnerException.Message}");
+                Console.ResetColor();
+            }
+
             Console.WriteLine();
         }
 
