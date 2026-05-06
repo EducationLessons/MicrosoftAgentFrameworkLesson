@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data API Builder — Slides</title>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 0; padding: 0; background: #1e1e2e; color: #cdd6f4; }
+    .slide { display: none; width: 100vw; min-height: 100vh; box-sizing: border-box; padding: 60px 80px; }
+    .slide.active { display: flex; flex-direction: column; justify-content: center; }
+    h1 { font-size: 2.6rem; color: #89b4fa; margin-bottom: 0.3em; }
+    h2 { font-size: 2rem; color: #89dceb; border-bottom: 2px solid #313244; padding-bottom: 0.3em; }
+    h3 { font-size: 1.4rem; color: #a6e3a1; margin-bottom: 0.3em; }
+    p, li { font-size: 1.2rem; line-height: 1.7; }
+    ul { padding-left: 1.5em; }
+    li { margin-bottom: 0.5em; }
+    pre { background: #181825; border-radius: 8px; padding: 1.2em 1.5em; font-size: 1rem; overflow-x: auto; border-left: 4px solid #89b4fa; }
+    code { font-family: 'Cascadia Code', 'Consolas', monospace; color: #cba6f7; }
+    pre code { color: #cdd6f4; }
+    .tag { display: inline-block; background: #313244; border-radius: 4px; padding: 2px 10px; font-size: 0.85rem; margin-right: 6px; color: #89b4fa; }
+    table { border-collapse: collapse; width: 100%; margin-top: 1em; }
+    th { background: #313244; color: #89dceb; padding: 10px 14px; text-align: left; }
+    td { padding: 9px 14px; border-bottom: 1px solid #313244; }
+    .nav { position: fixed; bottom: 28px; right: 40px; display: flex; gap: 12px; }
+    .nav button { background: #313244; color: #cdd6f4; border: none; border-radius: 6px; padding: 10px 22px; font-size: 1rem; cursor: pointer; }
+    .nav button:hover { background: #45475a; }
+    .counter { position: fixed; bottom: 34px; left: 40px; font-size: 0.9rem; color: #6c7086; }
+    .subtitle { font-size: 1.4rem; color: #a6e3a1; margin-top: 0.5em; }
+    .highlight { color: #f38ba8; font-weight: bold; }
+    .arch { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 1em; }
+    .box { background: #313244; border-radius: 8px; padding: 16px 22px; text-align: center; font-size: 1.1rem; min-width: 120px; }
+    .arrow { font-size: 2rem; color: #89b4fa; }
+    .arrow-small { font-size: 1rem; color: #89b4fa; }
+    .box-highlight { background: #313244; border-radius: 8px; padding: 16px 22px; text-align: center; font-size: 1.1rem; min-width: 120px; border: 2px solid #89b4fa; }
+    a { color: #89b4fa; }
+  </style>
+</head>
+<body>
+
+<!-- Slide 1: Title -->
+<section class="slide active" id="slide-1">
+  <h1>Data API Builder</h1>
+  <p class="subtitle">Instant REST &amp; GraphQL APIs directly from SQL Server — zero application code</p>
+  <br>
+  <p><span class="tag">Open Source</span><span class="tag">Microsoft</span><span class="tag">SQL Server</span><span class="tag">.NET Tool</span></p>
+  <br>
+  <p>Reference: <a href="https://learn.microsoft.com/en-us/azure/data-api-builder/quickstart/basic-sql">learn.microsoft.com — DAB Quickstart with SQL</a></p>
+</section>
+
+<!-- Slide 2: What Is DAB? -->
+<section class="slide" id="slide-2">
+  <h2>What Is Data API Builder?</h2>
+  <p>
+    DAB is an open-source .NET tool that sits between your <strong>database</strong> and
+    your <strong>clients</strong>. It reads a JSON config file and exposes every table or
+    view you register as a fully functional API — with no backend code to write.
+  </p>
+  <div class="arch">
+    <div class="box">SQL Server<br>(or PostgreSQL, MySQL…)</div>
+    <div class="arrow">→</div>
+    <div class="box box-highlight">DAB<br>Runtime</div>
+    <div class="arrow">→</div>
+    <div class="box">REST<br>/api/{Entity}</div>
+    <div class="arrow-small">+</div>
+    <div class="box">GraphQL<br>/graphql</div>
+    <div class="arrow-small">+</div>
+    <div class="box">Swagger<br>/swagger</div>
+  </div>
+</section>
+
+<!-- Slide 3: Why DAB? -->
+<section class="slide" id="slide-3">
+  <h2>Why Use Data API Builder?</h2>
+  <ul>
+    <li>No backend code — configuration is a single JSON file</li>
+    <li>Full CRUD over REST: GET, POST, PUT, PATCH, DELETE</li>
+    <li>Full GraphQL: queries, mutations, filtering, pagination</li>
+    <li>Built-in Swagger / OpenAPI documentation</li>
+    <li>Role-based permissions per entity and action</li>
+    <li>Supports SQL Server, Azure SQL, PostgreSQL, MySQL, Cosmos DB</li>
+    <li>MCP (Model Context Protocol) endpoint for AI agent integration</li>
+    <li>Works locally and deploys to Azure Container Apps / App Service</li>
+  </ul>
+</section>
+
+<!-- Slide 4: Prerequisites -->
+<section class="slide" id="slide-4">
+  <h2>Prerequisites</h2>
+  <ul>
+    <li><strong>Docker Desktop</strong> — to run SQL Server locally without a full install</li>
+    <li><strong>.NET 8 SDK or newer</strong> — required to install the DAB CLI global tool</li>
+    <li><strong>DAB CLI</strong> — installed via <code>dotnet tool install</code></li>
+    <li>Any HTTP client for testing: browser, <code>curl</code>, or Swagger UI</li>
+  </ul>
+  <br>
+  <p>Check your .NET version:</p>
+  <pre><code>dotnet --version</code></pre>
+</section>
+
+<!-- Slide 5: Install DAB CLI -->
+<section class="slide" id="slide-5">
+  <h2>Step 1 — Install the DAB CLI</h2>
+  <p>Install as a .NET global tool (once per machine):</p>
+  <pre><code>dotnet tool install --global Microsoft.DataApiBuilder</code></pre>
+  <p>Already installed? Update instead:</p>
+  <pre><code>dotnet tool update --global Microsoft.DataApiBuilder</code></pre>
+  <p>Verify:</p>
+  <pre><code>dotnet tool list --global</code></pre>
+  <br>
+  <p>You should see <code>microsoft.dataapibuilder</code> in the output.</p>
+</section>
+
+<!-- Slide 6: Docker Compose -->
+<section class="slide" id="slide-6">
+  <h2>Step 2 — Start SQL Server (Docker)</h2>
+  <p>Create <code>docker-compose.yaml</code>:</p>
+  <pre><code>services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: sqlserver2025
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Your_Strong_Password123!"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+
+volumes:
+  sqlserver_data:</code></pre>
+  <pre><code>docker compose up -d</code></pre>
+</section>
+
+<!-- Slide 7: Create DB & Table -->
+<section class="slide" id="slide-7">
+  <h2>Step 3 — Create Database and Table</h2>
+  <pre><code>-- Create TodosDb
+docker exec sqlserver2025 /opt/mssql-tools18/bin/sqlcmd ^
+  -S localhost -U sa -P "Your_Strong_Password123!" -C ^
+  -Q "CREATE DATABASE TodosDb;"
+
+-- Create dbo.Todos and seed data
+docker exec sqlserver2025 /opt/mssql-tools18/bin/sqlcmd ^
+  -S localhost -U sa -P "Your_Strong_Password123!" -C -d TodosDb ^
+  -Q "CREATE TABLE dbo.Todos (
+        Id        INT           PRIMARY KEY IDENTITY(1,1),
+        Title     NVARCHAR(200) NOT NULL,
+        Completed BIT           NOT NULL DEFAULT 0
+      );
+      INSERT INTO dbo.Todos (Title, Completed) VALUES
+        ('Buy groceries', 0),
+        ('Write unit tests', 0),
+        ('Deploy to Azure', 1);"</code></pre>
+</section>
+
+<!-- Slide 8: dab init -->
+<section class="slide" id="slide-8">
+  <h2>Step 4 — Initialize DAB Configuration</h2>
+  <p>Run <code>dab init</code> to create <code>dab-config.json</code>:</p>
+  <pre><code>dab init --database-type "mssql" ^
+         --host-mode "Development" ^
+         --connection-string "Server=localhost,1433;Database=TodosDb;
+         User Id=sa;Password=Your_Strong_Password123!;
+         TrustServerCertificate=true;Encrypt=true;"</code></pre>
+  <br>
+  <ul>
+    <li><code>--database-type mssql</code> — targets SQL Server / Azure SQL</li>
+    <li><code>--host-mode Development</code> — enables Swagger UI and verbose errors</li>
+    <li><code>--connection-string</code> — the ADO.NET connection string for your database</li>
+  </ul>
+</section>
+
+<!-- Slide 9: dab add -->
+<section class="slide" id="slide-9">
+  <h2>Step 5 — Register the Todo Entity</h2>
+  <pre><code>dab add Todo --source "dbo.Todos" --permissions "anonymous:*"</code></pre>
+  <br>
+  <ul>
+    <li><strong>Todo</strong> — the entity name; becomes the URL segment <code>/api/Todo</code></li>
+    <li><strong>--source "dbo.Todos"</strong> — the database table to expose</li>
+    <li><strong>--permissions "anonymous:*"</strong> — allows all CRUD without authentication</li>
+  </ul>
+  <br>
+  <p>
+    In production, replace <code>anonymous</code> with a named role
+    (e.g., <code>authenticated:read</code>) and restrict the operations.
+  </p>
+</section>
+
+<!-- Slide 10: dab start -->
+<section class="slide" id="slide-10">
+  <h2>Step 6 — Start DAB</h2>
+  <pre><code>dab start</code></pre>
+  <p>Expected output:</p>
+  <pre><code>Successfully completed runtime initialization.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5000</code></pre>
+  <br>
+  <p>Three endpoints are now live:</p>
+  <ul>
+    <li><a href="http://localhost:5000/api/Todo">http://localhost:5000/api/Todo</a> — REST</li>
+    <li><a href="http://localhost:5000/graphql">http://localhost:5000/graphql</a> — GraphQL</li>
+    <li><a href="http://localhost:5000/swagger/index.html">http://localhost:5000/swagger/index.html</a> — Swagger</li>
+  </ul>
+</section>
+
+<!-- Slide 11: REST Operations -->
+<section class="slide" id="slide-11">
+  <h2>Step 7 — REST API Operations</h2>
+  <table>
+    <thead>
+      <tr><th>Method</th><th>URL</th><th>Operation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>GET</td><td>/api/Todo</td><td>List all todos</td></tr>
+      <tr><td>GET</td><td>/api/Todo/Id/1</td><td>Get single todo by ID</td></tr>
+      <tr><td>POST</td><td>/api/Todo</td><td>Create a new todo</td></tr>
+      <tr><td>PUT</td><td>/api/Todo/Id/1</td><td>Replace a todo</td></tr>
+      <tr><td>PATCH</td><td>/api/Todo/Id/1</td><td>Update specific fields</td></tr>
+      <tr><td>DELETE</td><td>/api/Todo/Id/1</td><td>Delete a todo</td></tr>
+    </tbody>
+  </table>
+  <br>
+  <pre><code>GET http://localhost:5000/api/Todo
+
+→ { "value": [
+    { "Id": 1, "Title": "Buy groceries",   "Completed": false },
+    { "Id": 3, "Title": "Deploy to Azure", "Completed": true  }
+  ] }</code></pre>
+</section>
+
+<!-- Slide 12: GraphQL -->
+<section class="slide" id="slide-12">
+  <h2>GraphQL Support</h2>
+  <p>Query the same data via GraphQL at <code>http://localhost:5000/graphql</code>:</p>
+  <pre><code>POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": "{ todos { items { Id Title Completed } } }"
+}</code></pre>
+  <br>
+  <p>Create a todo via mutation:</p>
+  <pre><code>{
+  "query": "mutation { createTodo(item: { Title: \"Read docs\", Completed: false }) { Id Title } }"
+}</code></pre>
+  <p>DAB generates the full GraphQL schema from your entity definitions — no schema file to write.</p>
+</section>
+
+<!-- Slide 13: Swagger UI -->
+<section class="slide" id="slide-13">
+  <h2>Swagger / OpenAPI UI</h2>
+  <p>
+    In Development mode, DAB automatically generates an OpenAPI 3.0 specification and
+    serves Swagger UI at:
+  </p>
+  <pre><code>http://localhost:5000/swagger/index.html</code></pre>
+  <ul>
+    <li>All endpoints are listed with their request/response schemas</li>
+    <li>You can execute requests directly from the browser</li>
+    <li>No extra configuration needed — it activates with <code>--host-mode Development</code></li>
+  </ul>
+</section>
+
+<!-- Slide 14: Config File -->
+<section class="slide" id="slide-14">
+  <h2>The Configuration File</h2>
+  <p><code>dab-config.Development.json</code> — everything DAB needs:</p>
+  <pre><code>{
+  "data-source": {
+    "database-type": "mssql",
+    "connection-string": "Server=localhost,1433;Database=TodosDb;..."
+  },
+  "runtime": {
+    "rest":     { "enabled": true, "path": "/api"      },
+    "graphql":  { "enabled": true, "path": "/graphql"  },
+    "mcp":      { "enabled": true, "path": "/mcp"      },
+    "host":     { "mode": "development"                 }
+  },
+  "entities": {
+    "Todo": {
+      "source":      { "object": "dbo.Todos", "type": "table" },
+      "permissions": [{ "role": "anonymous", "actions": [{ "action": "*" }] }]
+    }
+  }
+}</code></pre>
+</section>
+
+<!-- Slide 15: Key Concepts -->
+<section class="slide" id="slide-15">
+  <h2>Key Concepts Recap</h2>
+  <ul>
+    <li><strong>dab init</strong> — bootstrap the config with database type, connection string, host mode</li>
+    <li><strong>dab add &lt;Name&gt;</strong> — register a table/view as a named entity</li>
+    <li><strong>Entity name</strong> — directly becomes the REST URL path segment</li>
+    <li><strong>Permissions</strong> — role-based; <code>anonymous:*</code> = open access (dev only)</li>
+    <li><strong>host-mode Development</strong> — Swagger UI + verbose errors; use Production for real deploys</li>
+    <li><strong>MCP endpoint</strong> — AI agents can discover and query the API automatically</li>
+    <li>No backend code, no controllers, no middleware — just JSON config</li>
+  </ul>
+</section>
+
+<!-- Slide 16: Summary & Reference -->
+<section class="slide" id="slide-16">
+  <h2>Summary</h2>
+  <p>With just <span class="highlight">four commands</span> you get a production-grade API:</p>
+  <pre><code>dotnet tool install --global Microsoft.DataApiBuilder
+dab init --database-type "mssql" --host-mode "Development" --connection-string "..."
+dab add Todo --source "dbo.Todos" --permissions "anonymous:*"
+dab start</code></pre>
+  <br>
+  <p>
+    DAB handles REST, GraphQL, Swagger, and MCP — giving your database an instant API layer
+    that works locally and scales to Azure with zero code changes.
+  </p>
+  <br>
+  <p>
+    <strong>Reference:</strong><br>
+    <a href="https://learn.microsoft.com/en-us/azure/data-api-builder/quickstart/basic-sql?tabs=mssql%2Crest">
+      Microsoft Learn — Quickstart: Use Data API builder with SQL
+    </a>
+  </p>
+</section>
+
+<!-- Navigation -->
+<div class="counter" id="counter">1 / 16</div>
+<div class="nav">
+  <button onclick="prevSlide()">&#8592; Prev</button>
+  <button onclick="nextSlide()">Next &#8594;</button>
+</div>
+
+<script>
+  var current = 0;
+  var slides = document.querySelectorAll('.slide');
+  var counter = document.getElementById('counter');
+
+  function show(index) {
+    slides[current].classList.remove('active');
+    current = (index + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    counter.textContent = (current + 1) + ' / ' + slides.length;
+  }
+
+  function nextSlide() { show(current + 1); }
+  function prevSlide() { show(current - 1); }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') nextSlide();
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')  prevSlide();
+  });
+</script>
+
+</body>
+</html>

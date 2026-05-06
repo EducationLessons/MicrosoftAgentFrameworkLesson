@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data API Builder with SQL Server — Instant REST and GraphQL for Your Database</title>
+</head>
+<body>
+
+<h1>Data API Builder with SQL Server — Instant REST and GraphQL for Your Database</h1>
+
+<p>
+  Data API Builder (DAB) is an open-source tool from Microsoft that automatically generates
+  secure REST and GraphQL endpoints directly from your database tables — no application
+  code required. In this article you will see how to spin up a SQL Server instance with
+  Docker, seed a <strong>Todos</strong> table, configure DAB, and call the resulting API from
+  a browser in under ten minutes.
+</p>
+
+<hr>
+
+<h2>What is Data API Builder?</h2>
+
+<p>
+  DAB sits between your database and your frontend (or any HTTP client). You point it at a
+  connection string, tell it which tables or views to expose, declare who may access them,
+  and DAB handles every CRUD operation automatically. It supports SQL Server, PostgreSQL,
+  MySQL, Azure SQL, and Azure Cosmos DB.
+</p>
+
+<p>Key capabilities:</p>
+<ul>
+  <li>Auto-generated REST endpoints (<code>/api/{Entity}</code>) for GET, POST, PUT, PATCH, DELETE</li>
+  <li>Auto-generated GraphQL endpoint (<code>/graphql</code>) with full query and mutation support</li>
+  <li>Built-in Swagger / OpenAPI documentation at <code>/swagger</code></li>
+  <li>Role-based permissions — anonymous, authenticated, or custom roles</li>
+  <li>Zero application code — configuration is a single JSON file</li>
+</ul>
+
+<hr>
+
+<h2>Prerequisites</h2>
+
+<ul>
+  <li><a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a> (used to run SQL Server locally)</li>
+  <li><a href="https://dotnet.microsoft.com/download/dotnet/8.0">.NET 8 SDK or newer</a></li>
+  <li>Data API Builder CLI — installed in the next step</li>
+</ul>
+
+<hr>
+
+<h2>Step 1 — Install the DAB CLI</h2>
+
+<p>Install DAB as a global .NET tool:</p>
+
+<pre><code>dotnet tool install --global Microsoft.DataApiBuilder
+</code></pre>
+
+<p>If you already have it installed, update instead:</p>
+
+<pre><code>dotnet tool update --global Microsoft.DataApiBuilder
+</code></pre>
+
+<p>Verify the installation:</p>
+
+<pre><code>dotnet tool list --global
+</code></pre>
+
+<hr>
+
+<h2>Step 2 — Start SQL Server with Docker Compose</h2>
+
+<p>
+  Rather than pulling the image manually, a <code>docker-compose.yaml</code> file keeps the
+  configuration repeatable. Create the file shown below in your project folder, then start
+  the container with one command.
+</p>
+
+<pre><code>services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: sqlserver2025
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Your_Strong_Password123!"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+
+volumes:
+  sqlserver_data:
+</code></pre>
+
+<pre><code>docker compose up -d
+</code></pre>
+
+<p>Wait a few seconds for the engine to become ready, then verify it is running:</p>
+
+<pre><code>docker exec sqlserver2025 /opt/mssql-tools18/bin/sqlcmd ^
+  -S localhost -U sa -P "Your_Strong_Password123!" -C -Q "SELECT 1"
+</code></pre>
+
+<hr>
+
+<h2>Step 3 — Create the Database and Table</h2>
+
+<p>Create the <strong>TodosDb</strong> database and the <strong>dbo.Todos</strong> table, then insert sample rows:</p>
+
+<pre><code>-- Create the database
+docker exec sqlserver2025 /opt/mssql-tools18/bin/sqlcmd ^
+  -S localhost -U sa -P "Your_Strong_Password123!" -C ^
+  -Q "CREATE DATABASE TodosDb;"
+
+-- Create the table and seed data
+docker exec sqlserver2025 /opt/mssql-tools18/bin/sqlcmd ^
+  -S localhost -U sa -P "Your_Strong_Password123!" -C -d TodosDb ^
+  -Q "CREATE TABLE dbo.Todos (
+        Id        INT           PRIMARY KEY IDENTITY(1,1),
+        Title     NVARCHAR(200) NOT NULL,
+        Completed BIT           NOT NULL DEFAULT 0
+      );
+      INSERT INTO dbo.Todos (Title, Completed) VALUES
+        ('Buy groceries',   0),
+        ('Write unit tests', 0),
+        ('Deploy to Azure',  1);"
+</code></pre>
+
+<p>
+  If you prefer a SQL client (SSMS, Azure Data Studio, or DataGrip), open a connection to
+  <code>localhost,1433</code> with user <code>sa</code> and run the script directly.
+</p>
+
+<hr>
+
+<h2>Step 4 — Initialize the DAB Configuration</h2>
+
+<p>
+  Navigate to your project folder and run <code>dab init</code>. The command creates a
+  <code>dab-config.json</code> file that DAB reads at startup.
+</p>
+
+<pre><code>dab init --database-type "mssql" ^
+         --host-mode "Development" ^
+         --connection-string "Server=localhost,1433;Database=TodosDb;User Id=sa;Password=Your_Strong_Password123!;TrustServerCertificate=true;Encrypt=true;"
+</code></pre>
+
+<p>
+  <strong>--host-mode Development</strong> enables the Swagger UI and relaxed error messages.
+  Use <strong>Production</strong> when deploying to a real environment.
+</p>
+
+<hr>
+
+<h2>Step 5 — Add the Todo Entity</h2>
+
+<p>
+  Register the <code>dbo.Todos</code> table as a DAB entity named <strong>Todo</strong> and
+  allow all operations without authentication (suitable for a local demo):
+</p>
+
+<pre><code>dab add Todo --source "dbo.Todos" --permissions "anonymous:*"
+</code></pre>
+
+<p>
+  The <code>anonymous:*</code> permission grants create, read, update, and delete to any caller.
+  For a production setup, replace <code>anonymous</code> with a named role and restrict the
+  allowed actions accordingly.
+</p>
+
+<hr>
+
+<h2>Step 6 — Start DAB</h2>
+
+<pre><code>dab start
+</code></pre>
+
+<p>Expected output:</p>
+
+<pre><code>Successfully completed runtime initialization.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5000
+</code></pre>
+
+<p>DAB is now running and your API is live.</p>
+
+<hr>
+
+<h2>Step 7 — Test the API</h2>
+
+<h3>REST — List All Todos</h3>
+
+<p>Open your browser or use <code>curl</code>:</p>
+
+<pre><code>GET http://localhost:5000/api/Todo
+</code></pre>
+
+<p>Response:</p>
+
+<pre><code>{
+  "value": [
+    { "Id": 1, "Title": "Buy groceries",    "Completed": false },
+    { "Id": 2, "Title": "Write unit tests",  "Completed": false },
+    { "Id": 3, "Title": "Deploy to Azure",   "Completed": true  }
+  ]
+}
+</code></pre>
+
+<h3>REST — Create a New Todo</h3>
+
+<pre><code>POST http://localhost:5000/api/Todo
+Content-Type: application/json
+
+{
+  "Title": "Review pull request",
+  "Completed": false
+}
+</code></pre>
+
+<h3>REST — Update a Todo</h3>
+
+<pre><code>PATCH http://localhost:5000/api/Todo/Id/2
+Content-Type: application/json
+
+{ "Completed": true }
+</code></pre>
+
+<h3>REST — Delete a Todo</h3>
+
+<pre><code>DELETE http://localhost:5000/api/Todo/Id/4
+</code></pre>
+
+<h3>GraphQL — Query</h3>
+
+<pre><code>POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": "{ todos { items { Id Title Completed } } }"
+}
+</code></pre>
+
+<h3>Swagger UI</h3>
+
+<p>
+  Browse the interactive documentation at
+  <a href="http://localhost:5000/swagger/index.html">http://localhost:5000/swagger/index.html</a>
+  to explore and test every endpoint without writing any client code.
+</p>
+
+<hr>
+
+<h2>How the Routing Works</h2>
+
+<p>DAB follows a predictable URL pattern for REST:</p>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead>
+    <tr>
+      <th>HTTP Method</th>
+      <th>URL</th>
+      <th>Operation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>GET</td>
+      <td>/api/Todo</td>
+      <td>List all rows</td>
+    </tr>
+    <tr>
+      <td>GET</td>
+      <td>/api/Todo/Id/1</td>
+      <td>Get one row by primary key</td>
+    </tr>
+    <tr>
+      <td>POST</td>
+      <td>/api/Todo</td>
+      <td>Insert a new row</td>
+    </tr>
+    <tr>
+      <td>PUT</td>
+      <td>/api/Todo/Id/1</td>
+      <td>Replace a row</td>
+    </tr>
+    <tr>
+      <td>PATCH</td>
+      <td>/api/Todo/Id/1</td>
+      <td>Update specific fields</td>
+    </tr>
+    <tr>
+      <td>DELETE</td>
+      <td>/api/Todo/Id/1</td>
+      <td>Delete a row</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>Full Example — dab-config.Development.json</h2>
+
+<p>
+  This is the complete DAB configuration file generated for the <strong>TodosDb</strong> project.
+  It includes the data source connection string, REST/GraphQL/MCP runtime settings, CORS, host
+  mode, and the Todo entity definition.
+</p>
+
+<pre><code>{
+  "$schema": "https://github.com/Azure/data-api-builder/releases/download/v1.7.93/dab.draft.schema.json",
+  "data-source": {
+    "database-type": "mssql",
+    "connection-string": "Server=localhost,1433;Database=TodosDb;User Id=sa;Password=Your_Strong_Password123!;TrustServerCertificate=true;Encrypt=true;",
+    "options": {
+      "set-session-context": false
+    }
+  },
+  "runtime": {
+    "rest": {
+      "enabled": true,
+      "path": "/api",
+      "request-body-strict": true
+    },
+    "graphql": {
+      "enabled": true,
+      "path": "/graphql",
+      "allow-introspection": true
+    },
+    "mcp": {
+      "enabled": true,
+      "path": "/mcp"
+    },
+    "host": {
+      "cors": {
+        "origins": [],
+        "allow-credentials": false
+      },
+      "authentication": {
+        "provider": "AppService"
+      },
+      "mode": "development"
+    }
+  },
+  "entities": {
+    "Todo": {
+      "source": {
+        "object": "dbo.Todos",
+        "type": "table"
+      },
+      "graphql": {
+        "enabled": true,
+        "type": {
+          "singular": "Todo",
+          "plural": "Todos"
+        }
+      },
+      "rest": {
+        "enabled": true
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            {
+              "action": "*"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
+</code></pre>
+
+<hr>
+
+<h2>Key Concepts Summary</h2>
+
+<ul>
+  <li>
+    <strong>dab init</strong> — creates <code>dab-config.json</code> with the database type,
+    connection string, and host mode.
+  </li>
+  <li>
+    <strong>dab add &lt;EntityName&gt;</strong> — registers a table or view as an API entity.
+    The entity name becomes the URL segment (<code>/api/Todo</code>).
+  </li>
+  <li>
+    <strong>permissions</strong> — controls who can call which operations. Roles map to Azure
+    Static Web Apps or Entra ID identities in production; <code>anonymous</code> skips
+    authentication entirely.
+  </li>
+  <li>
+    <strong>host-mode Development</strong> — exposes Swagger UI, verbose error messages, and
+    allows unauthenticated introspection. Switch to <code>Production</code> before deploying.
+  </li>
+  <li>
+    <strong>MCP endpoint</strong> (<code>/mcp</code>) — Model Context Protocol support, allowing
+    AI agents and tools to query the API schema and data automatically.
+  </li>
+</ul>
+
+<hr>
+
+<h2>Reference</h2>
+
+<p>
+  <a href="https://learn.microsoft.com/en-us/azure/data-api-builder/quickstart/basic-sql?tabs=mssql%2Crest">
+    Microsoft Learn — Quickstart: Use Data API builder with SQL
+  </a>
+</p>
+
+</body>
+</html>
