@@ -402,11 +402,347 @@ Content-Type: application/json
 
 <hr>
 
+<h2>Running DAB and SQL Server Together with Docker Compose</h2>
+
+<p>
+  Running DAB locally with the CLI is fine during development, but for a reproducible,
+  shareable setup — or for a staging environment — Docker Compose is the right tool.
+  It lets you declare both SQL Server and DAB as services in a single YAML file, wire them
+  together in an isolated network, and start the whole stack with one command.
+</p>
+
+<h3>Why <code>localhost</code> Breaks Inside Docker</h3>
+
+<p>
+  When DAB runs as a Docker container, <code>localhost</code> inside that container refers
+  to the container itself — not to your host machine or to the SQL Server container. This
+  is the most common reason DAB fails to connect when moved to Docker: a config that works
+  perfectly on the host breaks the moment it is containerised.
+</p>
+
+<p>
+  Docker Compose automatically creates a shared network and assigns each service a DNS name
+  equal to the service name defined in <code>docker-compose.yaml</code>. If the SQL Server
+  service is called <code>sqlserver</code>, then the correct hostname for the connection
+  string is <code>sqlserver</code>.
+</p>
+
+<h3>Using <code>@env()</code> to Inject the Connection String</h3>
+
+<p>
+  Hardcoding a different connection string for Docker means the config breaks locally.
+  DAB solves this cleanly with the <code>@env('VARIABLE_NAME')</code> syntax: anywhere a
+  string value appears in <code>dab-config.json</code>, you can replace it with an env-var
+  reference and DAB will substitute the actual value at startup.
+</p>
+
+<p>
+  Change the <code>connection-string</code> field to:
+</p>
+
+<pre><code>"connection-string": "@env('SQL_CONNECTION_STRING')"
+</code></pre>
+
+<p>
+  Now the same config file works in every environment. You supply a different value for
+  <code>SQL_CONNECTION_STRING</code> depending on where you run it:
+</p>
+
+<ul>
+  <li><strong>Local CLI:</strong> set the variable in your shell before calling <code>dab start</code></li>
+  <li><strong>Docker Compose:</strong> set it under the <code>environment:</code> key of the DAB service</li>
+  <li><strong>Azure Container Apps / App Service:</strong> set it as an application setting</li>
+</ul>
+
+<p>PowerShell (local):</p>
+<pre><code>$env:SQL_CONNECTION_STRING = "Server=localhost,1433;Database=TodosDb;User Id=sa;Password=Your_Strong_Password123!;TrustServerCertificate=true;Encrypt=true;"
+dab start
+</code></pre>
+
+<p>Bash / Linux (local):</p>
+<pre><code>export SQL_CONNECTION_STRING="Server=localhost,1433;Database=TodosDb;User Id=sa;Password=Your_Strong_Password123!;TrustServerCertificate=true;Encrypt=true;"
+dab start
+</code></pre>
+
+<hr>
+
+<h3>The Complete <code>docker-compose.yaml</code></h3>
+
+<p>
+  The file below declares two services. SQL Server 2025 starts first; DAB waits until the
+  database port is accepting connections before it starts, then receives its connection string
+  through an environment variable that points to the SQL Server container by service name.
+</p>
+
+<pre><code>services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: sqlserver2025
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Your_Strong_Password123!"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/1433' 2>/dev/null &amp;&amp; echo ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  dab:
+    image: mcr.microsoft.com/azure-databases/data-api-builder:latest
+    container_name: dab
+    ports:
+      - "5000:5000"
+    environment:
+      - ASPNETCORE_URLS=http://+:5000
+      - SQL_CONNECTION_STRING=Server=sqlserver,1433;Database=TodosDb;User Id=sa;Password=Your_Strong_Password123!;TrustServerCertificate=true;Encrypt=true;
+    volumes:
+      - ./dab-config.Development.json:/App/dab-config.json
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    restart: on-failure
+
+volumes:
+  sqlserver_data:
+</code></pre>
+
+<p>Notable points in this file:</p>
+
+<ul>
+  <li>
+    <strong>healthcheck with TCP probe</strong> — instead of calling <code>sqlcmd</code>
+    (whose path differs between SQL Server versions), a lightweight Bash TCP redirect
+    (<code>&lt;/dev/tcp/localhost/1433</code>) checks whether the port is open.
+    This works regardless of the SQL Server version or tool installation.
+  </li>
+  <li>
+    <strong><code>depends_on: condition: service_healthy</code></strong> — DAB will not start
+    until the SQL Server healthcheck passes. Without this, DAB often crashes on startup
+    because it tries to connect before SQL Server is ready.
+  </li>
+  <li>
+    <strong><code>Server=sqlserver,1433</code></strong> — the hostname is <code>sqlserver</code>,
+    the Docker Compose service name. Using <code>localhost</code> here would fail.
+  </li>
+  <li>
+    <strong><code>restart: on-failure</code></strong> — if DAB does start before SQL Server
+    despite the healthcheck (e.g. on a slow machine), it will automatically retry.
+  </li>
+  <li>
+    <strong>volume mount</strong> — <code>./dab-config.Development.json:/App/dab-config.json</code>
+    maps the local config file into the container at the path DAB expects.
+  </li>
+</ul>
+
+<hr>
+
+<h3>The Complete <code>dab-config.Development.json</code></h3>
+
+<p>
+  This is the final configuration file with the <code>@env()</code> substitution applied.
+  The connection string is no longer hardcoded; it is resolved from the environment at runtime.
+</p>
+
+<pre><code>{
+  "$schema": "https://github.com/Azure/data-api-builder/releases/download/v1.7.93/dab.draft.schema.json",
+  "data-source": {
+    "database-type": "mssql",
+    "connection-string": "@env('SQL_CONNECTION_STRING')",
+    "options": {
+      "set-session-context": false
+    }
+  },
+  "runtime": {
+    "rest": {
+      "enabled": true,
+      "path": "/api",
+      "request-body-strict": true
+    },
+    "graphql": {
+      "enabled": true,
+      "path": "/graphql",
+      "allow-introspection": true
+    },
+    "mcp": {
+      "enabled": true,
+      "path": "/mcp"
+    },
+    "host": {
+      "cors": {
+        "origins": [],
+        "allow-credentials": false
+      },
+      "authentication": {
+        "provider": "AppService"
+      },
+      "mode": "development"
+    }
+  },
+  "entities": {
+    "Todo": {
+      "source": {
+        "object": "dbo.Todos",
+        "type": "table"
+      },
+      "graphql": {
+        "enabled": true,
+        "type": {
+          "singular": "Todo",
+          "plural": "Todos"
+        }
+      },
+      "rest": {
+        "enabled": true
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            { "action": "*" }
+          ]
+        }
+      ]
+    }
+  }
+}
+</code></pre>
+
+<hr>
+
+<h3>Starting the Stack</h3>
+
+<pre><code>docker compose up -d
+</code></pre>
+
+<p>
+  Docker pulls the images (first run only), creates the shared network, starts SQL Server,
+  waits for the TCP healthcheck to pass, then starts DAB. After about 30–40 seconds on a
+  typical machine, DAB is ready at <code>http://localhost:5000</code>.
+</p>
+
+<p>Check both containers are running:</p>
+
+<pre><code>docker compose ps
+</code></pre>
+
+<p>Follow DAB logs in real time:</p>
+
+<pre><code>docker compose logs -f dab
+</code></pre>
+
+<p>
+  Look for <code>Successfully completed runtime initialization</code> and
+  <code>Now listening on: http://[::]:5000</code> to confirm a successful startup.
+</p>
+
+<p>Tear the stack down (data is preserved in the named volume):</p>
+
+<pre><code>docker compose down
+</code></pre>
+
+<p>Tear down and delete the SQL Server data volume too:</p>
+
+<pre><code>docker compose down -v
+</code></pre>
+
+<hr>
+
+<h3>Using a <code>.env</code> File to Avoid Secrets in YAML</h3>
+
+<p>
+  Putting a password directly in <code>docker-compose.yaml</code> is convenient for demos
+  but should be avoided in shared or version-controlled projects. Docker Compose reads a
+  <code>.env</code> file in the same directory automatically.
+</p>
+
+<p>Create <code>.env</code>:</p>
+
+<pre><code>SQL_CONNECTION_STRING=Server=sqlserver,1433;Database=TodosDb;User Id=sa;Password=Your_Strong_Password123!;TrustServerCertificate=true;Encrypt=true;
+MSSQL_SA_PASSWORD=Your_Strong_Password123!
+</code></pre>
+
+<p>Update <code>docker-compose.yaml</code> to reference the variable:</p>
+
+<pre><code>environment:
+  ACCEPT_EULA: "Y"
+  MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
+</code></pre>
+
+<p>
+  Add <code>.env</code> to <code>.gitignore</code> so the password is never committed to
+  source control.
+</p>
+
+<hr>
+
+<h2>How All the Pieces Fit Together</h2>
+
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>File / Tool</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Database</td>
+      <td>SQL Server 2025 container</td>
+      <td>Stores the <code>dbo.Todos</code> table</td>
+    </tr>
+    <tr>
+      <td>API runtime</td>
+      <td>DAB container</td>
+      <td>Exposes REST, GraphQL, and MCP endpoints</td>
+    </tr>
+    <tr>
+      <td>Config</td>
+      <td><code>dab-config.Development.json</code></td>
+      <td>Declares entities, permissions, and runtime settings</td>
+    </tr>
+    <tr>
+      <td>Secrets</td>
+      <td><code>.env</code> / environment variable</td>
+      <td>Supplies connection string without hardcoding it</td>
+    </tr>
+    <tr>
+      <td>Orchestration</td>
+      <td><code>docker-compose.yaml</code></td>
+      <td>Starts both containers, sets networking, health checks</td>
+    </tr>
+    <tr>
+      <td>CLI (dev only)</td>
+      <td><code>dab init</code> / <code>dab add</code></td>
+      <td>Generates the config file during initial setup</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
 <h2>Reference</h2>
 
 <p>
   <a href="https://learn.microsoft.com/en-us/azure/data-api-builder/quickstart/basic-sql?tabs=mssql%2Crest">
     Microsoft Learn — Quickstart: Use Data API builder with SQL
+  </a>
+</p>
+
+<p>
+  <a href="https://learn.microsoft.com/en-us/azure/data-api-builder/configuration-file">
+    Microsoft Learn — DAB Configuration File Reference
+  </a>
+</p>
+
+<p>
+  <a href="https://learn.microsoft.com/en-us/azure/data-api-builder/how-to-run-container">
+    Microsoft Learn — Run Data API builder in a Docker container
   </a>
 </p>
 
