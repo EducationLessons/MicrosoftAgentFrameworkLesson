@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lesson 16 — Durable Agent Pipelines with Microsoft.Agents.AI.DurableTask</title>
+</head>
+<body>
+
+<h1>Lesson 16 — Durable Agent Pipelines with Microsoft.Agents.AI.DurableTask</h1>
+
+<p>
+  A multi-agent pipeline is only as reliable as the infrastructure running it. If the
+  process crashes between two agent steps, all intermediate output is lost and the whole
+  run must restart from scratch. <strong>Durable workflows</strong> fix this by persisting
+  each step's result to an external store before advancing to the next step.
+</p>
+<p>
+  The Microsoft Agent Framework exposes this capability through the
+  <code>Microsoft.Agents.AI.DurableTask</code> package, which integrates with the
+  open-source <em>Durable Task Framework</em> and the
+  <em>Azure Durable Task Scheduler (DTS)</em>.
+</p>
+
+<h2>Scenario — Travel Planning Pipeline</h2>
+
+<p>Three specialized agents run sequentially. Each agent's output becomes the next agent's input, and every step is checkpointed by DTS:</p>
+
+<pre><code>TravelAdvisor → ItineraryPlanner → BudgetEstimator</code></pre>
+
+<ul>
+  <li><strong>TravelAdvisor</strong> — recommends one destination based on the user's preferences.</li>
+  <li><strong>ItineraryPlanner</strong> — creates a short 3-day itinerary for that destination.</li>
+  <li><strong>BudgetEstimator</strong> — estimates the total trip cost with a brief breakdown.</li>
+</ul>
+
+<h2>Key Concepts</h2>
+
+<h3>1. WorkflowBuilder</h3>
+<p>
+  The agent graph is built with <code>WorkflowBuilder</code>. Call
+  <code>.WithName()</code> and <code>.WithDescription()</code> so DTS can register the
+  workflow under a stable identity:
+</p>
+
+<pre><code>Workflow travelPipeline = new WorkflowBuilder(advisor)
+    .WithName("TravelPlanning")
+    .WithDescription("Plan a trip: recommend destination, build itinerary, estimate budget")
+    .AddEdge(advisor, planner)
+    .AddEdge(planner, budget)
+    .Build();</code></pre>
+
+<h3>2. IHost + ConfigureDurableWorkflows</h3>
+<p>
+  Durable workflows need a worker process (which polls DTS for orchestration tasks) and a
+  client (which submits new runs). Both are wired up through the standard
+  <code>Microsoft.Extensions.Hosting</code> pipeline using the
+  <code>ConfigureDurableWorkflows</code> extension method from
+  <code>Microsoft.Agents.AI.DurableTask</code>:
+</p>
+
+<pre><code>IHost host = Host.CreateDefaultBuilder(Array.Empty&lt;string&gt;())
+    .ConfigureServices(services =&gt;
+    {
+        services.ConfigureDurableWorkflows(
+            workflowOptions =&gt; workflowOptions.AddWorkflow(travelPipeline),
+            workerBuilder: builder =&gt; builder.UseDurableTaskScheduler(dtsConnectionString),
+            clientBuilder: builder =&gt; builder.UseDurableTaskScheduler(dtsConnectionString));
+    })
+    .Build();</code></pre>
+
+<p>
+  <code>UseDurableTaskScheduler</code> is an extension from
+  <code>Microsoft.DurableTask.Client.AzureManaged</code> (client side) and
+  <code>Microsoft.DurableTask.Worker.AzureManaged</code> (worker side). It accepts a
+  connection string in the format:
+</p>
+
+<pre><code>Endpoint=http://localhost:8080;TaskHub=default;Authentication=None</code></pre>
+
+<p>
+  For local development you can run DTS in Docker. For production, substitute the Azure
+  DTS endpoint and use <code>Authentication=ManagedIdentity</code> or
+  <code>Authentication=DefaultAzureCredential</code>.
+</p>
+
+<h3>3. Submitting a Run</h3>
+<p>
+  After starting the host, resolve <code>IWorkflowClient</code> from DI and call
+  <code>RunAsync</code> with the workflow definition and a typed input record:
+</p>
+
+<pre><code>IWorkflowClient workflowClient =
+    host.Services.GetRequiredService&lt;IWorkflowClient&gt;();
+
+TravelRequest request = new("warm climate, beach, 3 days, budget traveler");
+
+IAwaitableWorkflowRun run =
+    (IAwaitableWorkflowRun)await workflowClient.RunAsync(travelPipeline, request);</code></pre>
+
+<p>
+  <code>TravelRequest</code> is a plain C# record that carries the user's preferences. It is
+  serialized to JSON by DTS and passed as the workflow's initial input.
+</p>
+
+<pre><code>public record TravelRequest(string Preferences);</code></pre>
+
+<h3>4. Awaiting Completion</h3>
+<p>
+  <code>RunAsync</code> returns an <code>IWorkflowRun</code>. Cast it to
+  <code>IAwaitableWorkflowRun</code> to get access to <code>WaitForCompletionAsync&lt;T&gt;</code>,
+  which blocks until all agents have finished and returns the final agent's output:
+</p>
+
+<pre><code>Console.WriteLine($"Workflow run id: {run.RunId}");
+
+string? result = await run.WaitForCompletionAsync&lt;string&gt;();
+Console.WriteLine($"\nWorkflow completed:\n{result}");</code></pre>
+
+<h3>5. Graceful Shutdown</h3>
+<p>
+  Always stop the host in a <code>finally</code> block so that the worker's background
+  polling loop is cleanly terminated:
+</p>
+
+<pre><code>await host.StartAsync();
+try
+{
+    // ... submit and await the run ...
+}
+finally
+{
+    await host.StopAsync();
+}</code></pre>
+
+<h2>Required NuGet Packages</h2>
+
+<pre><code>&lt;PackageReference Include="Microsoft.Agents.AI" Version="1.5.0" /&gt;
+&lt;PackageReference Include="Microsoft.Agents.AI.Workflows" Version="1.5.0" /&gt;
+&lt;PackageReference Include="Microsoft.Agents.AI.DurableTask" Version="1.5.0-preview.*" /&gt;
+&lt;PackageReference Include="Microsoft.DurableTask.Client.AzureManaged" Version="*-*" /&gt;
+&lt;PackageReference Include="Microsoft.DurableTask.Worker.AzureManaged" Version="*-*" /&gt;
+&lt;PackageReference Include="Microsoft.Extensions.Hosting" Version="*" /&gt;
+&lt;PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.5.2" /&gt;</code></pre>
+
+<h2>Running the Demo Locally</h2>
+
+<ol>
+  <li>Start DTS locally with Docker:
+    <pre><code>docker run -p 8080:8080 mcr.microsoft.com/durable-task-scheduler:latest</code></pre>
+  </li>
+  <li>Set the required environment variable:
+    <pre><code>$env:OPEN_AI_KEY = "sk-..."</code></pre>
+  </li>
+  <li>Optionally override the DTS endpoint:
+    <pre><code>$env:DURABLE_TASK_SCHEDULER_CONNECTION_STRING = "Endpoint=http://localhost:8080;TaskHub=default;Authentication=None"</code></pre>
+  </li>
+  <li>Run the project:
+    <pre><code>dotnet run</code></pre>
+  </li>
+</ol>
+
+<p>Expected console output (truncated):</p>
+
+<pre><code>--- Durable Travel Pipeline ---
+Starting durable workflow for: 'warm climate, beach, 3 days, budget traveler'...
+
+Workflow run id: abc123-...
+
+Workflow completed:
+Flight: ~$350, Hotel (3 nights): ~$240, Food &amp; activities: ~$120
+Total estimated cost: ~$710</code></pre>
+
+<h2>Full Example</h2>
+
+<pre><code>// AgentsInWorkflowsDemo.cs
+// Demonstrates Microsoft Agent Framework — Agents in Workflows.
+//
+// Scenario: Travel Planning Pipeline
+// 1. TravelAdvisorAgent   — suggests a destination based on user preferences.
+// 2. ItineraryAgent       — creates a 3-day itinerary for that destination.
+// 3. BudgetEstimatorAgent — estimates the total trip cost.
+//
+// Demo 1: In-process streaming execution.
+// Demo 2: Durable execution via Microsoft.Agents.AI.DurableTask + DTS.
+
+using Microsoft.Agents.AI;
+using Microsoft.Agents.AI.DurableTask;
+using Microsoft.Agents.AI.DurableTask.Workflows;
+using Microsoft.Agents.AI.Workflows;
+using Microsoft.DurableTask.Client.AzureManaged;
+using Microsoft.DurableTask.Worker.AzureManaged;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using OpenAI;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Agents;
+
+/// &lt;summary&gt;Travel preferences submitted to the durable workflow.&lt;/summary&gt;
+public record TravelRequest(string Preferences);
+
+/// &lt;summary&gt;
+/// Demonstrates ChatClientAgent instances wired together in a WorkflowBuilder pipeline.
+/// Uses a travel-planning domain to show sequential agent topologies,
+/// both in-process (Demo 1) and durable (Demo 2).
+/// &lt;/summary&gt;
+public static class AgentsInWorkflowsDemo
+{
+    public static async Task RunAsync()
+    {
+        var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
+                     ?? throw new InvalidOperationException(
+                         "Set the OPEN_AI_KEY environment variable before running.");
+
+        IChatClient chatClient = new OpenAIClient(apiKey)
+            .GetChatClient("gpt-4o-mini")
+            .AsIChatClient();
+
+        Console.WriteLine("====== Agents in Workflows — Travel Planning Pipeline ======\n");
+
+        // await Demo1_LinearPipelineAsync(chatClient);
+        await Demo2_DurablePipelineAsync(chatClient);
+    }
+
+    // ──────────────────────────────────────────────────────────
+    // Demo 1 — Linear Agent Pipeline
+    // TravelAdvisor → Itinerary → BudgetEstimator
+    // ──────────────────────────────────────────────────────────
+    private static async Task Demo1_LinearPipelineAsync(IChatClient chatClient)
+    {
+        Console.WriteLine("--- Demo 1: Linear Travel Pipeline ---");
+        Console.WriteLine("Input: warm climate, beach, 3 days, budget traveler\n");
+
+        var advisor = chatClient.AsAIAgent(
+            name: "TravelAdvisor",
+            instructions: "You are a travel advisor. Given travel preferences, recommend "
+                + "one destination and explain it in 1-2 sentences. Only output the recommendation.");
+
+        var planner = chatClient.AsAIAgent(
+            name: "ItineraryPlanner",
+            instructions: "You are a travel planner. Given a destination recommendation, "
+                + "create a short 3-day itinerary (one activity per day). Keep it concise.");
+
+        var budget = chatClient.AsAIAgent(
+            name: "BudgetEstimator",
+            instructions: "You are a budget analyst. Given a 3-day travel itinerary, "
+                + "estimate the total cost in USD with a short breakdown (flight, hotel, food). "
+                + "Output 2-3 lines only.");
+
+        var workflow = new WorkflowBuilder(advisor)
+            .AddEdge(advisor, planner)
+            .AddEdge(planner, budget)
+            .Build();
+
+        await using var run = await InProcessExecution.RunStreamingAsync(
+            workflow,
+            new ChatMessage(ChatRole.User, "warm climate, beach, 3 days, budget traveler"));
+
+        await run.TrySendMessageAsync(new TurnToken(emitEvents: true));
+
+        string currentAgent = "";
+        await foreach (var evt in run.WatchStreamAsync())
+        {
+            if (evt is AgentResponseUpdateEvent update)
+            {
+                if (update.ExecutorId != currentAgent)
+                {
+                    if (currentAgent != "") Console.WriteLine("\n");
+                    currentAgent = update.ExecutorId;
+                    Console.Write($"[{currentAgent}] ");
+                }
+                Console.Write(update.Data);
+            }
+        }
+
+        Console.WriteLine("\n");
+    }
+
+    // ──────────────────────────────────────────────────────────
+    // Demo 2 — Durable Travel Pipeline
+    // Same graph hosted via Microsoft.Agents.AI.DurableTask.
+    // Requires a running Durable Task Scheduler (DTS) reachable
+    // at DURABLE_TASK_SCHEDULER_CONNECTION_STRING (or localhost:8080).
+    // ──────────────────────────────────────────────────────────
+    private static async Task Demo2_DurablePipelineAsync(IChatClient chatClient)
+    {
+        Console.WriteLine("--- Demo 2: Durable Travel Pipeline ---");
+
+        string dtsConnectionString =
+            Environment.GetEnvironmentVariable("DURABLE_TASK_SCHEDULER_CONNECTION_STRING")
+            ?? "Endpoint=http://localhost:8080;TaskHub=default;Authentication=None";
+
+        var advisor = chatClient.AsAIAgent(
+            name: "TravelAdvisor",
+            instructions: "You are a travel advisor. Given travel preferences, recommend "
+                          + "one destination and explain it in 1-2 sentences. Only output the recommendation.");
+
+        var planner = chatClient.AsAIAgent(
+            name: "ItineraryPlanner",
+            instructions: "You are a travel planner. Given a destination recommendation, "
+                          + "create a short 3-day itinerary (one activity per day). Keep it concise.");
+
+        var budget = chatClient.AsAIAgent(
+            name: "BudgetEstimator",
+            instructions: "You are a budget analyst. Given a 3-day travel itinerary, "
+                          + "estimate the total cost in USD with a short breakdown (flight, hotel, food). "
+                          + "Output 2-3 lines only.");
+
+        Workflow travelPipeline = new WorkflowBuilder(advisor)
+            .WithName("TravelPlanning")
+            .WithDescription("Plan a trip: recommend destination, build itinerary, estimate budget")
+            .AddEdge(advisor, planner)
+            .AddEdge(planner, budget)
+            .Build();
+
+        IHost host = Host.CreateDefaultBuilder(Array.Empty&lt;string&gt;())
+            .ConfigureServices(services =&gt;
+            {
+                services.ConfigureDurableWorkflows(
+                    workflowOptions =&gt; workflowOptions.AddWorkflow(travelPipeline),
+                    workerBuilder: builder =&gt; builder.UseDurableTaskScheduler(dtsConnectionString),
+                    clientBuilder: builder =&gt; builder.UseDurableTaskScheduler(dtsConnectionString));
+            })
+            .Build();
+
+        await host.StartAsync();
+        try
+        {
+            IWorkflowClient workflowClient =
+                host.Services.GetRequiredService&lt;IWorkflowClient&gt;();
+
+            TravelRequest request = new("warm climate, beach, 3 days, budget traveler");
+            Console.WriteLine($"Starting durable workflow for: '{request.Preferences}'...\n");
+
+            IAwaitableWorkflowRun run =
+                (IAwaitableWorkflowRun)await workflowClient.RunAsync(travelPipeline, request);
+
+            Console.WriteLine($"Workflow run id: {run.RunId}");
+
+            string? result = await run.WaitForCompletionAsync&lt;string&gt;();
+            Console.WriteLine($"\nWorkflow completed:\n{result}");
+        }
+        finally
+        {
+            await host.StopAsync();
+        }
+
+        Console.WriteLine("\n");
+    }
+}
+</code></pre>
+
+<h2>References</h2>
+<ul>
+  <li><a href="https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-task-scheduler/durable-task-scheduler">Azure Durable Task Scheduler documentation</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.hosting.ihost">IHost — Microsoft.Extensions.Hosting</a></li>
+  <li><a href="https://github.com/microsoft/durabletask-dotnet">Durable Task Framework for .NET (GitHub)</a></li>
+</ul>
+
+</body>
+</html>
