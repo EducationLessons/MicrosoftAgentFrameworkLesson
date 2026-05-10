@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vector Search with EF Core and SQL Server 2025: A Practical Guide</title>
+</head>
+<body>
+
+<h1>Vector Search with EF Core and SQL Server 2025: A Practical Guide</h1>
+
+<p><strong>Author's note:</strong> SQL Server 2025 introduces a first-class <code>vector</code> data type and a family of vector functions. EF Core 10 added native LINQ translation for these features; EF Core 11 extends support to approximate search using vector indexes. This article walks through both, with runnable C# examples.</p>
+
+<h2>Table of contents</h2>
+<ol>
+  <li><a href="#why">Why vector search matters</a></li>
+  <li><a href="#whats-new">What's new in SQL Server 2025</a></li>
+  <li><a href="#prereqs">Prerequisites</a></li>
+  <li><a href="#model">Defining a vector property in your EF model</a></li>
+  <li><a href="#insert">Generating embeddings and inserting them</a></li>
+  <li><a href="#exact">Exact search with <code>VECTOR_DISTANCE()</code></a></li>
+  <li><a href="#index">Creating a vector index</a></li>
+  <li><a href="#approx">Approximate search with <code>VECTOR_SEARCH()</code></a></li>
+  <li><a href="#hybrid">Hybrid search (vector + full-text)</a></li>
+  <li><a href="#tsql">Pure T-SQL reference</a></li>
+  <li><a href="#tips">Performance and design tips</a></li>
+</ol>
+
+<h2 id="why">1. Why vector search matters</h2>
+<p>Modern AI workloads &mdash; semantic search, recommendation systems, retrieval-augmented generation (RAG) &mdash; depend on representing text, images, or audio as dense numeric arrays called <em>embeddings</em>. Two embeddings that are <em>close</em> in vector space represent <em>similar</em> meaning. Until recently, storing those embeddings in SQL Server required JSON columns, custom UDFs, or a separate vector database. SQL Server 2025 removes that friction: vectors are now a first-class column type, with built-in distance functions and (in preview) approximate indexes.</p>
+
+<h2 id="whats-new">2. What's new in SQL Server 2025</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr><th>Feature</th><th>Description</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>VECTOR(n)</code> data type</td><td>Stores a fixed-dimension array of <code>float32</code> (or <code>float16</code> for half-precision). Up to 1998 dimensions for float32, up to 3996 for float16.</td><td>GA</td></tr>
+    <tr><td><code>VECTOR_DISTANCE</code></td><td>Computes the exact distance between two vectors using <code>cosine</code>, <code>euclidean</code>, or <code>dot</code> metrics.</td><td>GA</td></tr>
+    <tr><td><code>VECTOR_NORM</code></td><td>Returns the magnitude (length) of a vector.</td><td>GA</td></tr>
+    <tr><td><code>VECTOR_NORMALIZE</code></td><td>Returns a unit-length vector.</td><td>GA</td></tr>
+    <tr><td><code>VECTORPROPERTY</code></td><td>Returns metadata for a vector (e.g. dimensions, base type).</td><td>GA</td></tr>
+    <tr><td><code>CREATE VECTOR INDEX</code></td><td>Builds an approximate nearest-neighbor index on a vector column.</td><td>Preview</td></tr>
+    <tr><td><code>VECTOR_SEARCH</code></td><td>Table-valued function that performs approximate nearest-neighbor search using a vector index.</td><td>Preview</td></tr>
+  </tbody>
+</table>
+
+<blockquote><strong>Preview features.</strong> <code>CREATE VECTOR INDEX</code> and <code>VECTOR_SEARCH</code> are in preview and require enabling <code>PREVIEW_FEATURES</code> at the database scope. APIs may change.</blockquote>
+
+<h2 id="prereqs">3. Prerequisites</h2>
+<ul>
+  <li>SQL Server 2025 (17.x) or Azure SQL Database</li>
+  <li>.NET 10 (or later)</li>
+  <li>EF Core 10 for exact search; EF Core 11 for vector indexes &amp; approximate search</li>
+  <li>An embedding generator &mdash; for example <code>Microsoft.Extensions.AI</code> wrapping Azure OpenAI, OpenAI, or a local model</li>
+</ul>
+
+<h3>NuGet packages</h3>
+<pre><code>dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 11.*
+dotnet add package Microsoft.Extensions.AI
+dotnet add package Microsoft.Extensions.AI.OpenAI</code></pre>
+
+<h2 id="model">4. Defining a vector property in your EF model</h2>
+<p>Add a property of type <code>SqlVector&lt;float&gt;</code> to your entity. The dimension count must match what your embedding model produces (for example, 1536 for <code>text-embedding-ada-002</code>, 3072 for <code>text-embedding-3-large</code>).</p>
+
+<h3>Using Data Annotations</h3>
+<pre><code>using Microsoft.Data.SqlTypes;
+using System.ComponentModel.DataAnnotations.Schema;
+
+public class Blog
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public string Content { get; set; } = "";
+
+    [Column(TypeName = "vector(1536)")]
+    public SqlVector&lt;float&gt; Embedding { get; set; }
+}</code></pre>
+
+<h3>Using the Fluent API</h3>
+<pre><code>public class BloggingContext : DbContext
+{
+    public DbSet&lt;Blog&gt; Blogs =&gt; Set&lt;Blog&gt;();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity&lt;Blog&gt;()
+            .Property(b =&gt; b.Embedding)
+            .HasColumnType("vector(1536)");
+    }
+}</code></pre>
+
+<blockquote><strong>EF Core 11 behavior change.</strong> Vector columns are no longer materialized by default when loading entities, because they are large and rarely needed when reading. They are only fetched when explicitly projected or used in a query expression.</blockquote>
+
+<h2 id="insert">5. Generating embeddings and inserting them</h2>
+<p>Embedding generation happens outside the database. The <code>Microsoft.Extensions.AI</code> abstractions hide provider-specific details behind <code>IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt;</code>.</p>
+
+<pre><code>using Microsoft.Extensions.AI;
+using Microsoft.Data.SqlTypes;
+
+IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; generator = /* configure your provider */;
+
+await using var context = new BloggingContext();
+
+string text = "Entity Framework Core 11 ships with first-class vector search.";
+ReadOnlyMemory&lt;float&gt; embedding = await generator.GenerateVectorAsync(text);
+
+context.Blogs.Add(new Blog
+{
+    Name      = "EF 11 highlights",
+    Content   = text,
+    Embedding = new SqlVector&lt;float&gt;(embedding)
+});
+
+await context.SaveChangesAsync();</code></pre>
+
+<h2 id="exact">6. Exact search with <code>VECTOR_DISTANCE()</code></h2>
+<p>For small and mid-sized datasets (a rule of thumb is &lt; 50,000 candidate rows after filtering), an exact k-nearest-neighbors scan is simple and accurate. EF Core translates <code>EF.Functions.VectorDistance(...)</code> to the T-SQL <code>VECTOR_DISTANCE</code> function.</p>
+
+<pre><code>using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlTypes;
+
+string userQuery = "How does approximate vector search work?";
+ReadOnlyMemory&lt;float&gt; queryEmbedding = await generator.GenerateVectorAsync(userQuery);
+var queryVector = new SqlVector&lt;float&gt;(queryEmbedding);
+
+var topMatches = await context.Blogs
+    .OrderBy(b =&gt; EF.Functions.VectorDistance("cosine", b.Embedding, queryVector))
+    .Take(5)
+    .Select(b =&gt; new { b.Id, b.Name, b.Content })
+    .ToListAsync();</code></pre>
+
+<p>The supported metrics are <code>cosine</code>, <code>euclidean</code>, and <code>dot</code>. Pick the metric that matches how your embedding model was trained &mdash; most text models (OpenAI, Azure OpenAI, MiniLM, BGE) are tuned for cosine similarity.</p>
+
+<h2 id="index">7. Creating a vector index</h2>
+<p>For larger tables, an exact scan becomes too slow. SQL Server 2025 introduces an approximate nearest-neighbor index. EF Core 11 exposes <code>HasVectorIndex()</code>:</p>
+
+<pre><code>protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+    modelBuilder.Entity&lt;Blog&gt;()
+        .HasVectorIndex(b =&gt; b.Embedding, "cosine");
+}</code></pre>
+
+<p>This generates a migration containing:</p>
+
+<pre><code>CREATE VECTOR INDEX [IX_Blogs_Embedding]
+    ON [Blogs] ([Embedding])
+    WITH (METRIC = COSINE);</code></pre>
+
+<blockquote><strong>Enable preview features first.</strong> Before applying the migration, run <code>ALTER DATABASE SCOPED CONFIGURATION SET PREVIEW_FEATURES = ON;</code> against the target database.</blockquote>
+
+<h2 id="approx">8. Approximate search with <code>VECTOR_SEARCH()</code></h2>
+<p>Once the index exists, use the <code>VectorSearch()</code> extension on your <code>DbSet</code>. The result is a <code>VectorSearchResult&lt;TEntity&gt;</code> exposing both the entity and its computed distance.</p>
+
+<pre><code>var results = await context.Blogs
+    .VectorSearch(b =&gt; b.Embedding, queryVector, "cosine", topN: 10)
+    .Where(r =&gt; r.Distance &lt; 0.25)
+    .Select(r =&gt; new
+    {
+        Blog     = r.Value,
+        Distance = r.Distance
+    })
+    .ToListAsync();
+
+foreach (var hit in results)
+{
+    Console.WriteLine($"[{hit.Distance:F4}] {hit.Blog.Name}");
+}</code></pre>
+
+<p>EF Core translates this to the table-valued function:</p>
+
+<pre><code>SELECT [v].[Id], [v].[Name], [v].[Distance]
+FROM VECTOR_SEARCH([Blogs], 'Embedding', @__embedding, 'metric = cosine', @__topN);</code></pre>
+
+<h2 id="hybrid">9. Hybrid search (vector + full-text)</h2>
+<p>Vector search excels at semantic matches; full-text search excels at exact keyword matches. Combining both with Reciprocal Rank Fusion (RRF) gives more relevant results than either alone.</p>
+
+<pre><code>// Conceptual outline &mdash; full RRF query is large
+var k = 60;
+var ftsResults = context.Articles
+    .Where(a =&gt; EF.Functions.FreeText(a.Title + " " + a.Body, userQuery))
+    .Select((a, i) =&gt; new { a.Id, FtsRank = 1.0 / (k + i + 1) });
+
+var vectorResults = context.Articles
+    .VectorSearch(a =&gt; a.Embedding, queryVector, "cosine", topN: 50)
+    .Select((r, i) =&gt; new { Id = r.Value.Id, VecRank = 1.0 / (k + i + 1) });
+
+// Merge by Id and order by (FtsRank + VecRank) descending</code></pre>
+
+<blockquote><strong>Tip.</strong> A <code>FULL OUTER JOIN</code> between the two ranked sets is the most accurate fusion strategy because it includes documents that score highly on either side. EF Core does not yet support <code>FULL OUTER JOIN</code> in LINQ; today, a <code>LEFT JOIN</code> from the full-text side or raw SQL is the practical workaround.</blockquote>
+
+<h2 id="tsql">10. Pure T-SQL reference</h2>
+<p>If you prefer working directly in T-SQL &mdash; for instance, from a stored procedure that EF Core then calls via <code>FromSqlRaw()</code> &mdash; the same building blocks look like this.</p>
+
+<h3>Declaring and casting vectors</h3>
+<pre><code>DECLARE @v1 VECTOR(3) = '[1.0, -0.2, 30]';
+DECLARE @v2 VECTOR(3) = JSON_ARRAY(1.0, -0.2, 30);
+SELECT @v1 AS v1, @v2 AS v2;</code></pre>
+
+<h3>Exact kNN with VECTOR_DISTANCE</h3>
+<pre><code>DECLARE @qv VECTOR(1536) =
+    AI_GENERATE_EMBEDDINGS(N'Pink Floyd music style' USE MODEL Ada2Embeddings);
+
+SELECT TOP (10)
+    id,
+    title,
+    VECTOR_DISTANCE('cosine', @qv, content_vector) AS distance
+FROM dbo.wikipedia_articles_embeddings
+ORDER BY distance;</code></pre>
+
+<h3>Approximate kNN with VECTOR_SEARCH</h3>
+<pre><code>SELECT TOP (10) WITH APPROXIMATE
+    t.id,
+    t.title,
+    r.distance
+FROM VECTOR_SEARCH(
+    TABLE      = dbo.wikipedia_articles_embeddings,
+    COLUMN     = content_vector,
+    SIMILAR_TO = @qv,
+    METRIC     = 'cosine'
+) AS r
+INNER JOIN dbo.wikipedia_articles_embeddings t ON t.id = r.id
+ORDER BY r.distance;</code></pre>
+
+<blockquote><strong>ORDER BY rules for <code>VECTOR_SEARCH</code>.</strong> When using <code>SELECT TOP (N) WITH APPROXIMATE</code>, the query must include an <code>ORDER BY</code> referencing only the <code>distance</code> column, in ascending order.</blockquote>
+
+<h2 id="tips">11. Performance and design tips</h2>
+<ul>
+  <li><strong>Match dimensions exactly.</strong> The column dimension and the embedding produced by your generator must agree, or inserts will fail.</li>
+  <li><strong>Pick the right metric.</strong> Cosine for normalized text embeddings; Euclidean often works for image embeddings; dot product when you control normalization yourself.</li>
+  <li><strong>Don't read vectors back unless you need them.</strong> EF Core 11 already excludes them from <code>SELECT *</code> materialization &mdash; keep it that way.</li>
+  <li><strong>Use exact search up to roughly 50,000 candidate rows</strong> after applying business filters; switch to a vector index above that scale.</li>
+  <li><strong>Half-precision saves 50% of storage.</strong> Declare <code>vector(1536, float16)</code> when bytes matter and a small accuracy loss is acceptable.</li>
+  <li><strong>Combine with relational filters.</strong> SQL Server 2025 applies predicates iteratively during vector search, so <code>WHERE</code> clauses and <code>VECTOR_SEARCH</code> compose without you having to oversample.</li>
+  <li><strong>Cache embeddings.</strong> Embedding generation is the slowest and most expensive part of the pipeline; cache outputs by content hash.</li>
+</ul>
+
+<h2>Wrap-up</h2>
+<p>SQL Server 2025 plus EF Core 10/11 lets you keep your operational data and your AI search index in the <em>same</em> database, with a familiar LINQ surface and migrations support. Start with <code>EF.Functions.VectorDistance()</code> to validate the approach against your data, then add a vector index and switch to <code>VectorSearch()</code> as you scale.</p>
+
+<hr>
+
+<h3>References (Microsoft Learn)</h3>
+<ul>
+  <li>What's New in EF Core 10 &mdash; Vector search support</li>
+  <li>What's New in EF Core 11 &mdash; <code>VECTOR_SEARCH()</code> and vector indexes</li>
+  <li>Vector search in the SQL Server EF Core Provider</li>
+  <li>VECTOR_DISTANCE (Transact-SQL)</li>
+  <li>VECTOR_SEARCH (Transact-SQL) (Preview)</li>
+  <li>Vector data type</li>
+  <li>Vector search and vector indexes in the SQL Database Engine</li>
+  <li>Vector datatype support in SqlClient</li>
+  <li>What's new in SQL Server 2025</li>
+</ul>
+
+</body>
+</html>
