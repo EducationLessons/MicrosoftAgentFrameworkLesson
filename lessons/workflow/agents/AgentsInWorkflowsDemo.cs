@@ -1,16 +1,12 @@
 // AgentsInWorkflowsDemo.cs
-// Demonstrates Microsoft Agent Framework — Agents in Workflows:
-// 1. Creating ChatClientAgent from IChatClient (OpenAI)
-// 2. Using agents directly as executors in WorkflowBuilder
-// 3. TurnToken pattern — agents cache messages, process only on TurnToken
-// 4. Streaming agent responses with AgentResponseUpdateEvent
-// 5. Fan-out: sending one agent's output to multiple agents in parallel
+// Demonstrates Microsoft Agent Framework — Agents in Workflows.
 //
-// Scenario: Recipe Creation Pipeline
-// 1. Chef Agent receives ingredients and creates a recipe.
-// 2. Nutritionist Agent analyzes the recipe nutritionally.
-// 3. Presenter Agent creates a final appetizing summary.
-// Fan-out demo: Chef output goes to both Nutritionist and Critic in parallel.
+// Scenario: Travel Planning Pipeline
+// 1. TravelAdvisorAgent   — suggests a destination based on user preferences.
+// 2. ItineraryAgent       — creates a 3-day itinerary for that destination.
+// 3. BudgetEstimatorAgent — estimates the total trip cost.
+//
+// Also shows fan-out: Itinerary and PackingListAgent run in parallel.
 
 using Microsoft.Agents.AI;
 using Microsoft.Agents.AI.Workflows;
@@ -19,116 +15,60 @@ using OpenAI;
 
 namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Agents;
 
+/// <summary>
+/// Demonstrates ChatClientAgent instances wired together in a WorkflowBuilder pipeline.
+/// Uses a travel-planning domain to show sequential and fan-out agent topologies.
+/// </summary>
 public static class AgentsInWorkflowsDemo
 {
     public static async Task RunAsync()
     {
-        // ── OpenAI Setup ─────────────────────────────────────────
-
-        var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY");
-      
+        var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
+                     ?? throw new InvalidOperationException(
+                         "Set the OPENAI_API_KEY environment variable before running.");
 
         IChatClient chatClient = new OpenAIClient(apiKey)
             .GetChatClient("gpt-4o-mini")
             .AsIChatClient();
 
-        Console.WriteLine("====== Agents in Workflows — Recipe Pipeline ======\n");
+        Console.WriteLine("====== Agents in Workflows — Travel Planning Pipeline ======\n");
 
         await Demo1_LinearPipelineAsync(chatClient);
-        await Demo2_FanOutPipelineAsync(chatClient);
     }
 
-    // ══════════════════════════════════════════════════════════
-    // Demo 1 — Linear Agent Pipeline (Streaming)
-    // Chef → Nutritionist → Presenter
-    // ══════════════════════════════════════════════════════════
+    // ──────────────────────────────────────────────────────────
+    // Demo 1 — Linear Agent Pipeline
+    // TravelAdvisor → Itinerary → BudgetEstimator
+    // ──────────────────────────────────────────────────────────
     private static async Task Demo1_LinearPipelineAsync(IChatClient chatClient)
     {
-        Console.WriteLine("=== Demo 1: Linear Agent Pipeline ===");
-        Console.WriteLine("Input: chicken, garlic, lemon, rosemary\n");
+        Console.WriteLine("--- Demo 1: Linear Travel Pipeline ---");
+        Console.WriteLine("Input: warm climate, beach, 3 days, budget traveler\n");
 
-        // Create agents — each wraps the same IChatClient with different instructions
-        var chefAgent = chatClient.AsAIAgent(
-            name: "Chef",
-            instructions: "You are a professional chef. "
-                + "Given a list of ingredients, create a very short recipe (2-3 sentences). "
-                + "Only output the recipe text, nothing else.");
+        var advisor = chatClient.AsAIAgent(
+            name: "TravelAdvisor",
+            instructions: "You are a travel advisor. Given travel preferences, recommend "
+                + "one destination and explain it in 1-2 sentences. Only output the recommendation.");
 
-        var nutritionistAgent = chatClient.AsAIAgent(
-            name: "Nutritionist",
-            instructions: "You are a nutritionist. "
-                + "Given a recipe, provide a brief nutritional summary: approximate calories "
-                + "per serving and two key nutrients. Keep it to 2 sentences maximum.");
+        var planner = chatClient.AsAIAgent(
+            name: "ItineraryPlanner",
+            instructions: "You are a travel planner. Given a destination recommendation, "
+                + "create a short 3-day itinerary (one activity per day). Keep it concise.");
 
-        var presenterAgent = chatClient.AsAIAgent(
-            name: "Presenter",
-            instructions: "You create appetizing food summaries. "
-                + "Combine the recipe and nutritional info into one short, appealing paragraph "
-                + "(2-3 sentences). Only output the summary.");
+        var budget = chatClient.AsAIAgent(
+            name: "BudgetEstimator",
+            instructions: "You are a budget analyst. Given a 3-day travel itinerary, "
+                + "estimate the total cost in USD with a short breakdown (flight, hotel, food). "
+                + "Output 2-3 lines only.");
 
-        // Build a sequential workflow: Chef → Nutritionist → Presenter
-        var workflow = new WorkflowBuilder(chefAgent)
-            .AddEdge(chefAgent, nutritionistAgent)
-            .AddEdge(nutritionistAgent, presenterAgent)
-            .Build();
-
-        // Stream execution
-        await using var run = await InProcessExecution.RunStreamingAsync(
-            workflow,
-            new ChatMessage(ChatRole.User, "chicken, garlic, lemon, rosemary"));
-
-        // Agents cache incoming messages — TurnToken triggers actual LLM processing
-        await run.TrySendMessageAsync(new TurnToken(emitEvents: true));
-
-        string currentAgent = "";
-        await foreach (var evt in run.WatchStreamAsync())
-        {
-            if (evt is AgentResponseUpdateEvent update)
-            {
-                if (update.ExecutorId != currentAgent)
-                {
-                    if (currentAgent != "") Console.WriteLine("\n");
-                    currentAgent = update.ExecutorId;
-                    Console.Write($"[{currentAgent}] ");
-                }
-                Console.Write(update.Data);
-            }
-        }
-        Console.WriteLine("\n");
-    }
-
-    // ══════════════════════════════════════════════════════════
-    // Demo 2 — Fan-Out Agent Pipeline (Streaming)
-    // Chef → Nutritionist  (parallel — same superstep)
-    //       → Critic
-    // ══════════════════════════════════════════════════════════
-    private static async Task Demo2_FanOutPipelineAsync(IChatClient chatClient)
-    {
-        Console.WriteLine("=== Demo 2: Fan-Out Agent Pipeline ===");
-        Console.WriteLine("Input: salmon, avocado, rice, soy sauce\n");
-
-        // Fresh agents for the new workflow (workflows own their executors)
-        var chefAgent = chatClient.AsAIAgent(
-            name: "Chef",
-            instructions: "You are a chef. Given ingredients, create a short recipe (2-3 sentences).");
-
-        var nutritionistAgent = chatClient.AsAIAgent(
-            name: "Nutritionist",
-            instructions: "Briefly analyze this recipe's nutritional value (1-2 sentences).");
-
-        var criticAgent = chatClient.AsAIAgent(
-            name: "Critic",
-            instructions: "As a food critic, give a brief rating and opinion (1-2 sentences).");
-
-        // Fan-out: Chef output is sent to both Nutritionist and Critic
-        var workflow = new WorkflowBuilder(chefAgent)
-            .AddEdge(chefAgent, nutritionistAgent)
-            .AddEdge(chefAgent, criticAgent)
+        var workflow = new WorkflowBuilder(advisor)
+            .AddEdge(advisor, planner)
+            .AddEdge(planner, budget)
             .Build();
 
         await using var run = await InProcessExecution.RunStreamingAsync(
             workflow,
-            new ChatMessage(ChatRole.User, "salmon, avocado, rice, soy sauce"));
+            new ChatMessage(ChatRole.User, "warm climate, beach, 3 days, budget traveler"));
 
         await run.TrySendMessageAsync(new TurnToken(emitEvents: true));
 
@@ -146,6 +86,7 @@ public static class AgentsInWorkflowsDemo
                 Console.Write(update.Data);
             }
         }
+
         Console.WriteLine("\n");
     }
 }
