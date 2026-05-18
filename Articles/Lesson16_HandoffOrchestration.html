@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lesson 16 — Handoff Orchestration</title>
+</head>
+<body>
+
+<h1>Lesson 16 — Handoff Orchestration</h1>
+
+<p>
+    The previous lessons used sequential pipelines: every executor runs in a fixed order,
+    and the path through the workflow is decided at build time.
+    <strong>Handoff Orchestration</strong> turns that model upside-down.
+    Here, each AI agent decides at runtime which specialist should handle the next turn.
+    An agent simply tells the framework "I am done — pass control to <em>that</em> agent",
+    and the framework routes accordingly.
+    This mirrors the real-world pattern of a triage desk forwarding a patient to the right
+    department based on their actual needs, not a predetermined schedule.
+</p>
+
+<h2>Key Concepts</h2>
+
+<h3>1. CreateHandoffBuilderWith</h3>
+<p>
+    Instead of <code>new WorkflowBuilder(startExecutor)</code>, you call:
+</p>
+<pre><code>HandoffWorkflowBuilder builder =
+    AgentWorkflowBuilder.CreateHandoffBuilderWith(startAgent);</code></pre>
+<p>
+    The <em>start agent</em> is the one that receives the very first user message.
+    All subsequent routing is driven by the agents themselves at runtime.
+</p>
+
+<h3>2. WithHandoff and WithHandoffs</h3>
+<p>
+    You describe the <em>allowed</em> handoff edges with these two methods:
+</p>
+<pre><code>// Single target
+builder.WithHandoff(fromAgent, toAgent);
+
+// Single target with a reason string the LLM can read
+builder.WithHandoff(fromAgent, toAgent,
+    handoffReason: "Patient has a billing dispute requiring specialist review.");
+
+// Multiple targets at once
+builder.WithHandoffs(fromAgent, [targetA, targetB]);</code></pre>
+<p>
+    The <code>handoffReason</code> is injected into the source agent's system prompt so
+    it understands <em>when</em> it should trigger that specific handoff.
+    Edges you do not declare are simply unavailable — an agent cannot hand off to a
+    specialist that is not connected to it.
+</p>
+
+<h3>3. EnableReturnToPrevious</h3>
+<p>
+    By default, follow-up turns from the user restart at the start agent.
+    Calling <code>.EnableReturnToPrevious()</code> makes subsequent messages go directly
+    to whichever specialist was active last, so a patient who continues talking about
+    insurance does not get bounced back through the receptionist every time.
+</p>
+<pre><code>builder.EnableReturnToPrevious();</code></pre>
+
+<h3>4. OpenStreamingAsync</h3>
+<p>
+    Handoff workflows use <code>InProcessExecution.OpenStreamingAsync</code> instead of
+    <code>RunStreamingAsync</code>.
+    It returns a <code>StreamingRun</code> (an <code>IAsyncDisposable</code>) that stays
+    open across multiple turns:
+</p>
+<pre><code>await using var session = await InProcessExecution.OpenStreamingAsync(workflow);</code></pre>
+<p>
+    For each user turn, send the message and then consume the event stream:
+</p>
+<pre><code>await session.TrySendMessageAsync(userInput);   // string
+
+await foreach (var evt in session.WatchStreamAsync())
+{
+    if (evt is AgentResponseUpdateEvent update)
+        Console.Write(update.Data);
+}</code></pre>
+<p>
+    <code>WatchStreamAsync()</code> completes naturally after the active agent finishes
+    its response, so you loop over it once per user turn.
+    After sending the user message, you must also send a
+    <code>new TurnToken(emitEvents: true)</code> to trigger LLM processing:
+</p>
+<pre><code>await session.TrySendMessageAsync(userInput);
+await session.TrySendMessageAsync(new TurnToken(emitEvents: true));</code></pre>
+
+<h3>5. AgentResponseUpdateEvent</h3>
+<p>
+    Just as in sequential pipelines, the framework emits one
+    <code>AgentResponseUpdateEvent</code> per generated token.
+    The event exposes:
+</p>
+<ul>
+    <li><code>ExecutorId</code> — which agent produced this token</li>
+    <li><code>Data</code> — the token text</li>
+</ul>
+<p>
+    Because handoffs can chain several agents in a single turn, you may see
+    <code>ExecutorId</code> change mid-stream — the triage agent hands off and the
+    specialist immediately starts responding.
+    Track the last seen <code>ExecutorId</code> to print clean speaker labels.
+</p>
+
+<h2>Setting Up the NuGet Packages</h2>
+<p>
+    The same two packages used in earlier lessons cover handoff workflows:
+</p>
+<pre><code>&lt;PackageReference Include="Microsoft.Agents.AI" Version="1.0.0-rc1" /&gt;
+&lt;PackageReference Include="Microsoft.Agents.AI.Workflows" Version="1.0.0-rc1" /&gt;
+&lt;PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.3.0" /&gt;</code></pre>
+<p>
+    Set your OpenAI key in an environment variable before running:
+</p>
+<pre><code>set OPEN_AI_KEY=sk-...your-key...</code></pre>
+
+<h2>The Hospital Patient Intake Scenario</h2>
+<p>
+    The demo models a hospital intake desk with four AI agents:
+</p>
+<ul>
+    <li>
+        <strong>Receptionist</strong> — Start agent. Greets patients and routes them to
+        the right specialist based on their chief complaint.
+    </li>
+    <li>
+        <strong>AppointmentScheduler</strong> — Handles appointment booking, rescheduling,
+        and cancellation. Can escalate insurance questions to InsuranceVerifier.
+    </li>
+    <li>
+        <strong>InsuranceVerifier</strong> — Verifies coverage and eligibility.
+        Escalates denied or disputed claims to ClaimsSpecialist.
+    </li>
+    <li>
+        <strong>ClaimsSpecialist</strong> — Terminal specialist for complex claims.
+        Explains the appeals process and required documentation.
+    </li>
+</ul>
+
+<h3>Handoff Topology</h3>
+<pre><code>Receptionist ──► AppointmentScheduler ──► Receptionist
+     │                   │
+     │                   └──► InsuranceVerifier ──► Receptionist
+     │                                   │
+     └───────────────────────────────────┘
+                                         └──► ClaimsSpecialist  (terminal)</code></pre>
+<p>
+    <code>EnableReturnToPrevious()</code> is active, so a patient's follow-up message
+    goes directly to whichever specialist was last speaking.
+</p>
+
+<h3>Building the Workflow</h3>
+<pre><code>var workflow = AgentWorkflowBuilder
+    .CreateHandoffBuilderWith(receptionist)
+    .WithHandoffs(receptionist, [appointmentScheduler, insuranceVerifier])
+    .WithHandoff(appointmentScheduler, receptionist)
+    .WithHandoff(appointmentScheduler, insuranceVerifier,
+        handoffReason: "Patient has an insurance question related to their appointment.")
+    .WithHandoff(insuranceVerifier, receptionist)
+    .WithHandoff(insuranceVerifier, claimsSpecialist,
+        handoffReason:
+            "Patient has a denied or disputed claim that requires specialist escalation.")
+    .EnableReturnToPrevious()
+    .Build();</code></pre>
+
+<h3>Running Two Patient Turns</h3>
+<pre><code>await using var session = await InProcessExecution.OpenStreamingAsync(workflow);
+
+string[] patientMessages =
+[
+    "Hi, I need to book a follow-up with an orthopedic specialist for my knee injury.",
+    "My insurer BlueCross denied my last MRI claim (policy BC-7890). What can I do?"
+];
+
+foreach (string message in patientMessages)
+{
+    Console.WriteLine($"[Patient]  {message}");
+    Console.WriteLine();
+
+    await session.TrySendMessageAsync(message);
+    await session.TrySendMessageAsync(new TurnToken(emitEvents: true));
+
+    string? currentAgent = null;
+    await foreach (var evt in session.WatchStreamAsync())
+    {
+        if (evt is AgentResponseUpdateEvent update)
+        {
+            if (currentAgent == null || currentAgent != update.ExecutorId)
+            {
+                if (currentAgent != null) Console.WriteLine();
+                currentAgent = update.ExecutorId;
+                Console.Write($"[{currentAgent}] ");
+            }
+            Console.Write(update.Data);
+        }
+    }
+    Console.WriteLine("\n");
+}</code></pre>
+<p>
+    The first message is routed by the Receptionist to the AppointmentScheduler.
+    The second message (a denied-claim question) causes the InsuranceVerifier to escalate
+    directly to the ClaimsSpecialist — all within a single streaming turn.
+</p>
+
+<h2>Full Example</h2>
+<pre><code>// Lesson 16 — Handoff Orchestration
+// Domain  : Hospital patient intake
+// Pattern : AgentWorkflowBuilder.CreateHandoffBuilderWith → multi-agent handoff
+
+using Microsoft.Agents.AI.Workflows;
+using Microsoft.Extensions.AI;
+using OpenAI;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Handoff;
+
+public static class HospitalIntakeHandoffDemo
+{
+    public static async Task RunAsync()
+    {
+        var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
+            ?? throw new InvalidOperationException("OPEN_AI_KEY environment variable is not set.");
+
+        IChatClient chatClient = new OpenAIClient(apiKey)
+            .GetChatClient("gpt-4o-mini")
+            .AsIChatClient();
+
+        Console.WriteLine("====== Handoff Orchestration — Hospital Patient Intake ======\n");
+
+        // ── Define Agents ──────────────────────────────────────────────────────────────
+        var receptionist = chatClient.AsAIAgent(
+            name: "Receptionist",
+            instructions:
+                "You are the hospital front-desk receptionist. Greet patients, collect their " +
+                "chief complaint in one or two sentences, and route them to the right specialist. " +
+                "If the patient needs to book or reschedule an appointment, hand off to " +
+                "AppointmentScheduler. If they have insurance or billing questions, hand off to " +
+                "InsuranceVerifier. Keep responses short and professional.");
+
+        var appointmentScheduler = chatClient.AsAIAgent(
+            name: "AppointmentScheduler",
+            instructions:
+                "You are the hospital appointment scheduler. Help patients book, reschedule, or " +
+                "cancel appointments. Confirm the department, preferred date, and any doctor " +
+                "preference. If the patient also raises insurance-related questions, hand off to " +
+                "InsuranceVerifier. Once done, let the patient know the booking is confirmed.");
+
+        var insuranceVerifier = chatClient.AsAIAgent(
+            name: "InsuranceVerifier",
+            instructions:
+                "You are the hospital insurance verification specialist. Verify insurance " +
+                "eligibility and coverage for requested treatments. Collect the insurance " +
+                "provider name and policy number. If the patient mentions a denied claim or " +
+                "billing dispute, hand off to ClaimsSpecialist for escalation.");
+
+        var claimsSpecialist = chatClient.AsAIAgent(
+            name: "ClaimsSpecialist",
+            instructions:
+                "You are a senior insurance claims specialist. Handle complex or disputed " +
+                "insurance claims. Explain the appeals process, required documentation, and " +
+                "realistic resolution timelines. Provide clear, actionable next steps.");
+
+        // ── Build Handoff Workflow ─────────────────────────────────────────────────────
+        var workflow = AgentWorkflowBuilder
+            .CreateHandoffBuilderWith(receptionist)
+            .WithHandoffs(receptionist, [appointmentScheduler, insuranceVerifier])
+            .WithHandoff(appointmentScheduler, receptionist)
+            .WithHandoff(appointmentScheduler, insuranceVerifier,
+                handoffReason: "Patient has an insurance question related to their appointment.")
+            .WithHandoff(insuranceVerifier, receptionist)
+            .WithHandoff(insuranceVerifier, claimsSpecialist,
+                handoffReason:
+                    "Patient has a denied or disputed claim that requires specialist escalation.")
+            .Build();
+
+        // ── Simulate Patient Conversation (two turns) ──────────────────────────────────
+        string[] patientMessages =
+        [
+            "Hi, I need to book a follow-up appointment with an orthopedic specialist for my knee injury.",
+            "Also, my insurer BlueCross denied my last MRI claim (policy BC-7890). What can I do?"
+        ];
+
+        await using var session = await InProcessExecution.OpenStreamingAsync(workflow);
+
+        foreach (string message in patientMessages)
+        {
+            Console.WriteLine($"[Patient]  {message}");
+            Console.WriteLine();
+
+            await session.TrySendMessageAsync(message);
+            await session.TrySendMessageAsync(new TurnToken(emitEvents: true));
+
+            string? currentAgent = null;
+            await foreach (var evt in session.WatchStreamAsync())
+            {
+                if (evt is AgentResponseUpdateEvent update)
+                {
+                    if (currentAgent == null || currentAgent != update.ExecutorId)
+                    {
+                        if (currentAgent != null) Console.WriteLine();
+                        currentAgent = update.ExecutorId;
+                        Console.Write($"[{currentAgent}] ");
+                    }
+                    Console.Write(update.Data);
+                }
+            }
+
+            Console.WriteLine("\n");
+        }
+    }
+}</code></pre>
+
+<h2>Reference</h2>
+<p>
+    <a href="https://devblogs.microsoft.com/agent-framework/a-tour-of-handoff-orchestration-pattern/">
+        A Tour of Handoff Orchestration Pattern — Microsoft Agent Framework Blog
+    </a>
+</p>
+
+</body>
+</html>

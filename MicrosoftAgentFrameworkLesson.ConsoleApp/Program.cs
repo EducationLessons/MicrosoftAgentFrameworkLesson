@@ -1,3 +1,5 @@
-using MicrosoftAgentFrameworkLesson.ConsoleApp.Agents;
+using MicrosoftAgentFrameworkLesson.ConsoleApp.Handoff;
 
-await AgentsInWorkflowsDemo.RunAsync();
+await HospitalIntakeHandoffDemo.RunAsync();
+
+Console.ReadLine();
