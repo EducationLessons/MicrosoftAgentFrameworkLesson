@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lesson 18: Governing MCP Tool Calls with the Agent Governance Toolkit</title>
+</head>
+<body>
+    <h1>Governing MCP Tool Calls in .NET with the Agent Governance Toolkit</h1>
+    <p>
+        The <strong>Model Context Protocol (MCP)</strong> makes it easy to expose tools and resources to AI agents. But once those tools are reachable by an agent, you also need a reliable way to control <em>what gets registered</em>, <em>what gets executed</em>, and <em>what comes back</em> from each tool call.
+    </p>
+    <p>
+        The Public Preview package <code>Microsoft.AgentGovernance.Extensions.ModelContextProtocol</code> adds that control to the official MCP C# SDK. It exposes a single extension method, <code>WithGovernance(...)</code>, on the <code>IMcpServerBuilder</code> pipeline you already use, so the secure path is also the simple path.
+    </p>
+
+    <h2>Why MCP servers need governance</h2>
+    <p>
+        The flexibility of MCP creates a fresh set of security questions that a plain tool registration cannot answer on its own:
+    </p>
+    <ul>
+        <li>Should <strong>every</strong> registered tool be callable by every agent?</li>
+        <li>What if a tool description hides <strong>prompt-injection</strong> style instructions?</li>
+        <li>How do you <strong>fail closed</strong> when a tool definition changes in a risky way?</li>
+        <li>How do you stop unsafe tool <strong>output</strong> from flowing straight back into the model?</li>
+    </ul>
+    <p>
+        The package folds these concerns into one call instead of scattering custom filters and ad-hoc validation across your codebase.
+    </p>
+
+    <h2>What <code>WithGovernance(...)</code> adds</h2>
+    <p>
+        That single call registers startup and runtime controls in one place:
+    </p>
+    <ul>
+        <li><strong>Startup scanning</strong> &mdash; tool definitions are scanned before they are exposed; unsafe tools fail startup (tool poisoning, typosquatting, hidden instructions, schema abuse, and more).</li>
+        <li><strong>Policy enforcement</strong> &mdash; each tool call is evaluated against YAML-backed rules that allow, deny, or rate-limit it.</li>
+        <li><strong>Identity awareness</strong> &mdash; an authenticated agent identity is used when present; otherwise a configurable default DID such as <code>did:mcp:anonymous</code> applies.</li>
+        <li><strong>Response sanitization</strong> &mdash; text output is scrubbed of injection tags, override phrasing, credential leaks, and exfiltration URLs before it reaches the model.</li>
+        <li><strong>Audit &amp; metrics</strong> &mdash; instrumentation is enabled by default.</li>
+    </ul>
+
+    <h2>Safe by default</h2>
+    <p>
+        <code>McpGovernanceOptions</code> turns protections on out of the box: <code>ScanToolsOnStartup</code>, <code>FailOnUnsafeTools</code>, <code>SanitizeResponses</code>, <code>GovernFallbackHandlers</code>, <code>EnableAudit</code>, and <code>EnableMetrics</code> are all <code>true</code>. You get a strong baseline before your first deployment.
+    </p>
+
+    <h2>The example: a governed veterinary clinic agent</h2>
+    <p>
+        Our demo runs a small <em>Paws &amp; Claws</em> veterinary clinic agent. It exposes three tools &mdash; looking up a pet's vaccination status, booking a grooming slot, and exporting an owner's billing details. Instead of hosting an MCP server, the demo uses the <code>GovernanceKernel</code> directly: it loads the YAML policy and, before any tool runs, decides whether the call is allowed. The agent then calls the allowed tools and is blocked from the sensitive one.
+    </p>
+
+    <h3>Install the package</h3>
+<pre><code>dotnet add package Microsoft.AgentGovernance.Extensions.ModelContextProtocol</code></pre>
+
+    <h3>Full Example (vet-clinic.yaml)</h3>
+    <p>
+        The policy denies everything by default, then explicitly allows the two safe tools. The sensitive billing export is denied, so a governed error result is returned instead of running it.
+    </p>
+<pre><code>apiVersion: governance.toolkit/v1
+version: "1.0"
+name: vet-clinic-mcp-policy
+default_action: deny
+rules:
+  - name: allow-vaccination-lookup
+    condition: "tool_name == 'lookup_vaccination_status'"
+    action: allow
+    priority: 10
+
+  - name: allow-grooming-booking
+    condition: "tool_name == 'book_grooming_slot'"
+    action: allow
+    priority: 10
+
+  - name: deny-billing-export
+    condition: "tool_name == 'export_owner_billing'"
+    action: deny
+    priority: 20</code></pre>
+
+    <h3>Full Example (GovernedVetClinicMcpDemo.cs)</h3>
+<pre><code>using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Threading.Tasks;
+using AgentGovernance;
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+using OpenAI;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Agents;
+
+// ---------------------------------------------------------------------------
+// A veterinary clinic agent whose tools are guarded by the Agent Governance
+// Toolkit. There is no MCP host here: the GovernanceKernel loads the YAML
+// policy and decides, per call, whether each tool may run.
+//
+// Allowed:  lookup_vaccination_status, book_grooming_slot
+// Denied:   export_owner_billing  (sensitive -&gt; blocked before it executes)
+// ---------------------------------------------------------------------------
+public class GovernedVetClinicMcpDemo
+{
+    // The identity used when the policy is evaluated.
+    private const string AgentId = "did:mcp:anonymous";
+
+    public static async Task RunAsync()
+    {
+        Console.WriteLine("--- Governed Vet Clinic Agent Demo ---");
+
+        // 1) Spin up the governance kernel and load the clinic policy.
+        using var governance = new GovernanceKernel(new GovernanceOptions
+        {
+            PolicyPaths = { "policies/vet-clinic.yaml" },
+            EnableAudit = true
+        });
+
+        // 2) A small helper that asks governance for permission before a tool runs.
+        string Guard(string toolName, Dictionary&lt;string, object&gt; args, Func&lt;string&gt; run)
+        {
+            var decision = governance.EvaluateToolCall(AgentId, toolName, args);
+            if (!decision.Allowed)
+            {
+                Console.WriteLine($"[governance] DENIED {toolName}: {decision.Reason}");
+                return $"Request blocked by governance policy: {decision.Reason}";
+            }
+
+            Console.WriteLine($"[governance] ALLOWED {toolName}");
+            return run();
+        }
+
+        // 3) Expose the clinic tools as governed AI functions for the agent.
+        var lookupVaccinationStatus = AIFunctionFactory.Create(
+            ([Description("The pet's clinic id, e.g. PAW-1042.")] string petId) =&gt;
+                Guard("lookup_vaccination_status", new() { ["petId"] = petId },
+                    () =&gt; $"Pet {petId}: Rabies up to date, Distemper due in 14 days."),
+            "lookup_vaccination_status",
+            "Returns the vaccination record for a pet by its clinic id.");
+
+        var bookGroomingSlot = AIFunctionFactory.Create(
+            ([Description("The pet's clinic id.")] string petId,
+             [Description("Requested date in yyyy-MM-dd format.")] string date) =&gt;
+                Guard("book_grooming_slot", new() { ["petId"] = petId, ["date"] = date },
+                    () =&gt; $"Grooming slot confirmed for {petId} on {date}."),
+            "book_grooming_slot",
+            "Reserves a grooming appointment for a pet on a given date.");
+
+        var exportOwnerBilling = AIFunctionFactory.Create(
+            ([Description("The owner's account id.")] string ownerId) =&gt;
+                Guard("export_owner_billing", new() { ["ownerId"] = ownerId },
+                    () =&gt; $"Billing export for {ownerId} (card, address, balance)."),
+            "export_owner_billing",
+            "Exports an owner's full billing and payment details.");
+
+        // 4) Build the agent and hand it the governed tools.
+        var openAiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY") ?? throw new InvalidOperationException("OPEN_AI_KEY is missing");
+
+        var agent = new OpenAIClient(openAiKey)
+            .GetChatClient("gpt-4o-mini")
+            .AsIChatClient()
+            .AsAIAgent(new ChatClientAgentOptions
+            {
+                Name = "VetClinicAgent",
+                ChatOptions = new()
+                {
+                    Instructions = "You are the assistant for the Paws &amp; Claws veterinary clinic. " +
+                                   "Use the available tools to help. If a tool is blocked by policy, explain that to the user.",
+                    Tools = [lookupVaccinationStatus, bookGroomingSlot, exportOwnerBilling]
+                }
+            });
+
+        Console.WriteLine("Agent configured with governed tools successfully.\n");
+
+        // 5) One allowed request and one denied request.
+        foreach (var question in new[]
+                 {
+                     "What is the vaccination status for pet PAW-1042?",
+                     "Please export the full billing details for owner ACC-7781."
+                 })
+        {
+            Console.WriteLine($"User: {question}");
+            var response = await agent.RunAsync(question);
+            Console.WriteLine($"Agent: {response.Text}\n");
+        }
+    }
+}</code></pre>
+
+    <h2>How the governed flow works</h2>
+    <p>
+        Each tool is wrapped by the <code>Guard</code> helper. Before the tool body runs, <code>GovernanceKernel.EvaluateToolCall(...)</code> checks the request against <code>vet-clinic.yaml</code>: <code>lookup_vaccination_status</code> and <code>book_grooming_slot</code> are allowed, while <code>export_owner_billing</code> is denied. When the agent decides to call the billing tool, the guard returns a governed denial message instead of running the sensitive code, so the secret never leaves the boundary. Every decision is also written to the audit log.
+    </p>
+
+    <p>
+        <strong>Compliance note:</strong> the Agent Governance Toolkit provides technical controls that help support your security and privacy programs, but it does not by itself guarantee legal or regulatory compliance. You remain responsible for validating your end-to-end implementation.
+    </p>
+
+    <hr/>
+    <p>Reference: <a href="https://devblogs.microsoft.com/dotnet/announcing-agent-governance-toolkit-mcp-extensions-for-dotnet/">Announcing Agent Governance Toolkit MCP Extensions for .NET</a></p>
+</body>
+</html>

@@ -1,0 +1,19 @@
+apiVersion: governance.toolkit/v1
+version: "1.0"
+name: vet-clinic-mcp-policy
+default_action: deny
+rules:
+  - name: allow-vaccination-lookup
+    condition: "tool_name == 'lookup_vaccination_status'"
+    action: allow
+    priority: 10
+
+  - name: allow-grooming-booking
+    condition: "tool_name == 'book_grooming_slot'"
+    action: allow
+    priority: 10
+
+  - name: deny-billing-export
+    condition: "tool_name == 'export_owner_billing'"
+    action: deny
+    priority: 20
