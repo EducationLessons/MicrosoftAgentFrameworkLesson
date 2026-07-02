@@ -1,0 +1,6 @@
+@MAF.API_HostAddress = http://localhost:5132
+
+GET {{MAF.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
