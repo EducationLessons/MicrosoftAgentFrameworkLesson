@@ -5,16 +5,14 @@ using OpenAI;
 using Azure.Identity;
 using System.ClientModel.Primitives;
 
-#pragma warning disable OPENAI001
-
-Console.WriteLine("Hello, World!");
-var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY");
-
-const string deploymentName = "gpt-5-mini";
-const string endpoint = "https://education-test-resource.services.ai.azure.com/openai/v1";
+public class Step1
+{
+    public static async Task RunAsync()
+    {
+        var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY");
 
 
-IChatClient client = new OpenAIClient(apiKey)
+        IChatClient client = new OpenAIClient(apiKey)
     .GetChatClient("gpt-4o-mini")
     .AsIChatClient();
 
@@ -22,11 +20,16 @@ BearerTokenPolicy tokenPolicy = new(
     new DefaultAzureCredential(),
     "https://ai.azure.com/.default");
 
+
+const string deploymentName = "gpt-5-mini";
+const string endpoint = "https://education-test-resource.services.ai.azure.com/openai/v1";
+#pragma warning disable OPENAI001 // Experimental: AuthenticationPolicy-based OpenAIClient constructor
 IChatClient client2 = new OpenAIClient(
         authenticationPolicy: tokenPolicy,
         options: new OpenAIClientOptions { Endpoint = new Uri(endpoint) })
     .GetChatClient(deploymentName)
     .AsIChatClient();
+#pragma warning restore OPENAI001
 
 Console.WriteLine("====== IChatClient — GetResponseAsync (Basic Chat) ======\n");
 
@@ -66,3 +69,5 @@ foreach (var question in questions)
     history.AddMessages(response);
     Console.WriteLine();
 }
+    }
+}   
