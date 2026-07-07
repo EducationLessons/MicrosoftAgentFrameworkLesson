@@ -3,4 +3,4 @@
 
 using MicrosoftAgentFrameworkLesson.ConsoleApp;
 
-StructuredOutputDemo.RunAsync().GetAwaiter().GetResult();
+CurrentContextDemo.RunAsync().GetAwaiter().GetResult();

@@ -1,6 +1,7 @@
 using MAF.API.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
+using OllamaSharp;
 using OpenAI;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +20,36 @@ var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
 // tool fonksiyonunu otomatik olarak çağırır.
 builder.Services.AddChatClient(
         new OpenAIClient(apiKey).GetChatClient("gpt-4o-mini").AsIChatClient())
+    .UseFunctionInvocation();
+
+// AddKeyedChatClient: aynı uygulamada birden fazla chat client'ı
+// anahtar (key) ile kaydedip ihtiyaca göre farklı modeller kullanmayı sağlar.
+builder.Services.AddKeyedChatClient(
+        "fast",
+        new OpenAIClient(apiKey).GetChatClient("gpt-4o-mini").AsIChatClient())
+    .UseFunctionInvocation();
+
+builder.Services.AddKeyedChatClient(
+        "smart",
+        new OpenAIClient(apiKey).GetChatClient("gpt-4o").AsIChatClient())
+    .UseFunctionInvocation();
+
+// Ollama: lokalde çalışan modele (örn. llama3.2) API key olmadan bağlanır.
+// OllamaApiClient, IChatClient'ı doğrudan implemente eder.
+// Önce lokalde `ollama pull llama3.2` ve `ollama serve` çalıştırılmalıdır.
+builder.Services.AddKeyedChatClient(
+        "ollama",
+        new OllamaApiClient(new Uri("http://localhost:11434"), "llama3.2"))
+    .UseFunctionInvocation();
+
+// Ortama göre chat client: Development'ta lokal Ollama (ücretsiz, hızlı deneme),
+// Production'da OpenAI gpt-4o-mini kullanılır. Endpoint kodu değişmez;
+// [FromKeyedServices("env")] ile hangi ortamdaysa o client çözümlenir.
+builder.Services.AddKeyedChatClient(
+        "env",
+        builder.Environment.IsDevelopment()
+            ? new OllamaApiClient(new Uri("http://localhost:11434"), "llama3.2")
+            : new OpenAIClient(apiKey).GetChatClient("gpt-4o-mini").AsIChatClient())
     .UseFunctionInvocation();
 
 var app = builder.Build();
@@ -85,6 +116,35 @@ app.MapGet("/chat", async (string message, string? sessionId, IChatClient chatCl
     await db.SaveChangesAsync();
 
     return Results.Ok(new { sessionId, reply = response.Text });
+});
+
+// Keyed chat client örneği: ?model=fast (gpt-4o-mini) veya ?model=smart (gpt-4o)
+// [FromKeyedServices] yerine burada anahtar query string'den geldiği için
+// IServiceProvider.GetRequiredKeyedService ile çözümlüyoruz.
+app.MapGet("/chat/keyed", async (string message, string? model, IServiceProvider sp) =>
+{
+    var key = model is "smart" ? "smart" : "fast";
+    var chatClient = sp.GetRequiredKeyedService<IChatClient>(key);
+
+    ChatResponse response = await chatClient.GetResponseAsync(message);
+
+    return Results.Ok(new { model = key, reply = response.Text });
+});
+
+// Anahtar sabitse [FromKeyedServices] ile doğrudan parametreye enjekte edilebilir.
+app.MapGet("/chat/smart", async (string message,
+    [FromKeyedServices("smart")] IChatClient chatClient) =>
+{
+    ChatResponse response = await chatClient.GetResponseAsync(message);
+    return Results.Ok(new { model = "smart", reply = response.Text });
+});
+
+// Ollama örneği: lokal modelle sohbet (OpenAI'ye istek gitmez, veri dışarı çıkmaz).
+app.MapGet("/chat/ollama", async (string message,
+    [FromKeyedServices("ollama")] IChatClient chatClient) =>
+{
+    ChatResponse response = await chatClient.GetResponseAsync(message);
+    return Results.Ok(new { model = "ollama/llama3.2", reply = response.Text });
 });
 
 // Bir oturumun chat geçmişini görüntüle
