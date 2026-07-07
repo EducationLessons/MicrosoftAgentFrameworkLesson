@@ -13,10 +13,11 @@ public class Step1
 
 
         IChatClient client = new OpenAIClient(apiKey)
-    .GetChatClient("gpt-4o-mini")
-    .AsIChatClient();
+            .GetChatClient("gpt-4o-mini")
+            .AsIChatClient();
 
-BearerTokenPolicy tokenPolicy = new(
+
+        BearerTokenPolicy tokenPolicy = new(
     new DefaultAzureCredential(),
     "https://ai.azure.com/.default");
 
@@ -24,11 +25,11 @@ BearerTokenPolicy tokenPolicy = new(
 const string deploymentName = "gpt-5-mini";
 const string endpoint = "https://education-test-resource.services.ai.azure.com/openai/v1";
 #pragma warning disable OPENAI001 // Experimental: AuthenticationPolicy-based OpenAIClient constructor
-IChatClient client2 = new OpenAIClient(
-        authenticationPolicy: tokenPolicy,
-        options: new OpenAIClientOptions { Endpoint = new Uri(endpoint) })
-    .GetChatClient(deploymentName)
-    .AsIChatClient();
+        IChatClient client2 = new OpenAIClient(
+                authenticationPolicy: tokenPolicy,
+                options: new OpenAIClientOptions { Endpoint = new Uri(endpoint) })
+            .GetChatClient(deploymentName)
+            .AsIChatClient();
 #pragma warning restore OPENAI001
 
 Console.WriteLine("====== IChatClient — GetResponseAsync (Basic Chat) ======\n");

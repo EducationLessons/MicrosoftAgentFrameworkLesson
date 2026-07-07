@@ -17,11 +17,21 @@ builder.Services.AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase("AppDb"))
 var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
              ?? throw new InvalidOperationException("OPEN_AI_KEY ortam değişkenini ayarlayın.");
 
+
+//Family Model IDs	Notes
+//GPT-4o	gpt-4o, gpt-4o-mini	You already use gpt-4o-mini for your "fast"/"env" keyed clients — good balance of cost/speed.
+//    GPT-4.1	gpt-4.1, gpt-4.1 - mini, gpt-4.1 - nano	Larger context window (up to 1M tokens), improved instruction following.
+//    GPT-5	gpt-5, gpt-5 - mini, gpt-5 - nano, gpt-5 - chat	Latest generation, if enabled on your account.
+//    Reasoning (o-series)	o1, o1-mini, o3, o3-mini, o4-mini	Strong at multi-step reasoning; note limitations below.
+//    Legacy	gpt-4-turbo, gpt-4, gpt-3.5 - turbo	Cheaper, older capability.
+
+
 // UseFunctionInvocation: model, ürün verisine ihtiyaç duyduğunda
 // tool fonksiyonunu otomatik olarak çağırır.
 builder.Services.AddChatClient(
-        new OpenAIClient(apiKey).GetChatClient("gpt-4o-mini").AsIChatClient())
-    .UseFunctionInvocation();
+        new OpenAIClient(apiKey).GetChatClient("GPT-5").AsIChatClient())
+    .UseFunctionInvocation().UseLogging();
+
 
 // AddKeyedChatClient: aynı uygulamada birden fazla chat client'ı
 // anahtar (key) ile kaydedip ihtiyaca göre farklı modeller kullanmayı sağlar.

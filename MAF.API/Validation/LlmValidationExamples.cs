@@ -44,11 +44,12 @@ public static class LlmValidationExamples
             var result = await validator.ValidateAsync(request.Content, new LLMValidationOptions
             {
                 // Kuralı düz İngilizce/doğal dille tarif ediyoruz
-                ValidationPrompt = "Check if this text uses a professional and appropriate business tone",
-                ClientModelName = "fast",  // Program.cs'teki keyed client (gpt-4o-mini)
-                MinConfidence = 0.8f,      // Model %80'den az eminse validasyon başarısız sayılır
-                ErrorMessage = "Metin profesyonel bir iş diline sahip olmalıdır."
+                ValidationPrompt = "küfür içerip içermediğini kontrol et",
+                ClientModelName = "fast", // Program.cs'teki keyed client (gpt-4o-mini)
+                MinConfidence = 0.5f, // Model %50'den az eminse validasyon başarısız sayılır
+                ErrorMessage = "metin küfür içermektedir."
             });
+
 
             return result.IsValid
                 ? Results.Ok(new { valid = true })
