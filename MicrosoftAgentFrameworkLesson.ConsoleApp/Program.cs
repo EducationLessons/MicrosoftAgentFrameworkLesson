@@ -3,4 +3,4 @@
 
 using MicrosoftAgentFrameworkLesson.ConsoleApp;
 
-StreamingChatDemo.RunAsync().GetAwaiter().GetResult();
+ImageGenerationDemo.RunAsync().GetAwaiter().GetResult();
