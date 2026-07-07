@@ -3,4 +3,4 @@
 
 using MicrosoftAgentFrameworkLesson.ConsoleApp;
 
-ImageGenerationDemo.RunAsync().GetAwaiter().GetResult();
+StructuredOutputDemo.RunAsync().GetAwaiter().GetResult();
