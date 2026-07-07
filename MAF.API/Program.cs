@@ -1,4 +1,5 @@
 using MAF.API.Data;
+using MAF.API.Validation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using OllamaSharp;
@@ -51,6 +52,10 @@ builder.Services.AddKeyedChatClient(
             ? new OllamaApiClient(new Uri("http://localhost:11434"), "llama3.2")
             : new OpenAIClient(apiKey).GetChatClient("gpt-4o-mini").AsIChatClient())
     .UseFunctionInvocation();
+
+// LLMValidator: LLM tabanlı semantik validasyon (ton, dilbilgisi, uygunluk).
+// Endpoint'ler ve detaylar için: Validation/LlmValidationExamples.cs
+builder.Services.AddLlmValidationExamples();
 
 var app = builder.Build();
 
@@ -154,6 +159,10 @@ app.MapGet("/chat/history", async (string sessionId, AppDbContext db) =>
         .OrderBy(m => m.CreatedAt)
         .Select(m => new { m.Role, m.Content, m.CreatedAt })
         .ToListAsync());
+
+// LLMValidator örnek endpoint'leri: /validate/tone, /validate/grammar,
+// /validate/review, /validate/proposal
+app.MapLlmValidationEndpoints();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
