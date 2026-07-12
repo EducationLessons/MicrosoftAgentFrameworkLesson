@@ -29,7 +29,7 @@ var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
 // UseFunctionInvocation: model, ürün verisine ihtiyaç duyduğunda
 // tool fonksiyonunu otomatik olarak çağırır.
 builder.Services.AddChatClient(
-        new OpenAIClient(apiKey).GetChatClient("GPT-5").AsIChatClient())
+        new OpenAIClient(apiKey).GetChatClient("gpt-4o").AsIChatClient())
     .UseFunctionInvocation().UseLogging();
 
 

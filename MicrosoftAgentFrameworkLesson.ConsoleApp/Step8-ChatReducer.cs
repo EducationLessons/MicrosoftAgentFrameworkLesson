@@ -96,6 +96,11 @@ namespace MicrosoftAgentFrameworkLesson.ConsoleApp
             // Mesaj sayısı (hedef + eşik =) 5'i aştığında en eski mesajlar, verilen chat
             // client kullanılarak tek bir özet mesajına indirgenir. MessageCountingChatReducer'ın
             // aksine bilgi tamamen silinmez, özetlenerek bağlamda kalmaya devam eder.
+            /*
+             Senin örneğindeki targetCount: 2, threshold: 3 şu anlama geliyor:
+            Toplam mesaj sayısı 2 + 3 = 5'i geçene kadar hiçbir şey yapılmaz.
+            Mesaj sayısı 5'i aştığı anda reducer devreye girer, eski mesajları özetler ve geçmişi tekrar 2 mesaja (bir özet + varsa system mesajı gibi korunanlar) indirir.
+             */
             var summarizingReducer = new SummarizingChatReducer(
                 chatClient: baseClient,
                 targetCount: 2,

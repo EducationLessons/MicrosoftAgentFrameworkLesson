@@ -3,4 +3,4 @@
 
 using MicrosoftAgentFrameworkLesson.ConsoleApp;
 
-UseMethodDemo.RunAsync().GetAwaiter().GetResult();
+McpToolCallingDemo.RunAsync().GetAwaiter().GetResult();

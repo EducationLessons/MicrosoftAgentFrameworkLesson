@@ -15,6 +15,7 @@ namespace MicrosoftAgentFrameworkLesson.ConsoleApp
         public static async Task RunAsync()
         {
             #region Kurulum
+
             var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
                          ?? throw new InvalidOperationException("OPEN_AI_KEY ortam değişkenini ayarlayın.");
 
@@ -25,9 +26,11 @@ namespace MicrosoftAgentFrameworkLesson.ConsoleApp
                     .AsIChatClient());
 
             Console.WriteLine("====== FunctionInvokingChatClient.CurrentContext Örneği ======\n");
+
             #endregion
 
             #region Örnek: AdditionalProperties Üzerinden Fonksiyona Veri Taşıma
+
             AIFunction getWeather = AIFunctionFactory.Create(() =>
                 {
                     // Model argüman üretmek yerine, veriyi ChatOptions.AdditionalProperties
@@ -39,8 +42,9 @@ namespace MicrosoftAgentFrameworkLesson.ConsoleApp
                     string units = props["units"]!.ToString()!;
 
                     // CurrentContext üzerinden ayrıca invocation detaylarına da erişilebilir
-                    Console.WriteLine($"[Fonksiyon çağrıldı] Iteration: {FunctionInvokingChatClient.CurrentContext.Iteration}, " +
-                                      $"Fonksiyon: {FunctionInvokingChatClient.CurrentContext.Function.Name}");
+                    Console.WriteLine(
+                        $"[Fonksiyon çağrıldı] Iteration: {FunctionInvokingChatClient.CurrentContext.Iteration}, " +
+                        $"Fonksiyon: {FunctionInvokingChatClient.CurrentContext.Function.Name}");
 
                     return $"Weather in {location}: 35°{units}";
                 },
@@ -65,6 +69,7 @@ namespace MicrosoftAgentFrameworkLesson.ConsoleApp
 
             ChatResponse response = await client.GetResponseAsync(chatHistory, chatOptions);
             Console.WriteLine($"\nYanıt: {response.Text}");
+
             #endregion
         }
     }
