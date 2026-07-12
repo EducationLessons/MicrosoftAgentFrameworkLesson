@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Calling Tools with MCP (Model Context Protocol)</title>
+</head>
+<body>
+
+<h1>Calling Tools with MCP (Model Context Protocol)</h1>
+
+<p>
+MCP (Model Context Protocol) is the standard way to expose external tools/services
+to a model through a client-server protocol. We can connect to an MCP server, retrieve
+the tools it offers, and pass them directly into <code>ChatOptions.Tools</code>;
+<code>FunctionInvokingChatClient</code> / <code>UseFunctionInvocation</code> then invokes
+these tools automatically, just as if they were regular <code>AIFunction</code> instances.
+</p>
+
+<p>
+This example uses the free, official sample MCP server
+(<code>@modelcontextprotocol/server-everything</code>), which does not require a token
+or API key; running it requires Node.js/npx.
+</p>
+
+<h2>References</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/ai/get-started-mcp">Get started with MCP</a></li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/ai/quickstarts/build-mcp-client">Build an MCP client</a></li>
+</ul>
+
+<h2>Step-by-Step Walkthrough</h2>
+
+<h3>1. Setup</h3>
+<p>
+First, the API key is read from the <code>OPEN_AI_KEY</code> environment variable, and an
+<code>IChatClient</code> is built with <code>UseFunctionInvocation()</code> added, which
+enables function/tool calling.
+</p>
+
+<h3>2. Creating the MCP Client and Listing Tools</h3>
+<p>
+A connection is made to the MCP server over stdio (standard input/output). The
+<code>npx</code> command downloads and runs the server package, which requires no
+token or authentication. The tools offered by the server are automatically converted
+into <code>AITool</code> instances.
+</p>
+
+<h3>3. Chatting While Using the Tools</h3>
+<p>
+The retrieved tools are assigned to <code>ChatOptions.Tools</code>, and a message is
+sent to the user. When needed, the model automatically calls the <code>add</code> tool
+and returns the result.
+</p>
+
+<h2>Full Code Example</h2>
+
+<pre>
+using Microsoft.Extensions.AI;
+using ModelContextProtocol.Client;
+using OpenAI;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp
+{
+    // MCP (Model Context Protocol): The standard way to expose external tools/services
+    // to a model through a client-server protocol. We can connect to an MCP server,
+    // retrieve the tools it offers, and pass them directly into ChatOptions.Tools;
+    // FunctionInvokingChatClient/UseFunctionInvocation then invokes these tools
+    // automatically, just as if they were regular AIFunction instances.
+    // This example uses the free, official sample MCP server
+    // (@modelcontextprotocol/server-everything), which does not require a token/API key;
+    // running it requires Node.js/npx.
+    // Source: https://learn.microsoft.com/en-us/dotnet/ai/get-started-mcp
+    // Source: https://learn.microsoft.com/en-us/dotnet/ai/quickstarts/build-mcp-client
+    public static class McpToolCallingDemo
+    {
+        public static async Task RunAsync()
+        {
+            #region Setup
+            var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
+                         ?? throw new InvalidOperationException("Please set the OPEN_AI_KEY environment variable.");
+
+            IChatClient client = new ChatClientBuilder(
+                    new OpenAIClient(apiKey)
+                        .GetChatClient("gpt-4o-mini")
+                        .AsIChatClient())
+                .UseFunctionInvocation()
+                .Build();
+
+            Console.WriteLine("====== MCP Tool Calling Example ======\n");
+            #endregion
+
+            #region Creating the MCP Client and Listing Tools
+            // A connection is made to the MCP server over stdio (standard input/output).
+            // The npx command downloads and runs the server package, which requires
+            // no token/authentication.
+            await using McpClient mcpClient = await McpClient.CreateAsync(
+                new StdioClientTransport(new()
+                {
+                    Name = "Everything MCP Server",
+                    Command = "npx",
+                    Arguments = ["-y", "@modelcontextprotocol/server-everything"],
+                }));
+
+            // The tools offered by the server are automatically converted into AITool.
+            IList&lt;McpClientTool&gt; tools = await mcpClient.ListToolsAsync();
+
+            Console.WriteLine("Tools received from the server:");
+            foreach (McpClientTool tool in tools)
+            {
+                Console.WriteLine($"  - {tool.Name}: {tool.Description}");
+            }
+            Console.WriteLine();
+            #endregion
+
+            #region Chatting Using the Tools
+            var chatOptions = new ChatOptions
+            {
+                Tools = [.. tools]
+            };
+
+            List&lt;ChatMessage&gt; chatHistory =
+            [
+                new(ChatRole.User, "Use the 'add' tool to add 7 and 35, and tell me the result.")
+            ];
+
+            ChatResponse response = await client.GetResponseAsync(chatHistory, chatOptions);
+
+            Console.WriteLine($"Model response: {response.Text}");
+            #endregion
+        }
+    }
+}
+</pre>
+
+<h2>Summary</h2>
+<p>
+This example shows how simple it is to retrieve tools from an MCP server and expose them
+directly to a chat model. Thanks to <code>UseFunctionInvocation</code>, the model calls
+the tools itself whenever needed and reports the result in natural language.
+</p>
+
+</body>
+</html>

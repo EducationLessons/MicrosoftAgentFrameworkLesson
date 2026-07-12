@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Getting Structured Output from a Chat Model</title>
+</head>
+<body>
+
+<h1>Getting Structured Output from a Chat Model</h1>
+
+<p>
+Instead of getting a plain-text response from a model, we often want the response to
+conform to a specific .NET type (an enum, a record, etc.) so it can be used directly in
+code without brittle text parsing. <code>Microsoft.Extensions.AI</code> supports this via
+the <code>GetResponseAsync&lt;T&gt;</code> extension method: by passing a type argument,
+the response is automatically deserialized into that type.
+</p>
+
+<h2>Reference</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/ai/quickstarts/structured-output">Structured output quickstart</a></li>
+</ul>
+
+<h2>Step-by-Step Walkthrough</h2>
+
+<h3>1. Structured Output Types</h3>
+<p>
+Two types are defined for this example:
+</p>
+<ul>
+<li>
+<code>Sentiment</code>: an enum representing the sentiment values the model will classify
+reviews into (<code>Positive</code>, <code>Negative</code>, <code>Neutral</code>).
+</li>
+<li>
+<code>SentimentRecord</code>: a record that captures both a free-text response and the
+analyzed sentiment value together, so the model can return a short explanation alongside
+the classification.
+</li>
+</ul>
+
+<h3>2. Setup</h3>
+<p>
+The API key is read from the <code>OPEN_AI_KEY</code> environment variable, and an
+<code>IChatClient</code> is created targeting the <code>gpt-4o-mini</code> model.
+</p>
+
+<h3>3. Example 1: Sentiment Analysis of a Single Review (enum)</h3>
+<p>
+<code>GetResponseAsync&lt;Sentiment&gt;</code> is called with a prompt asking for the
+sentiment of a review. The model's answer is deserialized directly into the
+<code>Sentiment</code> enum, so <code>response.Result</code> is a strongly typed enum
+value rather than a string that would need to be parsed.
+</p>
+
+<h3>4. Example 2: Sentiment Analysis of Multiple Reviews</h3>
+<p>
+The same pattern is applied in a loop over several review strings, showing that structured
+output works consistently across different, and even ambiguous or short (e.g., "Hello"),
+inputs.
+</p>
+
+<h3>5. Example 3: Getting Response Text and Sentiment Together (record)</h3>
+<p>
+<code>GetResponseAsync&lt;SentimentRecord&gt;</code> is used so the model returns both a
+natural-language response (<code>ResponseText</code>) and the classified sentiment
+(<code>ReviewSentiment</code>) in a single structured result, avoiding the need for two
+separate calls.
+</p>
+
+<h2>Full Code Example</h2>
+
+<pre>
+using Microsoft.Extensions.AI;
+using OpenAI;
+
+namespace MicrosoftAgentFrameworkLesson.ConsoleApp
+{
+    // StructuredOutput: An example of requesting a structured response from the model
+    // that conforms to a .NET type we specify (enum, record, etc.) instead of plain text.
+    // A type argument is passed to the GetResponseAsync&lt;T&gt; extension method so the
+    // response is deserialized into that type.
+    // Source: https://learn.microsoft.com/en-us/dotnet/ai/quickstarts/structured-output
+    public static class StructuredOutputDemo
+    {
+        #region Structured Output Types
+        // The sentiment values the model will classify reviews into
+        public enum Sentiment
+        {
+            Positive,
+            Negative,
+            Neutral
+        }
+
+        // A record type to get both the text response and the analyzed sentiment together
+        public record SentimentRecord(string ResponseText, Sentiment ReviewSentiment);
+        #endregion
+
+        public static async Task RunAsync()
+        {
+            #region Setup
+            var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY")
+                         ?? throw new InvalidOperationException("Please set the OPEN_AI_KEY environment variable.");
+
+            IChatClient chatClient = new OpenAIClient(apiKey)
+                .GetChatClient("gpt-4o-mini")
+                .AsIChatClient();
+
+            Console.WriteLine("====== Structured Output Example ======\n");
+            #endregion
+
+            #region Example 1: Sentiment Analysis of a Single Review (enum)
+            string review = "I'm happy with the product!";
+            var response = await chatClient.GetResponseAsync&lt;Sentiment&gt;(
+                $"What's the sentiment of this review? {review}");
+
+            Console.WriteLine($"Review: {review}");
+            Console.WriteLine($"Sentiment: {response.Result}\n");
+            #endregion
+
+            #region Example 2: Sentiment Analysis of Multiple Reviews
+            string[] inputs =
+            [
+                "Best purchase ever!",
+                "Returned it immediately.",
+                "Hello",
+                "It works as advertised.",
+                "The packaging was damaged but otherwise okay."
+            ];
+
+            foreach (var input in inputs)
+            {
+                var response2 = await chatClient.GetResponseAsync&lt;Sentiment&gt;(
+                    $"What's the sentiment of this review? {input}");
+                Console.WriteLine($"Review: {input} | Sentiment: {response2.Result}");
+            }
+            Console.WriteLine();
+            #endregion
+
+            #region Example 3: Getting Response Text and Sentiment Together (record)
+            var review3 = "This product worked okay.";
+            var response3 = await chatClient.GetResponseAsync&lt;SentimentRecord&gt;(
+                $"What's the sentiment of this review? {review3}");
+
+            Console.WriteLine($"Review: {review3}");
+            Console.WriteLine($"Response text: {response3.Result.ResponseText}");
+            Console.WriteLine($"Sentiment: {response3.Result.ReviewSentiment}");
+            #endregion
+        }
+    }
+}
+</pre>
+
+<h2>Summary</h2>
+<p>
+Structured output lets you skip fragile string parsing of model responses. By specifying
+a .NET type as the generic argument to <code>GetResponseAsync&lt;T&gt;</code>, you get a
+strongly typed, ready-to-use result&mdash;whether it's a simple enum classification or a
+richer record combining multiple pieces of information from a single model call.
+</p>
+
+</body>
+</html>
