@@ -6,6 +6,6 @@ using MicrosoftAgentFrameworkLesson.ConsoleApp;
 //Step12_HostedWebSearchToolDemo.RunAsync().GetAwaiter().GetResult();
 // Step13_HostedFileSearchToolDemo.RunAsync().GetAwaiter().GetResult();
 //Step14_HostedCodeInterpreterToolDemo.RunAsync().GetAwaiter().GetResult();
-Step15_HostedImageGenerationToolDemo.RunAsync().GetAwaiter().GetResult();
-// Step16_HostedMcpServerToolDemo.RunAsync().GetAwaiter().GetResult();
+//Step15_HostedImageGenerationToolDemo.RunAsync().GetAwaiter().GetResult();
+Step16_HostedMcpServerToolDemo.RunAsync().GetAwaiter().GetResult();
 // Step17_HostedToolSearchToolDemo.RunAsync().GetAwaiter().GetResult();

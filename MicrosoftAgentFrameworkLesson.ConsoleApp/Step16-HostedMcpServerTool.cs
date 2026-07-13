@@ -44,6 +44,29 @@ namespace MicrosoftAgentFrameworkLesson.ConsoleApp
             ChatResponse response = await client.GetResponseAsync(chatHistory, chatOptions);
 
             Console.WriteLine($"Model yaniti: {response.Text}");
+
+            // MCP tool'un gercekten cagrilip cagrilmadigini anlamak icin yanit
+            // icerikleri arasinda McpServerToolCallContent/McpServerToolResultContent
+            // olup olmadigina bakiyoruz (FunctionCallContent/FunctionResultContent
+            // client-side AIFunction'lar icindir; hosted MCP tool icin kullanilmaz).
+            // Sadece response.Text bos degil diye tool kullanildigi anlamina gelmez;
+            // model tool kullanmadan da yanit uretebilir.
+            var allContents = response.Messages.SelectMany(m => m.Contents).ToList();
+
+            foreach (var call in allContents.OfType<McpServerToolCallContent>())
+            {
+                Console.WriteLine($"[MCP Cagrisi] Sunucu: {call.ServerName}, Tool: {call.Name}");
+            }
+
+            foreach (var result in allContents.OfType<McpServerToolResultContent>())
+            {
+                Console.WriteLine($"[MCP Sonucu] CallId: {result.CallId}");
+            }
+
+            bool toolWasUsed = allContents.Any(c => c is McpServerToolCallContent or McpServerToolResultContent);
+            Console.WriteLine(toolWasUsed
+                ? "\n=> MCP tool bu istekte kullanildi."
+                : "\n=> MCP tool bu istekte kullanilmadi (model dogrudan yanit verdi).");
         }
     }
 }
