@@ -1,5 +1,9 @@
 <Solution>
-  <Project Path="MicrosoftAgentFrameworkLesson.AppHost/MicrosoftAgentFrameworkLesson.AppHost.csproj" Id="74a4a1de-2442-44a5-8398-b8ba4aa9afc9" />
+  <Project Path="MicrosoftAgentFrameworkLesson.AppHost/MicrosoftAgentFrameworkLesson.AppHost.csproj" Id="74a4a1de-2442-44a5-8398-b8ba4aa9afc9">
+    <Build Solution="Debug|*" Project="false" />
+  </Project>
   <Project Path="MicrosoftAgentFrameworkLesson.ConsoleApp/MicrosoftAgentFrameworkLesson.ConsoleApp.csproj" />
-  <Project Path="MicrosoftAgentFrameworkLesson.ServiceDefaults/MicrosoftAgentFrameworkLesson.ServiceDefaults.csproj" />
+  <Project Path="MicrosoftAgentFrameworkLesson.ServiceDefaults/MicrosoftAgentFrameworkLesson.ServiceDefaults.csproj">
+    <Build Solution="Debug|*" Project="false" />
+  </Project>
 </Solution>
