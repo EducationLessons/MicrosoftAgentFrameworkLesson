@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="MicrosoftAgentFrameworkLesson.API/MicrosoftAgentFrameworkLesson.API.csproj" Id="eb141d30-45fc-468c-b8d3-8076b95f91ec" />
   <Project Path="MicrosoftAgentFrameworkLesson.ConsoleApp/MicrosoftAgentFrameworkLesson.ConsoleApp.csproj" />
 </Solution>
