@@ -37,6 +37,7 @@ while (true)
     Console.WriteLine("  3. Inspecting All Content Types");
     Console.WriteLine("  4. Content Types in Streaming");
     Console.WriteLine("  5. Custom Input Messages");
+    Console.WriteLine("  6. Picture as DataContent");
     Console.WriteLine("  A. Run ALL demos");
     Console.WriteLine("  Q. Quit");
     Console.WriteLine("══════════════════════════════════════════════════");
@@ -62,12 +63,16 @@ while (true)
         case "5":
             await Demo5_CustomInputMessages.RunAsync(agent);
             break;
+        case "6":
+            await Picture.RunAsync(agent);
+            break;
         case "A":
             Demo1_ChatMessageStructure.Run();
             await Demo2_TextContentInResponses.RunAsync(agent);
             await Demo3_InspectingAllContentTypes.RunAsync(agent);
             await Demo4_StreamingContentTypes.RunAsync(agent);
             await Demo5_CustomInputMessages.RunAsync(agent);
+            await Picture.RunAsync(agent);
             break;
         case "Q":
             return;
