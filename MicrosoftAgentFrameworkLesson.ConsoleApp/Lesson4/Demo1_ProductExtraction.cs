@@ -41,8 +41,8 @@ public static class Demo1_ProductExtraction
         Console.WriteLine(laptopText);
         Console.WriteLine("\nExtracting product information...\n");
 
-        var response1 = await agent.RunAsync(laptopText);
-        var product1 = response1.Deserialize<ProductInfo>(JsonSerializerOptions.Web);
+        var response1 = await agent.RunAsync<ProductInfo>(laptopText, serializerOptions: JsonSerializerOptions.Web);
+        var product1 = response1.Result;
 
         Console.WriteLine("Extracted Product:");
         StructuredOutputSetup.PrintJson(product1);
@@ -60,8 +60,8 @@ public static class Demo1_ProductExtraction
         Console.WriteLine(phoneText);
         Console.WriteLine("\nExtracting product information...\n");
 
-        var response2 = await agent.RunAsync(phoneText);
-        var product2 = response2.Deserialize<ProductInfo>(JsonSerializerOptions.Web);
+        var response2 = await agent.RunAsync<ProductInfo>(phoneText, serializerOptions: JsonSerializerOptions.Web);
+        var product2 = response2.Result;
 
         Console.WriteLine("Extracted Product:");
         StructuredOutputSetup.PrintJson(product2);

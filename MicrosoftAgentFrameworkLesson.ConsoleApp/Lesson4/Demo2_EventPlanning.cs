@@ -42,8 +42,8 @@ public static class Demo2_EventPlanning
         Console.WriteLine(request1);
         Console.WriteLine("\nGenerating event plan...\n");
 
-        var response1 = await agent.RunAsync(request1);
-        var plan1 = response1.Deserialize<EventPlan>(JsonSerializerOptions.Web);
+        var response1 = await agent.RunAsync<EventPlan>(request1, serializerOptions: JsonSerializerOptions.Web);
+        var plan1 = response1.Result;
 
         Console.WriteLine("Generated Event Plan:");
         StructuredOutputSetup.PrintJson(plan1);
@@ -61,8 +61,8 @@ public static class Demo2_EventPlanning
         Console.WriteLine(request2);
         Console.WriteLine("\nGenerating event plan...\n");
 
-        var response2 = await agent.RunAsync(request2);
-        var plan2 = response2.Deserialize<EventPlan>(JsonSerializerOptions.Web);
+        var response2 = await agent.RunAsync<EventPlan>(request2, serializerOptions: JsonSerializerOptions.Web);
+        var plan2 = response2.Result;
 
         Console.WriteLine("Generated Event Plan:");
         StructuredOutputSetup.PrintJson(plan2);

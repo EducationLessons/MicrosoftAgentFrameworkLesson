@@ -26,6 +26,7 @@ while (true)
     Console.WriteLine("  3. Recipe Parsing");
     Console.WriteLine("  4. Streaming Structured Output");
     Console.WriteLine("  5. Complex Nested Structures");
+    Console.WriteLine("  6. CV Information Extraction");
     Console.WriteLine("  A. Run ALL demos");
     Console.WriteLine("  Q. Quit");
     Console.WriteLine("══════════════════════════════════════════════════");
@@ -53,12 +54,16 @@ while (true)
             case "5":
                 await Demo5_ComplexNestedStructures.RunAsync(chatClient);
                 break;
+            case "6":
+                await Demo6_CvExtraction.RunAsync(chatClient);
+                break;
             case "A":
                 await Demo1_ProductExtraction.RunAsync(chatClient);
                 await Demo2_EventPlanning.RunAsync(chatClient);
                 await Demo3_RecipeParsing.RunAsync(chatClient);
                 await Demo4_StreamingStructuredOutput.RunAsync(chatClient);
                 await Demo5_ComplexNestedStructures.RunAsync(chatClient);
+                await Demo6_CvExtraction.RunAsync(chatClient);
                 break;
             case "Q":
                 return;

@@ -50,8 +50,8 @@ public static class Demo3_RecipeParsing
         Console.WriteLine(recipe1);
         Console.WriteLine("\nParsing recipe...\n");
 
-        var response1 = await agent.RunAsync(recipe1);
-        var recipeInfo1 = response1.Deserialize<RecipeInfo>(JsonSerializerOptions.Web);
+        var response1 = await agent.RunAsync<RecipeInfo>(recipe1, serializerOptions: JsonSerializerOptions.Web);
+        var recipeInfo1 = response1.Result;
 
         Console.WriteLine("Parsed Recipe:");
         StructuredOutputSetup.PrintJson(recipeInfo1);
@@ -77,8 +77,8 @@ public static class Demo3_RecipeParsing
         Console.WriteLine(recipe2);
         Console.WriteLine("\nParsing recipe...\n");
 
-        var response2 = await agent.RunAsync(recipe2);
-        var recipeInfo2 = response2.Deserialize<RecipeInfo>(JsonSerializerOptions.Web);
+        var response2 = await agent.RunAsync<RecipeInfo>(recipe2, serializerOptions: JsonSerializerOptions.Web);
+        var recipeInfo2 = response2.Result;
 
         Console.WriteLine("Parsed Recipe:");
         StructuredOutputSetup.PrintJson(recipeInfo2);

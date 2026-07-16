@@ -56,7 +56,7 @@ public static class Demo4_StreamingStructuredOutput
         // Note: With streaming, we need to manually parse the accumulated JSON
         // or use ToAgentResponseAsync() extension method
         var finalResponse = await agent.RunStreamingAsync(productText).ToAgentResponseAsync();
-        var product = finalResponse.Deserialize<ProductInfo>(JsonSerializerOptions.Web);
+        var product = JsonSerializer.Deserialize<ProductInfo>(finalResponse.Text, JsonSerializerOptions.Web);
 
         Console.WriteLine("Final Structured Product:");
         StructuredOutputSetup.PrintJson(product);

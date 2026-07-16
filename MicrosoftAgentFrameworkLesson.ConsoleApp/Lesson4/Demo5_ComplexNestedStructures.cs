@@ -46,8 +46,8 @@ public static class Demo5_ComplexNestedStructures
         Console.WriteLine(bookText1);
         Console.WriteLine("\nExtracting book information...\n");
 
-        var response1 = await agent.RunAsync(bookText1);
-        var book1 = response1.Deserialize<BookInfo>(JsonSerializerOptions.Web);
+        var response1 = await agent.RunAsync<BookInfo>(bookText1, serializerOptions: JsonSerializerOptions.Web);
+        var book1 = response1.Result;
 
         Console.WriteLine("Extracted Book Info:");
         StructuredOutputSetup.PrintJson(book1);
@@ -71,8 +71,8 @@ public static class Demo5_ComplexNestedStructures
         Console.WriteLine(bookText2);
         Console.WriteLine("\nExtracting book information...\n");
 
-        var response2 = await agent.RunAsync(bookText2);
-        var book2 = response2.Deserialize<BookInfo>(JsonSerializerOptions.Web);
+        var response2 = await agent.RunAsync<BookInfo>(bookText2, serializerOptions: JsonSerializerOptions.Web);
+        var book2 = response2.Result;
 
         Console.WriteLine("Extracted Book Info:");
         StructuredOutputSetup.PrintJson(book2);
