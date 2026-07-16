@@ -92,7 +92,8 @@ foreach (var message in response.Messages)
                 Console.WriteLine($"    ├─ FunctionResultContent: {Truncate(fr.Result?.ToString())}");
                 break;
             case UsageContent uc:
-                Console.WriteLine($"    ├─ UsageContent       : In={uc.Details.InputTokenCount}, Out={uc.Details.OutputTokenCount}");
+                Console.WriteLine(
+                    $"    ├─ UsageContent       : In={uc.Details.InputTokenCount}, Out={uc.Details.OutputTokenCount}");
                 break;
             default:
                 Console.WriteLine($"    ├─ {content.GetType().Name}");
@@ -195,7 +196,8 @@ await foreach (AgentResponseUpdate update in agent.RunStreamingAsync(prompt))
 
             case UsageContent uc:
                 nonTextChunks++;
-                Console.Write($"\n  📊 [Chunk #{chunkIndex}] Usage → In={uc.Details.InputTokenCount}, Out={uc.Details.OutputTokenCount}");
+                Console.Write(
+                    $"\n  📊 [Chunk #{chunkIndex}] Usage → In={uc.Details.InputTokenCount}, Out={uc.Details.OutputTokenCount}");
                 break;
 
             default:
