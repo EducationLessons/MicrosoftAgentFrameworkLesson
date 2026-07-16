@@ -2,39 +2,41 @@
 using Microsoft.Extensions.AI;
 using OpenAI;
 
-// 1. Securely retrieving the key from the OS
+// 1. API anahtarını işletim sisteminden güvenli bir şekilde alma
 var apiKey = Environment.GetEnvironmentVariable("OPEN_AI_KEY");
 
 if (string.IsNullOrWhiteSpace(apiKey))
 {
-    Console.WriteLine("Please set the OPEN_AI_KEY environment variable.");
+    Console.WriteLine("Lütfen OPEN_AI_KEY ortam değişkenini ayarlayın.");
     return;
 }
 
-// 2. Creating an IChatClient via Microsoft.Extensions.AI.OpenAI
+// 2. Microsoft.Extensions.AI.OpenAI üzerinden IChatClient oluşturma
 IChatClient chatClient = new OpenAIClient(apiKey).GetChatClient("gpt-4o").AsIChatClient();
 
-// 3. Creating a ChatClientAgent with system instructions
+// 3. Sistem talimatlarıyla ChatClientAgent oluşturma
 ChatClientAgent agent = chatClient.AsAIAgent(new ChatClientAgentOptions
 {
-    Name = "TaskOrganizer",
-    Description = "An AI assistant that breaks down complex activities into simple, actionable steps.",
+    Name = "ProjeKoordinatoru",
+    Description = "Karmaşık iş ve projeleri gerçek dünya koşullarına uygun, net ve uygulanabilir adımlara bölen bir yapay zeka asistanı.",
     ChatOptions = new ChatOptions
     {
         Instructions = """
-                       You are an AI assistant helping to organize daily tasks.
-                       Your task is to break down complex activities into simple, 
-                       actionable steps.
-                       Provide only the step-by-step breakdown without any additional 
-                       explanations.
+                       Sen deneyimli bir proje koordinatörüsün.
+                       Kullanıcının verdiği her işi gerçek dünya koşullarına uygun,
+                       net, ölçülebilir ve sıralı adımlara böl.
+                       Her adımda sorumlu rolü, tahmini süreyi,
+                       ihtiyaç duyulan kaynakları ve olası riskleri belirt.
+                       Teknik jargon kullanma; tüm paydaşların anlayabileceği
+                       açık ve profesyonel bir dille yaz.
                        """
     }
 });
 
-// 4. Executing the request via the Agent Framework
+// 4. Agent Framework üzerinden isteği çalıştırma
 var response = await agent.RunAsync(
-    "Prepare a healthy breakfast with coffee and clean up the kitchen afterwards.");
+    "Şirketin e-ticaret sitesine yeni bir ödeme entegrasyonu eklenmesi gerekiyor. Proje ekibini organize et, görevleri ve sorumluları belirle, zaman çizelgesi oluştur ve yöneticiye kısa bir özet rapor hazırla.");
 
 
-Console.WriteLine("--- Daily Task Breakdown ---");
+Console.WriteLine("--- Proje Koordinasyon Planı ---");
 Console.WriteLine(response.Text);
