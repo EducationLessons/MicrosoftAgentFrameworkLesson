@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using OpenAI;
@@ -69,34 +70,36 @@ agentEndpoints.MapPost("/non-streaming", async (
 })
 .WithName("RunAgentNonStreaming");
 
-agentEndpoints.MapPost("/streaming", async (
+agentEndpoints.MapPost("/streaming", IResult (
     AgentRequest request,
     ChatClientAgent agent,
-    HttpResponse response,
     CancellationToken cancellationToken) =>
 {
     if (string.IsNullOrWhiteSpace(request.Prompt))
     {
-        response.StatusCode = StatusCodes.Status400BadRequest;
-        await response.WriteAsJsonAsync(
-            new { Message = "Prompt boş olamaz." },
-            cancellationToken);
-        return;
+        return Results.BadRequest(new { Message = "Prompt boş olamaz." });
     }
 
-    response.ContentType = "text/plain; charset=utf-8";
-
-    await foreach (var update in agent.RunStreamingAsync(
-        request.Prompt,
-        cancellationToken: cancellationToken))
-    {
-        await response.WriteAsync(update.ToString(), cancellationToken);
-        await response.Body.FlushAsync(cancellationToken);
-    }
+    return TypedResults.ServerSentEvents(
+        StreamAgentUpdatesAsync(agent, request.Prompt, cancellationToken),
+        eventType: "agent-update");
 })
 .WithName("RunAgentStreaming");
 
 app.Run();
+
+static async IAsyncEnumerable<string> StreamAgentUpdatesAsync(
+    ChatClientAgent agent,
+    string prompt,
+    [EnumeratorCancellation] CancellationToken cancellationToken)
+{
+    await foreach (var update in agent.RunStreamingAsync(
+        prompt,
+        cancellationToken: cancellationToken))
+    {
+        yield return update.ToString();
+    }
+}
 
 internal sealed record AgentRequest(string Prompt);
 
