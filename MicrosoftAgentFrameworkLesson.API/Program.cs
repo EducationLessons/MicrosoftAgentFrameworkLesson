@@ -1,7 +1,9 @@
 using System.Runtime.CompilerServices;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.DependencyInjection;
 using OpenAI;
+using OpenAI.Responses;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,30 +17,54 @@ if (string.IsNullOrWhiteSpace(apiKey))
     throw new InvalidOperationException("Lütfen OPEN_AI_KEY ortam değişkenini ayarlayın.");
 }
 
-builder.Services.AddSingleton(_ =>
+const string ProjeKoordinatoruInstructions = """
+                                              Sen deneyimli bir proje koordinatörüsün.
+                                              Kullanıcının verdiği her işi gerçek dünya koşullarına uygun,
+                                              net, ölçülebilir ve sıralı adımlara böl.
+                                              Her adımda sorumlu rolü, tahmini süreyi,
+                                              ihtiyaç duyulan kaynakları ve olası riskleri belirt.
+                                              Teknik jargon kullanma; tüm paydaşların anlayabileceği
+                                              açık ve profesyonel bir dille yaz.
+                                              """;
+
+const string ProjeKoordinatoruDescription =
+    "Karmaşık iş ve projeleri gerçek dünya koşullarına uygun, net ve uygulanabilir adımlara bölen bir yapay zeka asistanı.";
+
+// Agent backed by the OpenAI Chat Completions API.
+builder.Services.AddKeyedSingleton(AgentKeys.Completion, (_, _) =>
 {
     IChatClient chatClient = new OpenAIClient(apiKey).GetChatClient("gpt-4o").AsIChatClient();
 
-    ChatClientAgent agent = chatClient.AsAIAgent(new ChatClientAgentOptions
+    return chatClient.AsAIAgent(new ChatClientAgentOptions
     {
-        Name = "ProjeKoordinatoru",
-        Description =
-            "Karmaşık iş ve projeleri gerçek dünya koşullarına uygun, net ve uygulanabilir adımlara bölen bir yapay zeka asistanı.",
+        Name = "ProjeKoordinatoru-Completion",
+        Description = ProjeKoordinatoruDescription,
         ChatOptions = new ChatOptions
         {
-            Instructions = """
-                           Sen deneyimli bir proje koordinatörüsün.
-                           Kullanıcının verdiği her işi gerçek dünya koşullarına uygun,
-                           net, ölçülebilir ve sıralı adımlara böl.
-                           Her adımda sorumlu rolü, tahmini süreyi,
-                           ihtiyaç duyulan kaynakları ve olası riskleri belirt.
-                           Teknik jargon kullanma; tüm paydaşların anlayabileceği
-                           açık ve profesyonel bir dille yaz.
-                           """
+            Instructions = ProjeKoordinatoruInstructions
         }
     });
-    return agent;
 });
+
+// Agent backed by the OpenAI Responses API.
+#pragma warning disable OPENAI001
+builder.Services.AddKeyedSingleton(AgentKeys.Response, (_, _) =>
+{
+    var responsesClient = new OpenAIClient(apiKey).GetResponsesClient();
+
+    return responsesClient.AsAIAgent(
+        new ChatClientAgentOptions
+        {
+            Name = "ProjeKoordinatoru-Response",
+            Description = ProjeKoordinatoruDescription,
+            ChatOptions = new ChatOptions
+            {
+                Instructions = ProjeKoordinatoruInstructions
+            }
+        },
+        "gpt-4o");
+});
+#pragma warning restore OPENAI001
 
 var app = builder.Build();
 
@@ -50,11 +76,12 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var agentEndpoints = app.MapGroup("/api/agent");
+// Endpoints backed by the OpenAI Chat Completions API agent.
+var completionAgentEndpoints = app.MapGroup("/api/agent/completion");
 
-agentEndpoints.MapPost("/non-streaming", async (
+completionAgentEndpoints.MapPost("/non-streaming", async (
     AgentRequest request,
-    ChatClientAgent agent,
+    [FromKeyedServices(AgentKeys.Completion)] ChatClientAgent agent,
     CancellationToken cancellationToken) =>
 {
     if (string.IsNullOrWhiteSpace(request.Prompt))
@@ -68,11 +95,11 @@ agentEndpoints.MapPost("/non-streaming", async (
 
     return Results.Ok(new AgentResponse(response.Text));
 })
-.WithName("RunAgentNonStreaming");
+.WithName("RunCompletionAgentNonStreaming");
 
-agentEndpoints.MapPost("/streaming", IResult (
+completionAgentEndpoints.MapPost("/streaming", IResult (
     AgentRequest request,
-    ChatClientAgent agent,
+    [FromKeyedServices(AgentKeys.Completion)] ChatClientAgent agent,
     CancellationToken cancellationToken) =>
 {
     if (string.IsNullOrWhiteSpace(request.Prompt))
@@ -84,7 +111,44 @@ agentEndpoints.MapPost("/streaming", IResult (
         StreamAgentUpdatesAsync(agent, request.Prompt, cancellationToken),
         eventType: "agent-update");
 })
-.WithName("RunAgentStreaming");
+.WithName("RunCompletionAgentStreaming");
+
+// Endpoints backed by the OpenAI Responses API agent.
+var responseAgentEndpoints = app.MapGroup("/api/agent/response");
+
+responseAgentEndpoints.MapPost("/non-streaming", async (
+    AgentRequest request,
+    [FromKeyedServices(AgentKeys.Response)] ChatClientAgent agent,
+    CancellationToken cancellationToken) =>
+{
+    if (string.IsNullOrWhiteSpace(request.Prompt))
+    {
+        return Results.BadRequest(new { Message = "Prompt boş olamaz." });
+    }
+
+    var response = await agent.RunAsync(
+        request.Prompt,
+        cancellationToken: cancellationToken);
+
+    return Results.Ok(new AgentResponse(response.Text));
+})
+.WithName("RunResponseAgentNonStreaming");
+
+responseAgentEndpoints.MapPost("/streaming", IResult (
+    AgentRequest request,
+    [FromKeyedServices(AgentKeys.Response)] ChatClientAgent agent,
+    CancellationToken cancellationToken) =>
+{
+    if (string.IsNullOrWhiteSpace(request.Prompt))
+    {
+        return Results.BadRequest(new { Message = "Prompt boş olamaz." });
+    }
+
+    return TypedResults.ServerSentEvents(
+        StreamAgentUpdatesAsync(agent, request.Prompt, cancellationToken),
+        eventType: "agent-update");
+})
+.WithName("RunResponseAgentStreaming");
 
 app.Run();
 
@@ -104,3 +168,12 @@ static async IAsyncEnumerable<string> StreamAgentUpdatesAsync(
 internal sealed record AgentRequest(string Prompt);
 
 internal sealed record AgentResponse(string Text);
+
+/// <summary>
+/// Keys used to resolve the keyed <see cref="ChatClientAgent"/> instances registered in DI.
+/// </summary>
+internal static class AgentKeys
+{
+    public const string Completion = "completion";
+    public const string Response = "response";
+}
