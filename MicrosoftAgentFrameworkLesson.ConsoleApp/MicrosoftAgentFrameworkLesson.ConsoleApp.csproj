@@ -6,8 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <!-- Suppress MEAI001: ApprovalRequiredAIFunction and FunctionApprovalRequestContent
-         are preview APIs in Microsoft.Extensions.AI. Acknowledged for lesson demos. -->
-    <NoWarn>$(NoWarn);MEAI001</NoWarn>
+         are preview APIs in Microsoft.Extensions.AI. Acknowledged for lesson demos.
+         Suppress OPENAI001: OpenAI Responses API surface is a preview API. Acknowledged for lesson demos. -->
+    <NoWarn>$(NoWarn);MEAI001;OPENAI001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
