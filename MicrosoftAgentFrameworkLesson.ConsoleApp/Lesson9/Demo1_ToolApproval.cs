@@ -16,8 +16,8 @@ namespace MicrosoftAgentFrameworkLesson.ConsoleApp.Lesson9;
 ///
 /// Key types:
 ///   • ApprovalRequiredAIFunction  — wraps an AIFunction to require approval
-///   • FunctionApprovalRequestContent — present in response when approval is needed
-///   • FunctionApprovalRequestContent.CreateResponse(bool) — builds the answer message
+///   • ToolApprovalRequestContent — present in response when approval is needed
+///   • ToolApprovalRequestContent.CreateResponse(bool) — builds the answer message
 /// </summary>
 public static class Demo1_ToolApproval
 {
@@ -63,7 +63,7 @@ public static class Demo1_ToolApproval
         // Extract all pending approval requests from the response messages.
         var approvalRequests = response.Messages
             .SelectMany(m => m.Contents)
-            .OfType<FunctionApprovalRequestContent>()
+            .OfType<ToolApprovalRequestContent>()
             .ToList();
 
         if (approvalRequests.Count == 0)
@@ -77,8 +77,12 @@ public static class Demo1_ToolApproval
         Console.WriteLine($"Agent requires approval for {approvalRequests.Count} tool call(s):\n");
         foreach (var req in approvalRequests)
         {
-            Console.WriteLine($"  Tool      : {req.FunctionCall.Name}");
-            Console.WriteLine($"  Arguments : {req.FunctionCall.Arguments}");
+            var functionCall = (FunctionCallContent)req.ToolCall;
+            var arguments = functionCall.Arguments is { Count: > 0 }
+                ? string.Join(", ", functionCall.Arguments.Select(kv => $"{kv.Key}: {kv.Value}"))
+                : "(none)";
+            Console.WriteLine($"  Tool      : {functionCall.Name}");
+            Console.WriteLine($"  Arguments : {arguments}");
         }
 
         Console.Write("\nApprove? (y/n): ");

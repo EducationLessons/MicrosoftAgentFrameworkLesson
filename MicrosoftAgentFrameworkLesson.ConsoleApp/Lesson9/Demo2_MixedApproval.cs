@@ -89,7 +89,7 @@ public static class Demo2_MixedApproval
         {
             var approvalRequests = response.Messages
                 .SelectMany(m => m.Contents)
-                .OfType<FunctionApprovalRequestContent>()
+                .OfType<ToolApprovalRequestContent>()
                 .ToList();
 
             if (approvalRequests.Count == 0)
@@ -105,8 +105,12 @@ public static class Demo2_MixedApproval
 
             foreach (var req in approvalRequests)
             {
-                Console.WriteLine($"    Tool      : {req.FunctionCall.Name}");
-                Console.WriteLine($"    Arguments : {req.FunctionCall.Arguments}");
+                var functionCall = (FunctionCallContent)req.ToolCall;
+                var arguments = functionCall.Arguments is { Count: > 0 }
+                    ? string.Join(", ", functionCall.Arguments.Select(kv => $"{kv.Key}: {kv.Value}"))
+                    : "(none)";
+                Console.WriteLine($"    Tool      : {functionCall.Name}");
+                Console.WriteLine($"    Arguments : {arguments}");
                 Console.Write("    Approve? (y/n): ");
                 bool approved = Console.ReadLine()?.Trim().ToLower() == "y";
                 approvalContents.Add(req.CreateResponse(approved));
