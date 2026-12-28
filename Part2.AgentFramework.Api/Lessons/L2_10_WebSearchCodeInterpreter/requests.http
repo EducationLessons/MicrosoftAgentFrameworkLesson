@@ -1,0 +1,28 @@
+@host = http://localhost:5201
+
+### 1. Aynı soru, web araması olmadan ve web aramasıyla (bir arama, yaklaşık 0,01 dolar)
+GET {{host}}/2-10/search-the-web
+    ?question=.NET'in en son kararlı sürümü hangisi ve ne zaman yayımlandı?
+
+### 2. Bir web cevabı, aramaları ve kaynakları (her arama yaklaşık 0,01 dolar)
+GET {{host}}/2-10/show-sources
+    ?question=C%23 15 ile neler geldi?
+
+### 3. Model Python kodu yazar, sağlayıcı çalıştırır
+GET {{host}}/2-10/run-code
+    ?question='Merhaba agent' metninin SHA-256 özeti nedir?
+
+### 4. Tool kullanmayan bir cevabın ücreti
+GET {{host}}/2-10/read-the-cost
+    ?question=Fransa'nın başkenti neresi?
+
+### 4. Kod çalıştıran bir cevabın ücreti
+GET {{host}}/2-10/read-the-cost
+    ?question='Merhaba agent' metninin SHA-256 özeti nedir?
+
+### 4. Web araması yapan bir cevabın ücreti
+GET {{host}}/2-10/read-the-cost
+    ?question=Bugün İstanbul'da hava nasıl?
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/2-10/search-the-web

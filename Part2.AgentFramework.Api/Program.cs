@@ -7,6 +7,7 @@ using Part2.AgentFramework.Api.Lessons.L2_06_MultiModels;
 using Part2.AgentFramework.Api.Lessons.L2_07_DevUI;
 using Part2.AgentFramework.Api.Lessons.L2_08_FunctionTools;
 using Part2.AgentFramework.Api.Lessons.L2_09_ToolApproval;
+using Part2.AgentFramework.Api.Lessons.L2_10_WebSearchCodeInterpreter;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -20,6 +21,7 @@ builder.Services.AddProblemDetails();
 
 builder.AddLesson207();
 builder.AddLesson208();
+builder.AddLesson210();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -35,5 +37,6 @@ app.MapLesson206();
 app.MapLesson207();
 app.MapLesson208();
 app.MapLesson209();
+app.MapLesson210();
 
 await app.RunAsync();
