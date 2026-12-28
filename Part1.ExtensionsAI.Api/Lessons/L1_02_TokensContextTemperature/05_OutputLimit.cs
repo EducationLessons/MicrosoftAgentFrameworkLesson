@@ -12,16 +12,16 @@ public static class OutputLimit
         lesson.MapGet("/output-limit", AskAsync);
     }
 
-    private static async Task<OutputLimitResponse> AskAsync(string question, int maxOutputTokens, OpenAIClient openRouterClient, CancellationToken cancellationToken)
+    private async static Task<OutputLimitResponse> AskAsync(string question, int maxOutputTokens, OpenAIClient openRouterClient, CancellationToken cancellationToken)
     {
-        // Hidden reasoning counts as output too.
+        // Gizli reasoning de çıktı sayılır.
         var options = new ChatCompletionOptions { MaxOutputTokenCount = maxOutputTokens };
 
         ChatCompletion completion = await openRouterClient
             .GetChatClient(Model)
             .CompleteChatAsync([new UserChatMessage(question)], options, cancellationToken);
 
-        // The content can be empty when the limit is reached.
+        // Sınıra ulaşıldığında içerik boş olabilir.
         return new OutputLimitResponse(
             string.Concat(completion.Content.Select(part => part.Text)),
             completion.Usage.OutputTokenCount,

@@ -10,5 +10,6 @@
         </set>
       </option>
     </inspection_tool>
+    <inspection_tool class="SpellCheckingInspection" enabled="false" level="TYPO" enabled_by_default="false" />
   </profile>
 </component>

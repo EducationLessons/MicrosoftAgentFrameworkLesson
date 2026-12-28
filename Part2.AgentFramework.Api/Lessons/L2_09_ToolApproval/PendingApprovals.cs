@@ -6,10 +6,10 @@ namespace Part2.AgentFramework.Api.Lessons.L2_09_ToolApproval;
 
 internal static class PendingApprovals
 {
-    // Keeps each waiting conversation on the server. A restart of the API clears it.
-    private static readonly ConcurrentDictionary<Guid, PendingApproval> Waiting = new();
+    // Bekleyen her konuşmayı sunucuda tutar. API yeniden başlatılınca silinir.
+    private readonly static ConcurrentDictionary<Guid, PendingApproval> Waiting = new();
 
-    // Turns the result of a run into a reply: an answer, or an ID and the calls that wait for a decision.
+    // Çalıştırmanın sonucunu bir yanıta çevirir: ya bir cevap ya da bir ID ve karar bekleyen çağrılar.
     public static AgentReply CreateReply(AgentResponse response, AgentSession session)
     {
         ToolApprovalRequestContent[] requests =
@@ -29,7 +29,7 @@ internal static class PendingApprovals
         return new AgentReply(null, approvalId, calls, RoomAgent.ListFreeRooms());
     }
 
-    // Removes the entry, so only one decision can use it, even when two arrive together.
+    // Kaydı siler; böylece iki karar aynı anda gelse bile onu yalnızca biri kullanabilir.
     public static PendingApproval? Take(Guid approvalId)
     {
         return Waiting.TryRemove(approvalId, out PendingApproval? pending) ? pending : null;

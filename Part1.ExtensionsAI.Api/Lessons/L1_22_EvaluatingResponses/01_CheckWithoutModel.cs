@@ -9,7 +9,7 @@ public static class CheckWithoutModel
         lesson.MapGet("/check-without-model", CheckAsync);
     }
 
-    private static async Task<CheckWithoutModelResponse> CheckAsync(string answer, CancellationToken cancellationToken)
+    private async static Task<CheckWithoutModelResponse> CheckAsync(string answer, CancellationToken cancellationToken)
     {
         var evaluator = new FactEvaluator(ShopQuestions.Return.Fact, maxWords: 40);
 

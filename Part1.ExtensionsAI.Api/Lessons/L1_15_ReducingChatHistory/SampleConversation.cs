@@ -4,30 +4,30 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_15_ReducingChatHistory;
 
 public static class SampleConversation
 {
-    // One system message and six finished turns. Every call gets a new list with new messages.
+    // Bir system mesajı ve tamamlanmış altı tur. Her çağrı, yeni mesajlarla yeni bir liste alır.
     public static List<ChatMessage> Create()
     {
         return
         [
-            new(ChatRole.System, "You are a librarian. Answer in at most three short sentences."),
+            new(ChatRole.System, "Sen bir kütüphanecisin. En fazla üç kısa cümleyle cevap ver."),
 
-            new(ChatRole.User, "Hi! I need books for my daughter. She is 9, she loves animals, and she is terrified of spiders."),
-            new(ChatRole.Assistant, "Welcome! Animal stories are a great start for a 9-year-old. I will keep spiders out of my suggestions."),
+            new(ChatRole.User, "Merhaba! Kızım için kitap arıyorum. 9 yaşında, hayvanları çok seviyor ve örümceklerden ödü kopuyor."),
+            new(ChatRole.Assistant, "Hoş geldiniz! Hayvan hikâyeleri 9 yaşındaki bir çocuk için harika bir başlangıç. Önerilerimde örümceklere yer vermeyeceğim."),
 
-            new(ChatRole.User, "She has already read The Wild Robot. My library card number is 48213."),
-            new(ChatRole.Assistant, "Thank you, I found card 48213. Since she knows The Wild Robot, she could continue with the second book, The Wild Robot Escapes."),
+            new(ChatRole.User, "The Wild Robot'u zaten okudu. Kütüphane kartı numaram 48213."),
+            new(ChatRole.Assistant, "Teşekkürler, 48213 numaralı kartı buldum. The Wild Robot'u bildiğine göre ikinci kitapla, The Wild Robot Escapes ile devam edebilir."),
 
-            new(ChatRole.User, "Good idea. Do you have it here?"),
-            new(ChatRole.Assistant, "Yes, one copy is on shelf J-512 on the second floor. I can hold it for you until Thursday at 18:00."),
+            new(ChatRole.User, "İyi fikir. Burada var mı?"),
+            new(ChatRole.Assistant, "Evet, ikinci katta J-512 rafında bir kopya var. Sizin için perşembe saat 18:00'e kadar ayırabilirim."),
 
-            new(ChatRole.User, "Please hold it. How long can we keep it?"),
-            new(ChatRole.Assistant, "It is on hold for you. You can keep it for 21 days and renew it two times. A late book costs 25 cents per day."),
+            new(ChatRole.User, "Lütfen ayırın. Ne kadar süre bizde kalabilir?"),
+            new(ChatRole.Assistant, "Sizin için ayırdım. 21 gün sizde kalabilir ve süreyi iki kez uzatabilirsiniz. Geciken kitabın ücreti günde 25 senttir."),
 
-            new(ChatRole.User, "Do you also have reading events for children?"),
-            new(ChatRole.Assistant, "Yes, there is a reading hour every Saturday at 11:00 in the children's room. It is free, and she can bring her own book."),
+            new(ChatRole.User, "Çocuklar için okuma etkinlikleriniz de var mı?"),
+            new(ChatRole.Assistant, "Evet, her cumartesi saat 11:00'de çocuk odasında okuma saati var. Ücretsizdir ve kendi kitabını getirebilir."),
 
-            new(ChatRole.User, "Can I come with her, or do parents wait outside?"),
-            new(ChatRole.Assistant, "Parents are welcome to stay. There are chairs at the back of the room, and coffee is available on the first floor.")
+            new(ChatRole.User, "Ben de onunla gelebilir miyim, yoksa ebeveynler dışarıda mı bekliyor?"),
+            new(ChatRole.Assistant, "Ebeveynler kalabilir. Odanın arkasında sandalyeler var, birinci katta da kahve bulabilirsiniz.")
         ];
     }
 }

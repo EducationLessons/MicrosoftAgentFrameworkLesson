@@ -1,13 +1,15 @@
 @host = http://localhost:5201
 
-### 1. The same question to a plain chat client and to an agent with one tool
-GET {{host}}/2-01/same-question?question=I%20want%20to%20start%20task%2012.%20Which%20task%20can%20I%20work%20on%20right%20now%3F
+### 1. Aynı soru, düz bir chat client'a ve tek tool'u olan bir agent'a
+GET {{host}}/2-01/same-question
+    ?question=12 numaralı göreve başlamak istiyorum. Şu anda hangi görev üzerinde çalışabilirim?
 
-### 1. A question that needs no tool: the agent decides to answer directly
-GET {{host}}/2-01/same-question?question=What%20is%20a%20task%20board%3F
+### 1. Tool gerektirmeyen bir soru: agent doğrudan cevap vermeye karar verir
+GET {{host}}/2-01/same-question
+    ?question=Görev panosu nedir?
 
-### 2. The first question again, solved with normal code
+### 2. İlk soru yeniden, bu kez normal kodla çözülüyor
 GET {{host}}/2-01/normal-code?taskId=12
 
-### Error case: no question, so 400 and no model call
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/2-01/same-question

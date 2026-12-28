@@ -9,15 +9,15 @@ public static class OutputLimit
         lesson.MapGet("/output-limit", AskAsync);
     }
 
-    private static async Task<OutputLimitResponse> AskAsync(
+    private async static Task<OutputLimitResponse> AskAsync(
         string question, int maxOutputTokens, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // The limit counts the answer and the hidden reasoning together.
+        // Sınır, cevabı ve gizli reasoning'i birlikte sayar.
         var options = new ChatOptions { MaxOutputTokens = maxOutputTokens };
 
         ChatResponse response = await chatClient.GetResponseAsync(question, options, cancellationToken);
 
-        // Length means that the limit cut the answer off.
+        // Length, cevabın sınır yüzünden kesildiği anlamına gelir.
         bool cutOff = response.FinishReason == ChatFinishReason.Length;
 
         return new OutputLimitResponse(

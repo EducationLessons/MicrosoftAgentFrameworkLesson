@@ -9,13 +9,13 @@ public static class CompareWithExactText
         lesson.MapGet("/compare-with-exact-text", CompareAsync);
     }
 
-    private static async Task<CompareWithExactTextResponse> CompareAsync(string query, ArticleIndex index, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
+    private async static Task<CompareWithExactTextResponse> CompareAsync(string query, ArticleIndex index, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
     {
-        // Search by meaning: always finds something, but not always the right thing.
+        // Anlama göre arama: her zaman bir şey bulur ama her zaman doğru şeyi bulmaz.
         ReadOnlyMemory<float> queryVector = await generator.GenerateVectorAsync(query, cancellationToken: cancellationToken);
         IEnumerable<SearchHit> byMeaning = index.Search(queryVector).Take(2);
 
-        // Search by exact text: finds an article only when it contains the query letter by letter. No model needed.
+        // Tam metin eşleşmesiyle arama: makaleyi yalnızca sorguyu harfi harfine içeriyorsa bulur. Model gerekmez.
         IEnumerable<string> byExactText = HelpArticles.All
             .Where(article => $"{article.Title}. {article.Text}".Contains(query, StringComparison.OrdinalIgnoreCase))
             .Select(article => article.Title);

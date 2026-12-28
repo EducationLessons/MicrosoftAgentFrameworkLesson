@@ -10,16 +10,16 @@ public static class JudgeScore
         lesson.MapGet("/judge-score", ScoreAsync);
     }
 
-    private static async Task<IResult> ScoreAsync(string answer, [FromKeyedServices(JudgeClient.Key)] IChatClient judge, CancellationToken cancellationToken)
+    private async static Task<IResult> ScoreAsync(string answer, [FromKeyedServices(JudgeClient.Key)] IChatClient judge, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(answer))
         {
-            return Results.Problem("The 'answer' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'answer' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         NumericMetric metric = await AnswerJudge.ScoreAsync(ShopQuestions.Return, answer, judge, cancellationToken);
 
-        // The library's own rule: a score of 4 or 5 passes. No score is a failure.
+        // Kütüphanenin kendi kuralı: 4 ya da 5 puan geçer. Puan yoksa başarısız sayılır.
         bool passed = metric.Interpretation is { Failed: false };
 
         return Results.Ok(new JudgeScoreResponse(metric.Value, passed, metric.Reason));

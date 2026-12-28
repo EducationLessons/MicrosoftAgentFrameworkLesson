@@ -9,10 +9,10 @@ public static class ReasoningEffortLevel
         lesson.MapGet("/reasoning-effort-level", AskAsync);
     }
 
-    private static async Task<ReasoningEffortLevelResponse> AskAsync(
+    private async static Task<ReasoningEffortLevelResponse> AskAsync(
         string question, ReasoningEffort effort, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // How much should the model think before it answers? None, Low, Medium, High or ExtraHigh.
+        // Model cevap vermeden önce ne kadar düşünmeli? None, Low, Medium, High ya da ExtraHigh.
         var options = new ChatOptions
         {
             Reasoning = new ReasoningOptions { Effort = effort }

@@ -9,17 +9,17 @@ public static class FullHistory
         lesson.MapGet("/full-history", AskAsync);
     }
 
-    private static async Task<IResult> AskAsync(string? question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> AskAsync(string? question, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(question))
         {
-            return Results.Problem("The 'question' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'question' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         List<ChatMessage> history = SampleConversation.Create();
         history.Add(new ChatMessage(ChatRole.User, question));
 
-        // The normal client sends every message.
+        // Normal istemci her mesajı gönderir.
         ChatResponse response = await chatClient.GetResponseAsync(history, cancellationToken: cancellationToken);
 
         return Results.Ok(new FullHistoryResponse(response.Text, history.Count, response.Usage?.InputTokenCount));

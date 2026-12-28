@@ -12,12 +12,12 @@ public static class RefundByModel
         lesson.MapGet("/refund-by-model", CheckAsync);
     }
 
-    private static async Task<RefundByModelResponse> CheckAsync(string message, OpenAIClient openRouterClient, CancellationToken cancellationToken)
+    private async static Task<RefundByModelResponse> CheckAsync(string message, OpenAIClient openRouterClient, CancellationToken cancellationToken)
     {
-        // Generative AI: describe the task in plain words.
+        // Üretken yapay zekâ: görevi düz cümlelerle anlatırsınız.
         ChatMessage[] messages =
         [
-            new SystemChatMessage("Is the customer asking for a refund? Answer only yes or no."),
+            new SystemChatMessage("Müşteri para iadesi mi istiyor? Yalnızca evet ya da hayır diye cevap ver."),
             new UserChatMessage(message)
         ];
 

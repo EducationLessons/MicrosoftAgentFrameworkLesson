@@ -6,5 +6,5 @@ public record Checklist(IReadOnlyList<ChecklistStep> Steps);
 
 public record ChecklistStep(
     string Title,
-    [property: Description("One short sentence.")] string Details,
-    [property: Description("How long this step takes, including waiting time.")] int Minutes);
+    [property: Description("Tek bir kısa cümle.")] string Details,
+    [property: Description("Bekleme süresi dahil bu adımın ne kadar sürdüğü.")] int Minutes);

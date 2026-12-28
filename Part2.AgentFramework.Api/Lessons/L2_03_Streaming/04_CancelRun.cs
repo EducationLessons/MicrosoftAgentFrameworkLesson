@@ -11,16 +11,16 @@ public static class CancelRun
         lesson.MapGet("/cancel-run", RunAndCancelAsync);
     }
 
-    private static async Task<CancelRunResponse> RunAndCancelAsync(
+    private async static Task<CancelRunResponse> RunAndCancelAsync(
         string task, double seconds, IChatClient chatClient, CancellationToken cancellationToken)
     {
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "TaskPlanner",
-                instructions: "Write a detailed plan with numbered steps for the user's task. Explain each step in a full paragraph.")
+                instructions: "Kullanıcının görevi için numaralı adımlardan oluşan ayrıntılı bir plan yaz. Her adımı tam bir paragrafla açıkla.")
             .WithTelemetry();
 
-        // Cancelled by the timer, or by the caller when it disconnects.
+        // Zamanlayıcı ya da bağlantısını kesen çağıran tarafından iptal edildi.
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         stop.CancelAfter(TimeSpan.FromSeconds(seconds));
 
@@ -39,7 +39,7 @@ public static class CancelRun
             cancelled = true;
         }
 
-        // The updates that arrived before the stop still make an AgentResponse, but only a partial one.
+        // Durdurmadan önce gelen güncellemeler yine bir AgentResponse oluşturur, ama yalnızca kısmi bir yanıt.
         AgentResponse partial = updates.ToAgentResponse();
 
         return new CancelRunResponse(cancelled, partial.Text, partial.Usage?.OutputTokenCount);

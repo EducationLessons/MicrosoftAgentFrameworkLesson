@@ -9,10 +9,10 @@ public static class StopEarly
         lesson.MapGet("/stop-early", AskAndStopAsync);
     }
 
-    private static async Task<StopEarlyResponse> AskAndStopAsync(
+    private async static Task<StopEarlyResponse> AskAndStopAsync(
         string question, int seconds, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // Cancelled by the timer, or by the caller when it disconnects.
+        // Zamanlayıcı ya da bağlantısını kesen çağıran tarafından iptal edildi.
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         stop.CancelAfter(TimeSpan.FromSeconds(seconds));
 
@@ -31,7 +31,7 @@ public static class StopEarly
             stopped = true;
         }
 
-        // The pieces that arrived before the stop are still in the list. The token usage is not.
+        // Durdurmadan önce gelen parçalar hâlâ listededir. Token kullanımı ise yoktur.
         ChatResponse partial = updates.ToChatResponse();
 
         return new StopEarlyResponse(stopped, partial.Text, partial.Usage?.OutputTokenCount);

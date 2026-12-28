@@ -9,10 +9,10 @@ public static class CacheKey
         lesson.MapGet("/cache-key", AskAsync);
     }
 
-    private static async Task<CacheKeyResponse> AskAsync(
+    private async static Task<CacheKeyResponse> AskAsync(
         string question, string? instructions, string? model, [FromKeyedServices(MissAndHit.ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // The key is a hash of the messages and these options. A change in any of them is a new key.
+        // Anahtar, mesajların ve bu seçeneklerin hash'idir. Herhangi birindeki değişiklik yeni bir anahtar demektir.
         var options = new ChatOptions
         {
             Instructions = instructions,

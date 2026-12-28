@@ -12,7 +12,7 @@ public class TicketRouterTests
         TicketRoute route = await RouteAsync(Category(billing: 0.05, technical: 0.05, account: 0.90));
 
         Assert.Equal("Account", route.Queue);
-        // The score is 0 * 0.1 + 1 * 0.2 + 2 * 0.7 = 1.6, and the limit is 1.5.
+        // Puan 0 * 0.1 + 1 * 0.2 + 2 * 0.7 = 1.6, sınır ise 1.5.
         Assert.True(route.Urgent);
     }
 
@@ -33,7 +33,7 @@ public class TicketRouterTests
         Assert.Contains("category", route.Reason);
     }
 
-    // Only the category changes from test to test. The other two answers stay the same.
+    // Testten teste yalnızca kategori değişir. Diğer iki cevap aynı kalır.
     private static Task<TicketRoute> RouteAsync(DecisionAnswer category)
     {
         var decisionClient = new FakeDecisionClient(
@@ -41,7 +41,7 @@ public class TicketRouterTests
             new BinaryDecisionAnswer("refundProbability", 0.02),
             new ScoreDecisionAnswer("urgency", null, [new("low", 0.1), new("medium", 0.2), new("high", 0.7)]));
 
-        return new TicketRouter(decisionClient).RouteAsync("The fake client does not read this.", TestContext.Current.CancellationToken);
+        return new TicketRouter(decisionClient).RouteAsync("Sahte istemci bunu okumaz.", TestContext.Current.CancellationToken);
     }
 
     private static ChoiceDecisionAnswer Category(double billing, double technical, double account)

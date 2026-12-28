@@ -6,7 +6,7 @@ public static class JudgeClient
 {
     public const string Key = "judge";
 
-    // Not the model that writes the answers. A judge should not score its own work.
+    // Cevapları yazan model değil. Hakem kendi işini puanlamamalıdır.
     private const string Model = "mistralai/mistral-5-flash";
 
     public static void Add(IServiceCollection services)
@@ -16,7 +16,7 @@ public static class JudgeClient
             {
                 options.ModelId = Model;
 
-                // The evaluator allows only 800. Hidden reasoning can use them up before the score is written.
+                // Evaluator yalnızca 800'e izin verir. Gizli reasoning, puan yazılmadan önce bunu tüketebilir.
                 options.MaxOutputTokens = 4000;
             });
     }

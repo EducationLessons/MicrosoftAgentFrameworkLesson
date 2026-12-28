@@ -9,12 +9,12 @@ public static class SystemMessage
         lesson.MapGet("/system-message", AskHelpDeskAsync);
     }
 
-    private static async Task<SystemMessageResponse> AskHelpDeskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<SystemMessageResponse> AskHelpDeskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // The system message tells the model how to behave. The user message holds the question.
+        // System mesajı modele nasıl davranacağını söyler. User mesajı soruyu taşır.
         ChatMessage[] messages =
         [
-            new(ChatRole.System, "You are an IT help desk assistant. Answer in at most three short sentences."),
+            new(ChatRole.System, "Sen bir BT yardım masası asistanısın. En fazla üç kısa cümleyle cevap ver."),
             new(ChatRole.User, question)
         ];
 

@@ -1,52 +1,73 @@
 @host = http://localhost:5101
 
-### 1. Turn one text into an embedding
-GET {{host}}/1-16/create-embedding?text=I%20forgot%20my%20password.
+### 1. Bir metni embedding'e çevir
+GET {{host}}/1-16/create-embedding
+    ?text=Parolamı unuttum.
 
-### 2. Different words, similar meaning
-GET {{host}}/1-16/compare-two-texts?first=I%20forgot%20my%20password.&second=How%20do%20I%20reset%20my%20login%3F
+### 2. Farklı kelimeler, benzer anlam
+GET {{host}}/1-16/compare-two-texts
+    ?first=Parolamı unuttum.
+    &second=Giriş bilgilerimi nasıl sıfırlarım?
 
-### 2. Nothing in common
-GET {{host}}/1-16/compare-two-texts?first=I%20forgot%20my%20password.&second=The%20pizza%20was%20cold.
+### 2. Ortak hiçbir şey yok
+GET {{host}}/1-16/compare-two-texts
+    ?first=Parolamı unuttum.
+    &second=Pizza soğuktu.
 
-### 2. The opposite meaning, but a high number
-GET {{host}}/1-16/compare-two-texts?first=The%20invoice%20is%20paid.&second=The%20invoice%20is%20not%20paid.
+### 2. Zıt anlam, ama yüksek bir sayı
+GET {{host}}/1-16/compare-two-texts
+    ?first=Fatura ödendi.
+    &second=Fatura ödenmedi.
 
-### 3. The closest messages in a small list
-GET {{host}}/1-16/find-closest-texts?query=My%20delivery%20took%20too%20long
+### 3. Küçük bir listedeki en yakın mesajlar
+GET {{host}}/1-16/find-closest-texts
+    ?query=Teslimatım çok uzun sürdü
 
-### 4. Send this twice: the second answer comes from the cache
-GET {{host}}/1-16/cache-embeddings?text=How%20long%20is%20the%20warranty%3F
+### 4. Bunu iki kez gönder: ikinci cevap cache'ten gelir
+GET {{host}}/1-16/cache-embeddings
+    ?text=Garanti süresi ne kadar?
 
-### 4. One small letter is different, so the model is called again
-GET {{host}}/1-16/cache-embeddings?text=how%20long%20is%20the%20warranty%3F
+### 4. Tek bir küçük harf farklı, bu yüzden model yeniden çağrılır
+GET {{host}}/1-16/cache-embeddings
+    ?text=garanti süresi ne kadar?
 
-### 5. Send this twice: the counter grows
-GET {{host}}/1-16/count-tokens?text=How%20long%20is%20the%20warranty%3F
+### 5. Bunu iki kez gönder: sayaç artar
+GET {{host}}/1-16/count-tokens
+    ?text=Garanti süresi ne kadar?
 
-### 6. Create the vectors of the help articles once. The next requests need them
+### 6. Yardım makalelerinin vektörlerini bir kez oluştur. Sonraki istekler bunlara ihtiyaç duyar
 POST {{host}}/1-16/index-articles
 
-### 7. Search by meaning
-GET {{host}}/1-16/search-articles?query=My%20computer%20is%20old%20and%20slow%2C%20can%20I%20get%20another%20one%3F
+### 7. Anlama göre ara
+GET {{host}}/1-16/search-articles
+    ?query=Bilgisayarım eski ve yavaş, başka bir tane alabilir miyim?
 
-### 7. No article fits, but the search still finds three
-GET {{host}}/1-16/search-articles?query=What%20is%20on%20the%20lunch%20menu%20today%3F
+### 7. Uygun makale yok, ama arama yine de üç tane bulur
+GET {{host}}/1-16/search-articles
+    ?query=Bugün öğle yemeği menüsünde ne var?
 
-### 7. The same question with a minimum score
-GET {{host}}/1-16/search-articles?query=What%20is%20on%20the%20lunch%20menu%20today%3F&minimumScore=0.25
+### 7. Aynı soru, en düşük puan sınırıyla
+GET {{host}}/1-16/search-articles
+    ?query=Bugün öğle yemeği menüsünde ne var?
+    &minimumScore=0.25
 
-### 8. An error code: only the exact text search is right
+### 8. Hata kodu: yalnızca tam metin eşleşmesiyle arama doğru sonucu verir
 GET {{host}}/1-16/compare-with-exact-text?query=E-4012
 
-### 8. A question in other words: only the search by meaning finds the article
-GET {{host}}/1-16/compare-with-exact-text?query=let%20my%20teammate%20see%20my%20meetings
+### 8. Başka kelimelerle sorulan soru: makaleyi yalnızca anlama göre arama bulur
+GET {{host}}/1-16/compare-with-exact-text
+    ?query=ekip arkadaşım toplantılarımı görebilsin
 
-### 9. A table of similarities: which texts belong together? Change the texts and try again
-GET {{host}}/1-16/similarity-table?text=The%20bank%20raised%20its%20interest%20rates.&text=The%20lender%20made%20loans%20more%20expensive.&text=We%20sat%20on%20the%20bank%20of%20the%20river.&text=They%20had%20a%20picnic%20beside%20the%20water.&text=The%20bank%20did%20not%20raise%20its%20interest%20rates.
+### 9. Benzerlik tablosu: hangi metinler birbirine ait? Metinleri değiştirip yeniden dene
+GET {{host}}/1-16/similarity-table
+    ?text=Banka faiz oranlarını yükseltti.
+    &text=Kredi kuruluşu borçlanmayı pahalılaştırdı.
+    &text=Nehir kenarındaki banka oturduk.
+    &text=Suyun yanında piknik yaptılar.
+    &text=Banka faiz oranlarını yükseltmedi.
 
-### Error case: no text, so 400 and no model call
+### Hata durumu: metin yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/1-16/create-embedding
 
-### Error case: a table needs two texts, so 400 and no model call
-GET {{host}}/1-16/similarity-table?text=Alone
+### Hata durumu: tablo iki metin gerektirir, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/1-16/similarity-table?text=Yalnız

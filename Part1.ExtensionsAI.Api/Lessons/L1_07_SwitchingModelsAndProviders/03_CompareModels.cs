@@ -10,13 +10,13 @@ public static class CompareModels
         lesson.MapGet("/compare-models", CompareAsync);
     }
 
-    private static async Task<ModelResult[]> CompareAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<ModelResult[]> CompareAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // The same question goes to every model at the same time.
+        // Aynı soru aynı anda her modele gider.
         return await Task.WhenAll(VendorModels.All.Select(model => AskAsync(model, question, chatClient, cancellationToken)));
     }
 
-    private static async Task<ModelResult> AskAsync(string model, string question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<ModelResult> AskAsync(string model, string question, IChatClient chatClient, CancellationToken cancellationToken)
     {
         var options = new ChatOptions { ModelId = model };
         long start = Stopwatch.GetTimestamp();

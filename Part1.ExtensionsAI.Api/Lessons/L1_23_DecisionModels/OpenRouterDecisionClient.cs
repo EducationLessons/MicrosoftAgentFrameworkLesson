@@ -4,7 +4,7 @@ using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_23_DecisionModels;
 
-// Translates between IDecisionClient and the Decisions API of OpenRouter.
+// IDecisionClient ile OpenRouter'ın Decisions API'si arasında çeviri yapar.
 public sealed class OpenRouterDecisionClient(HttpClient httpClient, string model) : IDecisionClient
 {
     public async Task<DecisionResponse> GetDecisionAsync(
@@ -12,7 +12,7 @@ public sealed class OpenRouterDecisionClient(HttpClient httpClient, string model
     {
         if (request.Contents is { Count: > 0 })
         {
-            throw new NotSupportedException("This client sends only the state, not images or other content.");
+            throw new NotSupportedException("Bu istemci yalnızca state gönderir; görsel ya da başka içerik göndermez.");
         }
 
         var body = new JsonObject
@@ -40,7 +40,7 @@ public sealed class OpenRouterDecisionClient(HttpClient httpClient, string model
 
         return question switch
         {
-            // "noul" is the name of a yes/no question in this API.
+            // "noul", bu API'de evet/hayır sorusunun adıdır.
             BinaryDecisionQuestion => new JsonObject { ["type"] = "noul", ["instructions"] = instructions },
             ChoiceDecisionQuestion choice => new JsonObject
             {
@@ -55,7 +55,7 @@ public sealed class OpenRouterDecisionClient(HttpClient httpClient, string model
                 ["instructions"] = instructions,
                 ["criteria"] = new JsonArray([.. score.Levels.Select(level => $"{level.Id}: {Text(level.Description)}")])
             },
-            _ => throw new NotSupportedException($"The question kind '{question.Kind}' is not supported.")
+            _ => throw new NotSupportedException($"'{question.Kind}' soru türü desteklenmiyor.")
         };
     }
 
@@ -65,19 +65,19 @@ public sealed class OpenRouterDecisionClient(HttpClient httpClient, string model
 
         return (question, answer.GetProperty("type").GetString()) switch
         {
-            // The model can refuse a question. That is an answer too, not an error.
+            // Model bir soruyu reddedebilir. Bu da bir cevaptır, hata değildir.
             (_, "refusal") => new UnansweredDecisionAnswer(question.Id, question.Kind) { Reason = DecisionUnansweredReason.Refusal },
             (BinaryDecisionQuestion, "noul") => new BinaryDecisionAnswer(question.Id, answer.GetProperty("noul").GetDouble()),
             (ChoiceDecisionQuestion choice, "choice") => new ChoiceDecisionAnswer(
                 question.Id,
                 answer.GetProperty("choice").GetString()!,
                 [.. choice.Candidates.Select(candidate => Probability(answer, candidate.Id, candidate.Id))]),
-            // The API numbers the levels: 0, 1, 2. We give them their own names back.
+            // API seviyeleri numaralandırır: 0, 1, 2. Biz onlara kendi adlarını geri veririz.
             (ScoreDecisionQuestion score, "score") => new ScoreDecisionAnswer(
                 question.Id,
                 answer.GetProperty("score").GetDouble(),
                 [.. score.Levels.Select((level, index) => Probability(answer, $"{index}", level.Id))]),
-            var (_, type) => throw new NotSupportedException($"The answer type '{type}' does not fit the question '{question.Id}'.")
+            var (_, type) => throw new NotSupportedException($"'{type}' cevap türü '{question.Id}' sorusuna uymuyor.")
         };
     }
 
@@ -91,6 +91,6 @@ public sealed class OpenRouterDecisionClient(HttpClient httpClient, string model
 
     public void Dispose()
     {
-        // Nothing to do: the HttpClient belongs to IHttpClientFactory.
+        // Yapılacak bir şey yok: HttpClient, IHttpClientFactory'ye aittir.
     }
 }

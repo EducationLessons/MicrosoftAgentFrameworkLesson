@@ -9,20 +9,20 @@ public static class ReadAPdf
         lesson.MapPost("/read-a-pdf", ReadAsync);
     }
 
-    // The request body is the PDF file itself.
-    private static async Task<IResult> ReadAsync(string question, HttpRequest request, IChatClient chatClient, CancellationToken cancellationToken)
+    // İstek gövdesi, PDF dosyasının kendisidir.
+    private async static Task<IResult> ReadAsync(string question, HttpRequest request, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (request.ContentType is not "application/pdf")
         {
-            return Results.Problem("Send a PDF file.", statusCode: StatusCodes.Status415UnsupportedMediaType);
+            return Results.Problem("Bir PDF dosyası gönderin.", statusCode: StatusCodes.Status415UnsupportedMediaType);
         }
 
-        // Only the media type is different. The PDF is not converted to images first.
+        // Yalnızca media type farklıdır. PDF önce görsellere dönüştürülmez.
         DataContent pdf = await DataContent.LoadFromAsync(request.Body, "application/pdf", cancellationToken);
 
         ChatMessage[] messages =
         [
-            new(ChatRole.System, "Answer only from the attached file. If the answer is not in it, say so."),
+            new(ChatRole.System, "Yalnızca ekteki dosyaya göre cevap ver. Cevap dosyada yoksa bunu söyle."),
             new(ChatRole.User, [new TextContent(question), pdf])
         ];
 

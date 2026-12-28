@@ -12,31 +12,31 @@ public static class IngestDocument
         lesson.MapPost("/ingest-document", IngestAsync);
     }
 
-    private static async Task<IResult> IngestAsync(VectorStore vectorStore, IChatClient chatClient, Tokenizer tokenizer, IHostEnvironment environment, ILoggerFactory loggerFactory, CancellationToken cancellationToken)
+    private async static Task<IResult> IngestAsync(VectorStore vectorStore, IChatClient chatClient, Tokenizer tokenizer, IHostEnvironment environment, ILoggerFactory loggerFactory, CancellationToken cancellationToken)
     {
         var chunker = new HeaderChunker(new IngestionChunkerOptions(tokenizer) { MaxTokensPerChunk = 200 });
 
-        // Optional: the model adds up to three keywords to each chunk. Without a logger, a failed call stays invisible.
-        // The default sends 20 chunks in one call. Our model then returned one answer for all of them, so send one by one.
+        // İsteğe bağlı: model her chunk'a en fazla üç anahtar kelime ekler. Logger olmadan başarısız bir çağrı fark edilmez.
+        // Varsayılan, tek çağrıda 20 chunk gönderir. Modelimiz o durumda hepsi için tek cevap döndürdü, bu yüzden tek tek gönderin.
         var enricherOptions = new EnricherOptions(chatClient) { BatchSize = 1, LoggerFactory = loggerFactory };
         var keywords = new KeywordEnricher(enricherOptions, predefinedKeywords: [], maxKeywords: 3);
 
-        // Saves the chunks. The store creates a vector with 1,536 numbers for each one.
+        // Chunk'ları kaydeder. Store her biri için 1,536 sayılık bir vektör oluşturur.
         var writer = new VectorStoreWriter<string>(vectorStore, dimensionCount: 1536, new VectorStoreWriterOptions { CollectionName = GuideChunk.Collection });
 
-        // ServiceDefaults already exports traces from the source named after the application.
+        // ServiceDefaults, uygulamanın adını taşıyan kaynaktan gelen trace'leri zaten dışa aktarır.
         using var pipeline = new IngestionPipeline<string>(
             new MarkdownReader(), chunker, writer, new IngestionPipelineOptions { ActivitySourceName = environment.ApplicationName }, loggerFactory)
         {
             ChunkProcessors = { keywords }
         };
 
-        // The pipeline returns one result per file. A file that fails does not throw, so check Succeeded.
+        // Pipeline dosya başına bir sonuç döndürür. Başarısız olan dosya exception fırlatmaz, bu yüzden Succeeded'ı kontrol edin.
         IngestionResult result = await pipeline.ProcessAsync([SampleDocument.GetFile(environment)], cancellationToken).SingleAsync(cancellationToken);
 
         return result.Succeeded
             ? Results.Ok(new IngestDocumentResponse(GuideChunk.Collection, Path.GetFileName(result.DocumentId)))
-            : Results.Problem("The document was not saved. The log of the API shows why.", statusCode: StatusCodes.Status500InternalServerError);
+            : Results.Problem("Belge kaydedilmedi. Nedeni API'nin log'unda yazıyor.", statusCode: StatusCodes.Status500InternalServerError);
     }
 }
 

@@ -1,36 +1,39 @@
 @host = http://localhost:5101
 
-### 1. Ask one question
-GET {{host}}/1-04/ask-one-question?question=My%20laptop%20cannot%20connect%20to%20the%20office%20Wi-Fi.%20What%20should%20I%20try%20first%3F
+### 1. Tek bir soru sor
+GET {{host}}/1-04/ask-one-question
+    ?question=Dizüstü bilgisayarım ofis Wi-Fi ağına bağlanamıyor. Önce ne denemeliyim?
 
-### 2. The same question with a system message: a short help desk answer
-GET {{host}}/1-04/system-message?question=My%20laptop%20cannot%20connect%20to%20the%20office%20Wi-Fi.%20What%20should%20I%20try%20first%3F
+### 2. Aynı soru, system mesajıyla: kısa bir yardım masası cevabı
+GET {{host}}/1-04/system-message
+    ?question=Dizüstü bilgisayarım ofis Wi-Fi ağına bağlanamıyor. Önce ne denemeliyim?
 
-### 3. The answer with its token usage
-GET {{host}}/1-04/token-usage?question=My%20laptop%20cannot%20connect%20to%20the%20office%20Wi-Fi.%20What%20should%20I%20try%20first%3F
+### 3. Cevap ve token kullanımı
+GET {{host}}/1-04/token-usage
+    ?question=Dizüstü bilgisayarım ofis Wi-Fi ağına bağlanamıyor. Önce ne denemeliyim?
 
-### 4. Start a conversation. The script keeps its ID for the next requests
+### 4. Konuşma başlat. Script, ID'yi sonraki istekler için saklar
 POST {{host}}/1-04/conversations
 
 > {% client.global.set("conversationId", response.body["conversationId"]); %}
 
-### 5. First message of the conversation
+### 5. Konuşmanın ilk mesajı
 POST {{host}}/1-04/conversations/{{conversationId}}/messages
 Content-Type: application/json
 
-{ "text": "Recommend three novels set in space. Give me a numbered list with only titles and authors." }
+{ "text": "Uzayda geçen üç roman öner. Yalnızca kitap ve yazar adlarını içeren numaralı bir liste ver." }
 
-### 5. A question that needs the earlier answer
+### 5. Önceki cevabı gerektiren bir soru
 POST {{host}}/1-04/conversations/{{conversationId}}/messages
 Content-Type: application/json
 
-{ "text": "What is the second one about?" }
+{ "text": "İkincisi ne hakkında?" }
 
-### Error case: no question, so 400 and no model call
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/1-04/ask-one-question
 
-### Error case: unknown conversation, so 404
+### Hata durumu: bilinmeyen konuşma, bu yüzden 404
 POST {{host}}/1-04/conversations/00000000-0000-0000-0000-000000000000/messages
 Content-Type: application/json
 
-{ "text": "Hello" }
+{ "text": "Merhaba" }

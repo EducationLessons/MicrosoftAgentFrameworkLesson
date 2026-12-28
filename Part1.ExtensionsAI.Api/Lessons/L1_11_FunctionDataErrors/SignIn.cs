@@ -10,7 +10,7 @@ public static class SignIn
         lesson.MapPost("/sign-in/{customerId}", CreateCookie);
     }
 
-    // Only for this lesson: a real sign-in checks a password first.
+    // Yalnızca bu ders için: gerçek bir oturum açma önce parolayı kontrol eder.
     private static IResult CreateCookie(string customerId)
     {
         var identity = new ClaimsIdentity(

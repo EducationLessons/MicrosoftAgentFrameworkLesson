@@ -2,16 +2,16 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_16_EmbeddingsSemanticSearch;
 
 public static class HelpArticles
 {
-    public static readonly HelpArticle[] All =
+    public readonly static HelpArticle[] All =
     [
-        new("Reset your password", "Open the sign-in page, choose Forgot password, and follow the link that we send to your email address."),
-        new("Connect to the office Wi-Fi", "Select the network Office-Staff and sign in with your work account. Guests use the network Office-Guest."),
-        new("Work from home with the VPN", "Start the VPN app before you open internal websites or shared folders from outside the office."),
-        new("Request a new laptop", "Laptops are replaced every four years. Ask your manager to approve the request in the hardware shop."),
-        new("Fix error E-4012 when printing", "The printer has lost its connection to the print server. Restart the printer and send the document again."),
-        new("Fix error E-4021 when printing", "The paper tray is empty or not closed. Add paper, close the tray, and press OK on the printer."),
-        new("Share a calendar with a colleague", "Open the calendar settings, choose Share, and select who can see or change your appointments."),
-        new("Report a suspicious email", "Do not open links or attachments. Choose Report phishing in the mail app, and the security team checks the message.")
+        new("Parolanızı sıfırlayın", "Oturum açma sayfasını açın, Parolamı unuttum'u seçin ve e-posta adresinize gönderdiğimiz bağlantıyı izleyin."),
+        new("Ofis Wi-Fi ağına bağlanın", "Office-Staff ağını seçin ve iş hesabınızla oturum açın. Misafirler Office-Guest ağını kullanır."),
+        new("VPN ile evden çalışın", "Ofis dışından dahili web sitelerini ya da paylaşılan klasörleri açmadan önce VPN uygulamasını başlatın."),
+        new("Yeni bir dizüstü bilgisayar isteyin", "Dizüstü bilgisayarlar dört yılda bir yenilenir. Yöneticinizden donanım mağazasındaki isteği onaylamasını isteyin."),
+        new("Yazdırırken çıkan E-4012 hatasını giderin", "Yazıcının yazdırma sunucusuyla bağlantısı kesildi. Yazıcıyı yeniden başlatın ve belgeyi tekrar gönderin."),
+        new("Yazdırırken çıkan E-4021 hatasını giderin", "Kâğıt tepsisi boş ya da kapanmamış. Kâğıt ekleyin, tepsiyi kapatın ve yazıcıda OK tuşuna basın."),
+        new("Takviminizi bir iş arkadaşınızla paylaşın", "Takvim ayarlarını açın, Paylaş'ı seçin ve randevularınızı kimlerin görebileceğini ya da değiştirebileceğini belirleyin."),
+        new("Şüpheli bir e-postayı bildirin", "Bağlantıları ya da ekleri açmayın. Posta uygulamasında Kimlik avı bildir'i seçin; güvenlik ekibi mesajı inceler.")
     ];
 }
 

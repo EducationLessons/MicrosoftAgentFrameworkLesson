@@ -11,9 +11,9 @@ public static class CancelTool
         lesson.MapGet("/cancel-tool", AskAsync).RequireAuthorization();
     }
 
-    private static async Task<IResult> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // Stops when the caller disconnects, and also after eight seconds.
+        // Çağıran bağlantıyı kestiğinde ve ayrıca sekiz saniye sonra durur.
         using var timeLimit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeLimit.CancelAfter(TimeSpan.FromSeconds(8));
 
@@ -28,17 +28,17 @@ public static class CancelTool
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return Results.Problem($"Stopped after {watch.Elapsed.TotalSeconds:F0} seconds.", statusCode: StatusCodes.Status504GatewayTimeout);
+            return Results.Problem($"{watch.Elapsed.TotalSeconds:F0} saniye sonra durduruldu.", statusCode: StatusCodes.Status504GatewayTimeout);
         }
     }
 
-    // The library fills in cancellationToken with the token that was given to GetResponseAsync.
-    [Description("Creates the yearly report of the shop.")]
-    private static async Task<string> CreateYearReport(int year, CancellationToken cancellationToken)
+    // Kütüphane, cancellationToken'ı GetResponseAsync'e verilen token ile doldurur.
+    [Description("Mağazanın yıllık raporunu oluşturur.")]
+    private async static Task<string> CreateYearReport(int year, CancellationToken cancellationToken)
     {
-        // Stands for slow work. Without the token it would run for the full 30 seconds.
+        // Yavaş bir işi temsil eder. Token olmasa 30 saniyenin tamamı boyunca çalışırdı.
         await Task.Delay(TimeSpan.FromSeconds(30), cancellationToken);
-        return $"The report for {year} is ready.";
+        return $"{year} raporu hazır.";
     }
 }
 

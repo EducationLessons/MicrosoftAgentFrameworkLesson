@@ -12,7 +12,7 @@ public static class CacheEmbeddings
 
     public static void AddGenerator(IServiceCollection services)
     {
-        // This cache lives in the memory of the API. Another IDistributedCache, such as Redis, works the same way.
+        // Bu cache API'nin belleğinde yaşar. Redis gibi başka bir IDistributedCache de aynı şekilde çalışır.
         IDistributedCache cache = new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions()));
 
         services.AddKeyedEmbeddingGenerator(GeneratorKey, provider => provider.GetRequiredKeyedService<IEmbeddingGenerator<string, Embedding<float>>>("embeddings"))
@@ -24,13 +24,13 @@ public static class CacheEmbeddings
         lesson.MapGet("/cache-embeddings", CreateAsync);
     }
 
-    private static async Task<CacheEmbeddingsResponse> CreateAsync(string text, [FromKeyedServices(GeneratorKey)] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
+    private async static Task<CacheEmbeddingsResponse> CreateAsync(string text, [FromKeyedServices(GeneratorKey)] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
     {
         long start = Stopwatch.GetTimestamp();
 
         GeneratedEmbeddings<Embedding<float>> embeddings = await generator.GenerateAsync([text], cancellationToken: cancellationToken);
 
-        // An embedding from the cache costs nothing, so it comes without usage.
+        // Cache'ten gelen embedding ücretsizdir, bu yüzden kullanım bilgisi olmadan gelir.
         return new CacheEmbeddingsResponse(
             embeddings[0].Vector.Length,
             embeddings.Usage?.InputTokenCount,

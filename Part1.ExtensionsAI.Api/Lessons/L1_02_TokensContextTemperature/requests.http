@@ -1,72 +1,90 @@
 @host = http://localhost:5101
 
-### 1. Count the tokens of a question, without a model call
-GET {{host}}/1-02/count-tokens-before-the-call?question=Why%20do%20I%20pay%20more%20when%20my%20question%20is%20longer%3F%20Answer%20in%20one%20sentence.
+### 1. Bir sorunun token'larını model çağırmadan say
+GET {{host}}/1-02/count-tokens-before-the-call
+    ?question=Sorum daha uzun olduğunda neden daha fazla ödüyorum? Tek cümleyle cevap ver.
 
-### 1. The same question in Turkish needs more tokens
-GET {{host}}/1-02/count-tokens-before-the-call?question=Sorum%20daha%20uzun%20oldu%C4%9Funda%20neden%20daha%20fazla%20%C3%B6d%C3%BCyorum%3F%20Tek%20c%C3%BCmleyle%20cevap%20ver.
+### 1. Aynı soru İngilizce sorulunca daha az token gerekir (karşılaştırma için bilerek İngilizce)
+GET {{host}}/1-02/count-tokens-before-the-call
+    ?question=Why do I pay more when my question is longer? Answer in one sentence.
 
-### 1. Too long: 400, and no model call
-GET {{host}}/1-02/count-tokens-before-the-call?question=Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20
+### 1. Çok uzun: 400 döner ve model çağrılmaz
+GET {{host}}/1-02/count-tokens-before-the-call
+    ?question=Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat. Bana bir hikâye anlat.
 
-### 2. The real usage and the cost of the call
-GET {{host}}/1-02/usage-and-cost?question=Why%20do%20I%20pay%20more%20when%20my%20question%20is%20longer%3F%20Answer%20in%20one%20sentence.
+### 2. Çağrının gerçek kullanımı ve maliyeti
+GET {{host}}/1-02/usage-and-cost
+    ?question=Sorum daha uzun olduğunda neden daha fazla ödüyorum? Tek cümleyle cevap ver.
 
-### 2. The Turkish question
-GET {{host}}/1-02/usage-and-cost?question=Sorum%20daha%20uzun%20oldu%C4%9Funda%20neden%20daha%20fazla%20%C3%B6d%C3%BCyorum%3F%20Tek%20c%C3%BCmleyle%20cevap%20ver.
+### 2. İngilizce soru (karşılaştırma için bilerek İngilizce)
+GET {{host}}/1-02/usage-and-cost
+    ?question=Why do I pay more when my question is longer? Answer in one sentence.
 
-### 3. Introduce yourself
+### 3. Kendini tanıt
 POST {{host}}/1-02/send-the-history
 Content-Type: application/json
 
 {
   "messages": [
-    { "role": "user", "content": "Hello, I am Ada. I booked room 412 for two nights." }
+    { "role": "user", "content": "Merhaba, ben Ada. 412 numaralı odayı iki geceliğine ayırttım." }
   ]
 }
 
-### 3. Without the history, the model does not know the room
+### 3. Geçmiş olmadan model odayı bilmez
 POST {{host}}/1-02/send-the-history
 Content-Type: application/json
 
 {
   "messages": [
-    { "role": "user", "content": "Which room did I book?" }
+    { "role": "user", "content": "Hangi odayı ayırttım?" }
   ]
 }
 
-### 3. With the history, it does
+### 3. Geçmişle birlikte bilir
 POST {{host}}/1-02/send-the-history
 Content-Type: application/json
 
 {
   "messages": [
-    { "role": "user", "content": "Hello, I am Ada. I booked room 412 for two nights." },
-    { "role": "assistant", "content": "Welcome, Ada! How can I help with your two-night stay in room 412?" },
-    { "role": "user", "content": "Which room did I book?" }
+    { "role": "user", "content": "Merhaba, ben Ada. 412 numaralı odayı iki geceliğine ayırttım." },
+    { "role": "assistant", "content": "Hoş geldiniz, Ada! 412 numaralı odadaki iki gecelik konaklamanız için nasıl yardımcı olabilirim?" },
+    { "role": "user", "content": "Hangi odayı ayırttım?" }
   ]
 }
 
-### 4. Send more than the window can hold: 400 from the provider
+### 4. Context window'un alabileceğinden fazlasını gönder: sağlayıcıdan 400 gelir
 POST {{host}}/1-02/fill-the-window
 
-### 5. Too few output tokens: an empty answer with the finish reason Length
-GET {{host}}/1-02/output-limit?maxOutputTokens=20&question=What%20can%20I%20do%20in%20Istanbul%20in%20one%20day%3F
+### 5. Çok az çıktı token'ı: boş cevap ve bitiş nedeni Length
+GET {{host}}/1-02/output-limit
+    ?maxOutputTokens=20
+    &question=İstanbul'da bir günde neler yapabilirim?
 
-### 6. Five answers with temperature 0
-GET {{host}}/1-02/repeat-with-temperature?temperature=0&prompt=Write%20a%20slogan%20for%20a%20small%20coffee%20shop.%20At%20most%20six%20words.%20Answer%20with%20the%20slogan%20only.
+### 6. Temperature 0 ile beş cevap
+GET {{host}}/1-02/repeat-with-temperature
+    ?temperature=0
+    &prompt=Küçük bir kahve dükkânı için slogan yaz. En fazla altı kelime. Yalnızca sloganı yaz.
 
-### 6. Five answers with temperature 0.7
-GET {{host}}/1-02/repeat-with-temperature?temperature=0.7&prompt=Write%20a%20slogan%20for%20a%20small%20coffee%20shop.%20At%20most%20six%20words.%20Answer%20with%20the%20slogan%20only.
+### 6. Temperature 0.7 ile beş cevap
+GET {{host}}/1-02/repeat-with-temperature
+    ?temperature=0.7
+    &prompt=Küçük bir kahve dükkânı için slogan yaz. En fazla altı kelime. Yalnızca sloganı yaz.
 
-### 6. Five answers with temperature 1.5
-GET {{host}}/1-02/repeat-with-temperature?temperature=1.5&prompt=Write%20a%20slogan%20for%20a%20small%20coffee%20shop.%20At%20most%20six%20words.%20Answer%20with%20the%20slogan%20only.
+### 6. Temperature 1.5 ile beş cevap
+GET {{host}}/1-02/repeat-with-temperature
+    ?temperature=1.5
+    &prompt=Küçük bir kahve dükkânı için slogan yaz. En fazla altı kelime. Yalnızca sloganı yaz.
 
-### 6. One good answer, so even temperature 1.5 changes little
-GET {{host}}/1-02/repeat-with-temperature?temperature=1.5&prompt=What%20is%20the%20capital%20of%20Australia%3F%20Answer%20with%20one%20word.
+### 6. Tek bir doğru cevap var, bu yüzden temperature 1.5 bile az şey değiştirir
+GET {{host}}/1-02/repeat-with-temperature
+    ?temperature=1.5
+    &prompt=Avustralya'nın başkenti neresidir? Tek kelimeyle cevap ver.
 
-### 6. A model that ignores the temperature
-GET {{host}}/1-02/repeat-with-temperature?temperature=0&model=openai/gpt-6-luna&prompt=Write%20a%20slogan%20for%20a%20small%20coffee%20shop.%20At%20most%20six%20words.%20Answer%20with%20the%20slogan%20only.
+### 6. Temperature değerini yok sayan bir model
+GET {{host}}/1-02/repeat-with-temperature
+    ?temperature=0
+    &model=openai/gpt-6-luna
+    &prompt=Küçük bir kahve dükkânı için slogan yaz. En fazla altı kelime. Yalnızca sloganı yaz.
 
-### Error case: no question, so 400 and no model call
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/1-02/count-tokens-before-the-call

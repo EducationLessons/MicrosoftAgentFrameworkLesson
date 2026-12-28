@@ -12,12 +12,12 @@ public static class SendTheHistory
         lesson.MapPost("/send-the-history", SendAsync);
     }
 
-    private static async Task<SendTheHistoryResponse> SendAsync(SendTheHistoryRequest request, OpenAIClient openRouterClient, CancellationToken cancellationToken)
+    private async static Task<SendTheHistoryResponse> SendAsync(SendTheHistoryRequest request, OpenAIClient openRouterClient, CancellationToken cancellationToken)
     {
-        // The model sees these messages and nothing else.
+        // Model yalnızca bu mesajları görür, başka hiçbir şey görmez.
         ChatMessage[] messages =
         [
-            new SystemChatMessage("You are a hotel receptionist. Answer in one short sentence."),
+            new SystemChatMessage("Sen bir otel resepsiyonistisin. Tek bir kısa cümleyle cevap ver."),
             .. request.Messages.Select(ToChatMessage)
         ];
 

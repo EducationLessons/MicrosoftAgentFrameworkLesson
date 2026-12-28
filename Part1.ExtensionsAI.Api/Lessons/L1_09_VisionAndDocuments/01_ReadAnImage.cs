@@ -9,21 +9,21 @@ public static class ReadAnImage
         lesson.MapPost("/read-an-image", ReadAsync);
     }
 
-    // The request body is the image file itself.
-    private static async Task<IResult> ReadAsync(string question, HttpRequest request, IChatClient chatClient, CancellationToken cancellationToken)
+    // İstek gövdesi, görsel dosyasının kendisidir.
+    private async static Task<IResult> ReadAsync(string question, HttpRequest request, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (request.ContentType is not ("image/png" or "image/jpeg"))
         {
-            return Results.Problem("Send a PNG or JPEG image.", statusCode: StatusCodes.Status415UnsupportedMediaType);
+            return Results.Problem("PNG ya da JPEG biçiminde bir görsel gönderin.", statusCode: StatusCodes.Status415UnsupportedMediaType);
         }
 
-        // DataContent holds the bytes and their media type.
+        // DataContent, byte'ları ve media type'ı tutar.
         DataContent image = await DataContent.LoadFromAsync(request.Body, request.ContentType, cancellationToken);
 
-        // One user message carries both the question and the image.
+        // Tek bir user mesajı hem soruyu hem görseli taşır.
         ChatMessage[] messages =
         [
-            new(ChatRole.System, "Answer only from the attached file. If the answer is not in it, say so."),
+            new(ChatRole.System, "Yalnızca ekteki dosyaya göre cevap ver. Cevap dosyada yoksa bunu söyle."),
             new(ChatRole.User, [new TextContent(question), image])
         ];
 

@@ -1,19 +1,26 @@
 @host = http://localhost:5201
 
-### 1. One agent, two runs, two answer types
-GET {{host}}/2-05/run-for-a-type?task=Bake%20a%20chocolate%20cake%20for%20a%20birthday.
+### 1. Bir agent, iki çalıştırma, iki cevap türü
+GET {{host}}/2-05/run-for-a-type
+    ?task=Doğum günü için çikolatalı pasta yap.
 
-### 2. The agent's format gives JSON, the format of one run gives text
-GET {{host}}/2-05/agent-or-run-format?task=Bake%20a%20chocolate%20cake%20for%20a%20birthday.
+### 2. Agent'ın formatı JSON verir, tek çalıştırmanın formatı metin verir
+GET {{host}}/2-05/agent-or-run-format
+    ?task=Doğum günü için çikolatalı pasta yap.
 
-### 3. A complete answer
-GET {{host}}/2-05/unreadable-answer?task=Bake%20a%20chocolate%20cake%20for%20a%20birthday.
+### 3. Eksiksiz bir cevap
+GET {{host}}/2-05/unreadable-answer
+    ?task=Doğum günü için çikolatalı pasta yap.
 
-### 3. The answer is cut off in the middle, so it is not a plan: 502
-GET {{host}}/2-05/unreadable-answer?task=Bake%20a%20chocolate%20cake%20for%20a%20birthday.&maxOutputTokens=100
+### 3. Cevap ortasından kesilir, yani plan değildir: 502
+GET {{host}}/2-05/unreadable-answer
+    ?task=Doğum günü için çikolatalı pasta yap.
+    &maxOutputTokens=100
 
-### 3. The limit is so small that there is often no text at all: 502
-GET {{host}}/2-05/unreadable-answer?task=Bake%20a%20chocolate%20cake%20for%20a%20birthday.&maxOutputTokens=40
+### 3. Sınır o kadar küçük ki çoğu zaman hiç metin olmaz: 502
+GET {{host}}/2-05/unreadable-answer
+    ?task=Doğum günü için çikolatalı pasta yap.
+    &maxOutputTokens=40
 
-### Error case: no task, so 400 and no model call
+### Hata durumu: görev yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/2-05/run-for-a-type

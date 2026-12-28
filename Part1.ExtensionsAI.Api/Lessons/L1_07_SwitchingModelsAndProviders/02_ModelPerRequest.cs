@@ -9,15 +9,15 @@ public static class ModelPerRequest
         lesson.MapGet("/model-per-request", AskAsync);
     }
 
-    private static async Task<IResult> AskAsync(string question, string model, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> AskAsync(string question, string model, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // Callers may only choose from our list. Otherwise they could pick a very expensive model.
+        // Çağıranlar yalnızca bizim listemizden seçebilir. Aksi hâlde çok pahalı bir model seçebilirler.
         if (!VendorModels.All.Contains(model))
         {
-            return Results.Problem($"Model '{model}' is not allowed.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem($"'{model}' modeline izin verilmiyor.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // ModelId replaces the configured model for this one call.
+        // ModelId, yalnızca bu çağrı için yapılandırılmış modelin yerine geçer.
         var options = new ChatOptions { ModelId = model };
         ChatResponse response = await chatClient.GetResponseAsync(question, options, cancellationToken);
 

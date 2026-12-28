@@ -2,18 +2,18 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_17_VectorDatabases;
 
 public static class SampleBooks
 {
-    public static readonly SampleBook[] All =
+    public readonly static SampleBook[] All =
     [
-        new(1, "The Last Lighthouse", "Novel", 2, "An old man lives alone on a small island and looks after a light that no ship needs any more."),
-        new(2, "Murder on Platform Nine", "Crime", 0, "A detective has one night to find out who killed a passenger on a train that is stuck in the snow."),
-        new(3, "The Silent Witness", "Crime", 3, "A judge receives letters from somebody who saw a crime twenty years ago."),
-        new(4, "Bread for Beginners", "Cooking", 4, "Simple recipes for your first loaves, with flour, water, salt and a lot of patience."),
-        new(5, "Dinner in Twenty Minutes", "Cooking", 1, "Quick meals for busy families who come home late and hungry."),
-        new(6, "A Garden on the Balcony", "Hobby", 2, "How to grow tomatoes, herbs and flowers in pots when you live in a flat."),
-        new(7, "Walking the High Alps", "Travel", 0, "Twelve mountain routes with maps, huts for the night, and advice about the weather."),
-        new(8, "Slow Trains of Europe", "Travel", 5, "Journeys by rail through small towns, for people who are not in a hurry."),
-        new(9, "Colony Seven", "Science fiction", 1, "The first families on Mars must repair their air supply before the next dust storm."),
-        new(10, "The Robot Who Learned to Lie", "Science fiction", 2, "A household machine keeps a secret to protect the child it looks after.")
+        new(1, "Son Deniz Feneri", "Roman", 2, "Yaşlı bir adam küçük bir adada tek başına yaşar ve artık hiçbir geminin ihtiyaç duymadığı bir ışığa bakar."),
+        new(2, "Dokuzuncu Peronda Cinayet", "Polisiye", 0, "Bir dedektifin, karda mahsur kalan trendeki bir yolcuyu kimin öldürdüğünü bulmak için tek bir gecesi vardır."),
+        new(3, "Sessiz Tanık", "Polisiye", 3, "Bir yargıç, yirmi yıl önce bir suça tanık olan birinden mektuplar alır."),
+        new(4, "Yeni Başlayanlar İçin Ekmek", "Yemek", 4, "İlk ekmekleriniz için un, su, tuz ve bolca sabır içeren basit tarifler."),
+        new(5, "Yirmi Dakikada Akşam Yemeği", "Yemek", 1, "Eve geç ve aç gelen yoğun aileler için hızlı yemekler."),
+        new(6, "Balkonda Bir Bahçe", "Hobi", 2, "Apartman dairesinde yaşarken saksılarda domates, ot ve çiçek yetiştirmenin yolları."),
+        new(7, "Yüksek Alplerde Yürüyüş", "Gezi", 0, "Haritaları, geceleme kulübeleri ve hava durumu tavsiyeleriyle on iki dağ rotası."),
+        new(8, "Avrupa'nın Yavaş Trenleri", "Gezi", 5, "Acelesi olmayanlar için küçük kasabalardan geçen tren yolculukları."),
+        new(9, "Yedinci Koloni", "Bilim kurgu", 1, "Mars'taki ilk aileler, bir sonraki toz fırtınasından önce hava sistemlerini onarmak zorundadır."),
+        new(10, "Yalan Söylemeyi Öğrenen Robot", "Bilim kurgu", 2, "Bir ev robotu, baktığı çocuğu korumak için bir sır saklar.")
     ];
 }
 

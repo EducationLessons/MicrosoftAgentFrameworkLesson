@@ -7,7 +7,7 @@ public static class NormalCode
         lesson.MapGet("/normal-code", FindFirstTask);
     }
 
-    // You know the steps, so you can write them down. No model, no cost, and always the same result.
+    // Adımları biliyorsunuz, yani yazabilirsiniz. Model yok, maliyet yok ve sonuç hep aynı.
     private static IResult FindFirstTask(int taskId)
     {
         BoardTask? task = TaskBoard.GetTask(taskId);
@@ -18,7 +18,7 @@ public static class NormalCode
         }
 
         return task is null
-            ? Results.Problem($"Task {taskId} was not found.", statusCode: StatusCodes.Status404NotFound)
+            ? Results.Problem($"{taskId} numaralı görev bulunamadı.", statusCode: StatusCodes.Status404NotFound)
             : Results.Ok(task);
     }
 }

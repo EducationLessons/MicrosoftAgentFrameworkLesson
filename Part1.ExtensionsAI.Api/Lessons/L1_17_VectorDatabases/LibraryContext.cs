@@ -20,7 +20,7 @@ public class Book
 
     public int CopiesLeft { get; set; }
 
-    // 1536 is the length of the vectors from our embedding model.
+    // 1536, embedding modelimizden gelen vektörlerin uzunluğudur.
     [Column(TypeName = "vector(1536)")]
     public SqlVector<float> Embedding { get; set; }
 }

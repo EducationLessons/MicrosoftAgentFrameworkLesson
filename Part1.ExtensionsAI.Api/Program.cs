@@ -29,7 +29,7 @@ builder.AddServiceDefaults();
 builder.AddOpenRouterChatClient();
 builder.AddOpenRouterEmbeddingGenerator();
 
-// A missing parameter returns a clean JSON 400 instead of an exception page.
+// Eksik parametre, exception sayfası yerine temiz bir JSON 400 döndürür.
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 builder.Services.AddProblemDetails();
 
@@ -52,6 +52,7 @@ builder.AddLesson123();
 
 var app = builder.Build();
 app.UseStatusCodePages();
+app.UseUtf8ServerSentEvents();
 app.MapDefaultEndpoints();
 
 app.MapLesson101();

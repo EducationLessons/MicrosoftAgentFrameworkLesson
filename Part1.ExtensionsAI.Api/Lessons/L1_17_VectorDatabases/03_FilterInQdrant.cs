@@ -9,9 +9,9 @@ public static class FilterInQdrant
         lesson.MapGet("/filter-in-qdrant", SearchAsync);
     }
 
-    private static async Task<List<QdrantHit>> SearchAsync(string query, string genre, VectorStoreCollection<ulong, BookRecord> books, CancellationToken cancellationToken)
+    private async static Task<List<QdrantHit>> SearchAsync(string query, string genre, VectorStoreCollection<ulong, BookRecord> books, CancellationToken cancellationToken)
     {
-        // Qdrant checks the filter itself. Books of another genre are not candidates at all.
+        // Filtreyi Qdrant kendisi uygular. Başka türdeki kitaplar hiç aday olmaz.
         var options = new VectorSearchOptions<BookRecord>
         {
             Filter = book => book.Genre == genre

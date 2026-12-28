@@ -9,15 +9,15 @@ public static class AskRegisteredAgent
         lesson.MapGet("/ask-registered-agent", RunAsync);
     }
 
-    // The name selects the agent. This is the same object that DevUI uses.
-    private static async Task<IResult> RunAsync(
+    // Agent'ı ad seçer. Bu, DevUI'ın kullandığı nesnenin aynısıdır.
+    private async static Task<IResult> RunAsync(
         string? question,
         [FromKeyedServices(RegisterAgents.DayPlanner)] AIAgent agent,
         CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(question))
         {
-            return Results.Problem("The 'question' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'question' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         AgentResponse response = await agent.RunAsync(question, cancellationToken: cancellationToken);

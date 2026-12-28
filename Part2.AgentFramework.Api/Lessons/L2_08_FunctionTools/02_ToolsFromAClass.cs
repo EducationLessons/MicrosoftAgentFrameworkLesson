@@ -11,13 +11,13 @@ public static class ToolsFromAClass
         lesson.MapGet("/tools-from-a-class", AskAsync);
     }
 
-    // ASP.NET Core creates RoomTools and gives it the services it needs.
-    private static async Task<RunResult> AskAsync(string question, RoomTools roomTools, IChatClient chatClient, CancellationToken cancellationToken)
+    // ASP.NET Core, RoomTools'u oluşturur ve ona gereken servisleri verir.
+    private async static Task<RunResult> AskAsync(string question, RoomTools roomTools, IChatClient chatClient, CancellationToken cancellationToken)
     {
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "RoomAssistant",
-                instructions: "Help people with the meeting rooms. Answer in one or two short sentences. Use only what the tools return.",
+                instructions: "İnsanlara toplantı odaları konusunda yardım et. Bir ya da iki kısa cümleyle cevap ver. Yalnızca tool'ların döndürdüğü bilgileri kullan.",
                 tools: roomTools.CreateTools())
             .WithTelemetry();
 

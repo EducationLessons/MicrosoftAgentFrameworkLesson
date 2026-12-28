@@ -12,30 +12,30 @@ public static class RegisterAgents
 
     public static void AddAgents(WebApplicationBuilder builder)
     {
-        // DevUI finds agents in the service container, so register them there under their names.
+        // DevUI agent'ları servis container'ında bulur, bu yüzden onları orada adlarıyla kaydedin.
         builder.AddAIAgent(TaskOrganizer, (services, name) => services
             .GetRequiredService<IChatClient>()
             .AsAIAgent(
                 name: name,
-                description: "Breaks a task into steps.",
-                instructions: "Break the user's task into at most five short, numbered steps. Return only the steps.")
+                description: "Bir görevi adımlara böler.",
+                instructions: "Kullanıcının görevini en fazla beş kısa, numaralı adıma böl. Yalnızca adımları döndür.")
             .WithTelemetry());
 
         builder.AddAIAgent(DayPlanner, (services, name) => services
             .GetRequiredService<IChatClient>()
             .AsAIAgent(
                 name: name,
-                description: "Plans a day from the task list.",
-                instructions: "Look up the user's tasks and suggest a short plan for the day. Use only tasks from the list.",
+                description: "Görev listesinden bir gün planlar.",
+                instructions: "Kullanıcının görevlerine bak ve gün için kısa bir plan öner. Yalnızca listedeki görevleri kullan.",
                 tools: [AIFunctionFactory.Create(GetTasks)])
             .WithTelemetry());
     }
 
-    [Description("Gets the user's tasks for one day of the week.")]
+    [Description("Kullanıcının haftanın bir günündeki görevlerini getirir.")]
     private static string[] GetTasks(DayOfWeek day)
     {
         return day == DayOfWeek.Monday
-            ? ["Send the invoice (15 minutes)", "Prepare the demo (2 hours)", "Call the dentist (5 minutes)"]
+            ? ["Faturayı gönder (15 dakika)", "Demoyu hazırla (2 saat)", "Dişçiyi ara (5 dakika)"]
             : [];
     }
 }

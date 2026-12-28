@@ -7,7 +7,7 @@ public static class MissAndHit
 {
     public const string ClientKey = "cached";
 
-    // Pipeline: cache, then the normal client. The cache is the IDistributedCache from dependency injection.
+    // Pipeline: cache, ardından normal istemci. Cache, dependency injection'dan gelen IDistributedCache'tir.
     public static void AddClient(IServiceCollection services)
     {
         services.AddKeyedChatClient(ClientKey, provider => provider.GetRequiredService<IChatClient>())
@@ -19,18 +19,18 @@ public static class MissAndHit
         lesson.MapGet("/miss-and-hit", AskAsync);
     }
 
-    private static async Task<IResult> AskAsync(string? question, [FromKeyedServices(ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> AskAsync(string? question, [FromKeyedServices(ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(question))
         {
-            return Results.Problem("The 'question' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'question' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         long start = Stopwatch.GetTimestamp();
         ChatResponse response = await chatClient.GetResponseAsync(question, cancellationToken: cancellationToken);
         TimeSpan elapsed = Stopwatch.GetElapsedTime(start);
 
-        // The provider's own object is not stored in the cache, so it is missing on a hit.
+        // Sağlayıcının kendi nesnesi cache'te saklanmaz, bu yüzden cache hit durumunda bulunmaz.
         bool fromCache = response.RawRepresentation is null;
 
         return Results.Ok(new MissAndHitResponse(

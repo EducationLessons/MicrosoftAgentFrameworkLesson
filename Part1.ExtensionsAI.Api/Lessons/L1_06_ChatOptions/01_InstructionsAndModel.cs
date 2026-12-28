@@ -9,15 +9,15 @@ public static class InstructionsAndModel
         lesson.MapGet("/instructions-and-model", AskAsync);
     }
 
-    private static async Task<IResult> AskAsync(
+    private async static Task<IResult> AskAsync(
         string? question, string? instructions, string? model, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(question))
         {
-            return Results.Problem("The 'question' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'question' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // These options belong to this one call. An option that stays null changes nothing.
+        // Bu seçenekler yalnızca bu çağrıya aittir. null kalan bir seçenek hiçbir şeyi değiştirmez.
         var options = new ChatOptions
         {
             Instructions = instructions,

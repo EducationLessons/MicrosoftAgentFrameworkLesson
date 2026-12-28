@@ -7,9 +7,9 @@ namespace Part2.AgentFramework.Api.Lessons.L2_01_WhatAgentsAre;
 public static class SameQuestion
 {
     private const string Instructions = """
-        You help with a task board. Never guess what is on the board.
-        A task can start only when it waits for no other task. If it waits, look up that task too.
-        Answer in one or two short sentences.
+        Bir görev panosu konusunda yardım ediyorsun. Panoda ne olduğunu asla tahmin etme.
+        Bir görev ancak başka bir görevi beklemiyorsa başlayabilir. Bekliyorsa o göreve de bak.
+        Bir ya da iki kısa cümleyle cevap ver.
         """;
 
     public static void Map(RouteGroupBuilder lesson)
@@ -17,18 +17,18 @@ public static class SameQuestion
         lesson.MapGet("/same-question", AskBothAsync);
     }
 
-    private static async Task<IResult> AskBothAsync(string? question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> AskBothAsync(string? question, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(question))
         {
-            return Results.Problem("The 'question' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'question' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // Plain chat call: one request to the model, one answer.
+        // Düz chat çağrısı: modele bir istek, bir cevap.
         ChatResponse chat = await chatClient.GetResponseAsync(
             question, new ChatOptions { Instructions = Instructions }, cancellationToken);
 
-        // Agent: the same model and instructions, plus a tool. It works in a loop until it has an answer.
+        // Agent: aynı model ve talimatlar, ek olarak bir tool. Cevaba ulaşana kadar döngü içinde çalışır.
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "TaskBoardHelper",
@@ -38,7 +38,7 @@ public static class SameQuestion
 
         AgentResponse run = await agent.RunAsync(question, cancellationToken: cancellationToken);
 
-        // The response keeps everything that happened in the loop, in order.
+        // Yanıt, döngüde olan her şeyi sırayla tutar.
         IEnumerable<AgentStep> steps = run.Messages.SelectMany(message => message.Contents).Select(Describe).OfType<AgentStep>();
 
         return Results.Ok(new SameQuestionResponse(chat.Text, run.Text, steps));
@@ -46,9 +46,9 @@ public static class SameQuestion
 
     private static AgentStep? Describe(AIContent content) => content switch
     {
-        FunctionCallContent call => new AgentStep($"Model asks for {call.Name}", call.Arguments),
-        FunctionResultContent result => new AgentStep("Tool returns", result.Result),
-        TextContent => new AgentStep("Model writes the answer", null),
+        FunctionCallContent call => new AgentStep($"Model {call.Name} istiyor", call.Arguments),
+        FunctionResultContent result => new AgentStep("Tool sonuç döndürüyor", result.Result),
+        TextContent => new AgentStep("Model cevabı yazıyor", null),
         _ => null
     };
 }

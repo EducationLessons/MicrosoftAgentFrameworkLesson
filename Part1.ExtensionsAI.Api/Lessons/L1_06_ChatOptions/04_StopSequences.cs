@@ -9,13 +9,13 @@ public static class StopSequences
         lesson.MapGet("/stop-sequences", AskAsync);
     }
 
-    private static async Task<StopSequencesResponse> AskAsync(
+    private async static Task<StopSequencesResponse> AskAsync(
         string question, string? model, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // The model should stop before it writes step 4. Not every model follows this option.
+        // Model 4. adımı yazmadan durmalıdır. Her model bu seçeneğe uymaz.
         var options = new ChatOptions
         {
-            Instructions = "Answer with a numbered list. Keep each step short.",
+            Instructions = "Numaralı bir listeyle cevap ver. Her adımı kısa tut.",
             ModelId = model,
             StopSequences = ["4."]
         };

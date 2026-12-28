@@ -4,8 +4,8 @@ public class OrderStore
 {
     private readonly Dictionary<string, Order[]> _orders = new()
     {
-        ["C001"] = [new Order(1001, "Desk lamp"), new Order(1002, "Notebook")],
-        ["C002"] = [new Order(2001, "Blood pressure monitor")]
+        ["C001"] = [new Order(1001, "Masa lambası"), new Order(1002, "Defter")],
+        ["C002"] = [new Order(2001, "Tansiyon aleti")]
     };
 
     public Order[] GetOrders(string customerId)

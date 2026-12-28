@@ -11,20 +11,20 @@ public static class ResponseDetails
         lesson.MapGet("/response-details", RunAsync);
     }
 
-    private static async Task<IResult> RunAsync(string? question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> RunAsync(string? question, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(question))
         {
-            return Results.Problem("The 'question' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'question' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         AIAgent agent = chatClient
-            .AsAIAgent(name: "Helper", instructions: "Answer in one short sentence.")
+            .AsAIAgent(name: "Helper", instructions: "Tek bir kısa cümleyle cevap ver.")
             .WithTelemetry();
 
         AgentResponse response = await agent.RunAsync(question, cancellationToken: cancellationToken);
 
-        // Text is the answer. The other properties describe the run, and each of them can be null.
+        // Text cevaptır. Diğer property'ler çalıştırmayı tanımlar ve her biri null olabilir.
         return Results.Ok(new ResponseDetailsResult(
             response.Text,
             response.FinishReason?.Value,

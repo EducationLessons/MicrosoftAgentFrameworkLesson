@@ -4,11 +4,11 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_12_McpTools;
 
 public static class LearnMcpServer
 {
-    // Microsoft's public documentation server. It needs no account and no key.
-    public static readonly Uri Address = new("https://learn.microsoft.com/api/mcp");
+    // Microsoft'un herkese açık dokümantasyon sunucusu. Hesap ya da anahtar gerektirmez.
+    public readonly static Uri Address = new("https://learn.microsoft.com/api/mcp");
 
-    // One HttpClient for all connections, so they can reuse the open network connection.
-    private static readonly HttpClient HttpClient = new(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
+    // Tüm bağlantılar için tek HttpClient; böylece açık ağ bağlantısını yeniden kullanabilirler.
+    private readonly static HttpClient HttpClient = new(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
 
     public static Task<McpClient> ConnectAsync(Uri address, CancellationToken cancellationToken)
     {
@@ -19,7 +19,7 @@ public static class LearnMcpServer
         };
         var transport = new HttpClientTransport(transportOptions, HttpClient);
 
-        // The default is 60 seconds. That is too long for a user who is waiting.
+        // Varsayılan 60 saniyedir. Bekleyen bir kullanıcı için bu çok uzundur.
         var clientOptions = new McpClientOptions { InitializationTimeout = TimeSpan.FromSeconds(10) };
 
         return McpClient.CreateAsync(transport, clientOptions, cancellationToken: cancellationToken);

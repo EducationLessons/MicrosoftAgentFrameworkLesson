@@ -6,7 +6,7 @@ public static class Lesson
 {
     public static void AddLesson121(this WebApplicationBuilder builder)
     {
-        // Lesson 1.17 registers the Qdrant store with our embedding generator. This lesson only adds its own collection.
+        // Ders 1.17, Qdrant store'u embedding üreticimizle birlikte kaydeder. Bu ders yalnızca kendi collection'ını ekler.
         builder.Services.AddSingleton(provider => provider.GetRequiredService<VectorStore>().GetCollection<ulong, GymDocument>("gym-documents"));
     }
 

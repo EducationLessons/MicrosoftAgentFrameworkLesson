@@ -9,14 +9,14 @@ public static class AskOneQuestion
         lesson.MapGet("/ask-one-question", AskAsync);
     }
 
-    private static async Task<IResult> AskAsync(string? question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> AskAsync(string? question, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(question))
         {
-            return Results.Problem("The 'question' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'question' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // Waits until the model has finished, then returns the full answer.
+        // Model bitirene kadar bekler, sonra cevabın tamamını döndürür.
         ChatResponse response = await chatClient.GetResponseAsync(question, cancellationToken: cancellationToken);
 
         return Results.Ok(new AskOneQuestionResponse(response.Text));

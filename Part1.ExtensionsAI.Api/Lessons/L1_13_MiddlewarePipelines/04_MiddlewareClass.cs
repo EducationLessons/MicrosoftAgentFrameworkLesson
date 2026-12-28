@@ -8,7 +8,7 @@ public static class MiddlewareClass
 
     public static void AddClient(IServiceCollection services)
     {
-        // The builder gives us the next client. The logger comes from dependency injection.
+        // Builder bize sıradaki istemciyi verir. Logger dependency injection'dan gelir.
         services.AddKeyedChatClient(ClientKey, provider => provider.GetRequiredService<IChatClient>())
             .Use((innerClient, provider) =>
                 new TokenLogChatClient(innerClient, provider.GetRequiredService<ILogger<TokenLogChatClient>>()));
@@ -20,16 +20,16 @@ public static class MiddlewareClass
         lesson.MapGet("/middleware-class-streaming", StreamAsync);
     }
 
-    private static async Task<MiddlewareClassResponse> AskAsync(string question, [FromKeyedServices(ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<MiddlewareClassResponse> AskAsync(string question, [FromKeyedServices(ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
     {
         ChatResponse response = await chatClient.GetResponseAsync(question, cancellationToken: cancellationToken);
 
         return new MiddlewareClassResponse(response.Text);
     }
 
-    private static async Task<MiddlewareClassResponse> StreamAsync(string question, [FromKeyedServices(ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<MiddlewareClassResponse> StreamAsync(string question, [FromKeyedServices(ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // Streams from the model and joins the updates, to keep the example short.
+        // Örneği kısa tutmak için modelden akış olarak alır ve güncellemeleri birleştirir.
         ChatResponse response = await chatClient.GetStreamingResponseAsync(question, cancellationToken: cancellationToken)
             .ToChatResponseAsync(cancellationToken);
 

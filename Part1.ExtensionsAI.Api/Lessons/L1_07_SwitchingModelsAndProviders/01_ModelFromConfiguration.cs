@@ -9,9 +9,9 @@ public static class ModelFromConfiguration
         lesson.MapGet("/model-from-configuration", AskAsync);
     }
 
-    private static async Task<ModelFromConfigurationResponse> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<ModelFromConfigurationResponse> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // No model name here. The setting OpenRouter:Model decides which model answers.
+        // Burada model adı yok. Hangi modelin cevap vereceğini OpenRouter:Model ayarı belirler.
         ChatResponse response = await chatClient.GetResponseAsync(question, cancellationToken: cancellationToken);
 
         return new ModelFromConfigurationResponse(response.ModelId, response.Text);

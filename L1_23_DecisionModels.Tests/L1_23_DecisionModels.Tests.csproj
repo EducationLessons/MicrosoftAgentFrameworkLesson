@@ -4,7 +4,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- IDecisionClient is experimental. This whole project is about it, so MEAI001 is off for the project. -->
+    <!-- IDecisionClient deneyseldir. Bu projenin tamamı onunla ilgili olduğu için MEAI001 proje genelinde kapalıdır. -->
     <NoWarn>$(NoWarn);MEAI001</NoWarn>
   </PropertyGroup>
 

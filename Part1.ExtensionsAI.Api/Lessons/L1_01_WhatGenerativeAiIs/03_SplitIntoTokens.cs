@@ -4,8 +4,8 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_01_WhatGenerativeAiIs;
 
 public static class SplitIntoTokens
 {
-    // Created once and reused, because it has to load the whole vocabulary of the model.
-    private static readonly Tokenizer Tokenizer = TiktokenTokenizer.CreateForModel("gpt-oss-120b");
+    // Modelin tüm sözlüğünü yüklemesi gerektiği için bir kez oluşturulur ve tekrar kullanılır.
+    private readonly static Tokenizer Tokenizer = TiktokenTokenizer.CreateForModel("gpt-oss-120b");
 
     public static void Map(RouteGroupBuilder lesson)
     {
@@ -14,7 +14,7 @@ public static class SplitIntoTokens
 
     private static SplitIntoTokensResponse Split(string text)
     {
-        // Runs on this machine, without a model call.
+        // Model çağrısı olmadan bu makinede çalışır.
         IReadOnlyList<EncodedToken> tokens = Tokenizer.EncodeToTokens(text, out _);
 
         return new SplitIntoTokensResponse(

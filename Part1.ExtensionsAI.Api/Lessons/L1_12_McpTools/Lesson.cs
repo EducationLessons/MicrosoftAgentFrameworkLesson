@@ -6,7 +6,7 @@ public static class Lesson
 {
     public static void AddLesson112(this WebApplicationBuilder builder)
     {
-        // The shared chat client plus the loop that runs the tools.
+        // Ortak chat client ve tool'ları çalıştıran döngü.
         builder.Services.AddKeyedChatClient("mcp-tools", services => services.GetRequiredService<IChatClient>())
             .UseFunctionInvocation();
     }

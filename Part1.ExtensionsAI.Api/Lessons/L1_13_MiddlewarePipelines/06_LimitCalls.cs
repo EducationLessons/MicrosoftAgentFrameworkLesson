@@ -7,7 +7,7 @@ public static class LimitCalls
 {
     private const string ClientKey = "limit-calls";
 
-    // Pipeline: call limit, remove private data, then the normal client (telemetry and model).
+    // Pipeline: çağrı sınırı, kişisel verileri çıkarma, ardından normal istemci (telemetri ve model).
     public static void AddClient(IServiceCollection services)
     {
         services.AddKeyedChatClient(ClientKey, provider => provider.GetRequiredService<IChatClient>())
@@ -28,7 +28,7 @@ public static class LimitCalls
             using RateLimitLease lease = await limiter.AcquireAsync(cancellationToken: cancellationToken);
             if (!lease.IsAcquired)
             {
-                // Without next, the call stops here and the model is never called.
+                // next olmadan çağrı burada durur ve model hiç çağrılmaz.
                 throw new CallLimitException();
             }
 
@@ -41,7 +41,7 @@ public static class LimitCalls
         lesson.MapPost("/limit-calls", AskAsync);
     }
 
-    private static async Task<IResult> AskAsync(LimitCallsRequest request, [FromKeyedServices(ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> AskAsync(LimitCallsRequest request, [FromKeyedServices(ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
     {
         try
         {
@@ -55,7 +55,7 @@ public static class LimitCalls
     }
 }
 
-public class CallLimitException() : Exception("Too many calls to the model. Try again in a minute.");
+public class CallLimitException() : Exception("Modele çok fazla çağrı yapıldı. Bir dakika sonra yeniden deneyin.");
 
 public record LimitCallsRequest(string Message);
 

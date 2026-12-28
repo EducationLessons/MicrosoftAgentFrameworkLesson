@@ -9,14 +9,14 @@ public static class MessagesOfTheCall
         lesson.MapGet("/messages-of-the-call", AskAsync);
     }
 
-    private static async Task<MessagesOfTheCallResponse> AskAsync(string question, [FromKeyedServices("function-calling")] IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<MessagesOfTheCallResponse> AskAsync(string question, [FromKeyedServices("function-calling")] IChatClient chatClient, CancellationToken cancellationToken)
     {
         AIFunction tool = AIFunctionFactory.Create(BookPriceTool.GetBookPrice);
         var options = new ChatOptions { Tools = [tool] };
 
         ChatResponse response = await chatClient.GetResponseAsync(question, options, cancellationToken);
 
-        // The response holds every message that was added after the question, not only the answer.
+        // Yanıt yalnızca cevabı değil, sorudan sonra eklenen her mesajı içerir.
         IEnumerable<string> steps =
             from message in response.Messages
             from content in message.Contents
@@ -29,8 +29,8 @@ public static class MessagesOfTheCall
     {
         return content switch
         {
-            FunctionCallContent call => $"please call {call.Name} with title = {call.Arguments?["title"]}",
-            FunctionResultContent result => $"the result is {result.Result}",
+            FunctionCallContent call => $"{call.Name} çağrısını yap, title = {call.Arguments?["title"]}",
+            FunctionResultContent result => $"sonuç: {result.Result}",
             TextContent text => text.Text,
             _ => content.GetType().Name
         };

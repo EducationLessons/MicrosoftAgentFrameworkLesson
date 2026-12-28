@@ -12,22 +12,22 @@ public static class AgentOrRunTools
         lesson.MapGet("/agent-or-run-tools", RunTwiceAsync);
     }
 
-    private static async Task<IResult> RunTwiceAsync(string? question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> RunTwiceAsync(string? question, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(question))
         {
-            return Results.Problem("The 'question' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'question' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // This tool belongs to the agent. It is there in every run.
+        // Bu tool agent'a aittir. Her çalıştırmada bulunur.
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "OfficeAssistant",
-                instructions: "Answer questions about the office in one or two short sentences. Use only what the tools return.",
+                instructions: "Ofisle ilgili soruları bir ya da iki kısa cümleyle cevapla. Yalnızca tool'ların döndürdüğü bilgileri kullan.",
                 tools: [AIFunctionFactory.Create(GetRoomFloor)])
             .WithTelemetry();
 
-        // This tool is added for one run. The agent's own tool stays available.
+        // Bu tool tek bir çalıştırma için eklenir. Agent'ın kendi tool'u kullanılabilir kalır.
         var options = new ChatClientAgentRunOptions(new ChatOptions
         {
             Tools = [AIFunctionFactory.Create(GetGuestWifiCode)]
@@ -35,23 +35,25 @@ public static class AgentOrRunTools
 
         AgentResponse withRunTool = await agent.RunAsync(question, options: options, cancellationToken: cancellationToken);
 
-        // The next run has only the agent's tool again.
+        // Sonraki çalıştırmada yine yalnızca agent'ın tool'u vardır.
         AgentResponse withoutRunTool = await agent.RunAsync(question, cancellationToken: cancellationToken);
 
         return Results.Ok(new AgentOrRunToolsResponse(RunResult.From(withRunTool), RunResult.From(withoutRunTool)));
     }
 
-    [Description("Returns the floor of a meeting room, or null when the room does not exist.")]
-    private static int? GetRoomFloor([Description("The room name, for example Lake")] string room) => room switch
+    [Description("Bir toplantı odasının katını döndürür; oda yoksa null döndürür.")]
+    private static int? GetRoomFloor([Description("Oda adı, örneğin Göl")] string room) => room switch
     {
-        "Lake" => 1,
-        "Forest" => 2,
-        "Harbor" => 3,
+        "Göl" => 1,
+        "Orman" => 2,
+        "Liman" => 3,
         _ => null
     };
 
-    [Description("Returns today's Wi-Fi code for guests.")]
-    private static string GetGuestWifiCode() => "GREEN-TEA-42";
+    private const string GuestWifiCode = "GREEN-TEA-42";
+
+    [Description("Misafirler için bugünkü Wi-Fi kodunu döndürür.")]
+    private static string GetGuestWifiCode() => GuestWifiCode;
 }
 
 public record AgentOrRunToolsResponse(RunResult WithRunTool, RunResult WithoutRunTool);

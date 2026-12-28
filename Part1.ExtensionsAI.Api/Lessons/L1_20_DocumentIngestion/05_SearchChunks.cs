@@ -9,17 +9,17 @@ public static class SearchChunks
         lesson.MapGet("/search-chunks", SearchAsync);
     }
 
-    private static async Task<IResult> SearchAsync(string? query, VectorStore vectorStore, CancellationToken cancellationToken)
+    private async static Task<IResult> SearchAsync(string? query, VectorStore vectorStore, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(query))
         {
-            return Results.Problem("The 'query' parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'query' parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         VectorStoreCollection<Guid, GuideChunk> chunks = vectorStore.GetCollection<Guid, GuideChunk>(GuideChunk.Collection);
         if (!await chunks.CollectionExistsAsync(cancellationToken))
         {
-            return Results.Problem("There are no chunks yet. Call POST /1-20/ingest-document first.", statusCode: StatusCodes.Status409Conflict);
+            return Results.Problem("Henüz chunk yok. Önce POST /1-20/ingest-document çağrısını yapın.", statusCode: StatusCodes.Status409Conflict);
         }
 
         List<ChunkHit> hits = await chunks.SearchAsync(query, top: 2, cancellationToken: cancellationToken)

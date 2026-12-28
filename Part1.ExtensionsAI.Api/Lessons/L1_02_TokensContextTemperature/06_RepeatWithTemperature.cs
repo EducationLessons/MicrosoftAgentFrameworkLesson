@@ -7,7 +7,7 @@ public static class RepeatWithTemperature
 {
     private const int Runs = 5;
 
-    // This model accepts a temperature. Many newer reasoning models do not.
+    // Bu model temperature kabul eder. Yeni reasoning modellerinin çoğu etmez.
     private const string DefaultModel = "mistralai/mistral-small-2603";
 
     public static void Map(RouteGroupBuilder lesson)
@@ -15,7 +15,7 @@ public static class RepeatWithTemperature
         lesson.MapGet("/repeat-with-temperature", RepeatAsync);
     }
 
-    private static async Task<RepeatWithTemperatureResponse> RepeatAsync(string prompt, float temperature, OpenAIClient openRouterClient, CancellationToken cancellationToken, string model = DefaultModel)
+    private async static Task<RepeatWithTemperatureResponse> RepeatAsync(string prompt, float temperature, OpenAIClient openRouterClient, CancellationToken cancellationToken, string model = DefaultModel)
     {
         ChatClient chatClient = openRouterClient.GetChatClient(model);
         var options = new ChatCompletionOptions { Temperature = temperature };
@@ -23,7 +23,7 @@ public static class RepeatWithTemperature
         var answers = new List<string>();
         for (int run = 0; run < Runs; run++)
         {
-            // Every run is a new call with the same prompt and the same options.
+            // Her çalıştırma, aynı prompt ve aynı seçeneklerle yapılan yeni bir çağrıdır.
             ChatCompletion completion = await chatClient.CompleteChatAsync([new UserChatMessage(prompt)], options, cancellationToken);
             answers.Add(completion.Content[0].Text);
         }

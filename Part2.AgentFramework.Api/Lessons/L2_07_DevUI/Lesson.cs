@@ -10,7 +10,7 @@ public static class Lesson
 
     public static void MapLesson207(this WebApplication app)
     {
-        // DevUI needs fixed addresses, so these are not under /2-07: /devui, /meta and /v1.
+        // DevUI sabit adresler gerektirir, bu yüzden bunlar /2-07 altında değildir: /devui, /meta ve /v1.
         AddDevUi.Map(app);
 
         RouteGroupBuilder lesson = app.MapGroup("/2-07");

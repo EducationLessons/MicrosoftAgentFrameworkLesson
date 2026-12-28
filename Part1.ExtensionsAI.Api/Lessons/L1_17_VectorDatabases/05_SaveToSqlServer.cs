@@ -11,16 +11,16 @@ public static class SaveToSqlServer
         lesson.MapPost("/save-to-sql-server", SaveAsync);
     }
 
-    private static async Task<SaveToSqlServerResponse> SaveAsync(LibraryContext library, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
+    private async static Task<SaveToSqlServerResponse> SaveAsync(LibraryContext library, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
     {
-        // Good for a sample. A real app creates its tables with migrations.
+        // Örnek için yeterli. Gerçek bir uygulama tablolarını migration'larla oluşturur.
         await library.Database.EnsureCreatedAsync(cancellationToken);
 
-        // A table with a vector index is read-only, so remove the index first (see VectorIndex).
+        // Vektör index'i olan tablo salt okunurdur, bu yüzden önce index'i kaldırın (bkz. VectorIndex).
         await library.Database.ExecuteSqlAsync($"DROP INDEX IF EXISTS IX_Books_Embedding ON Books", cancellationToken);
         await library.Books.ExecuteDeleteAsync(cancellationToken);
 
-        // EF Core does not create vectors. Ask the model for all of them in one call.
+        // EF Core vektör oluşturmaz. Hepsini modelden tek çağrıda isteyin.
         IEnumerable<string> texts = SampleBooks.All.Select(book => $"{book.Title}. {book.Description}");
         GeneratedEmbeddings<Embedding<float>> embeddings = await generator.GenerateAsync(texts, cancellationToken: cancellationToken);
 

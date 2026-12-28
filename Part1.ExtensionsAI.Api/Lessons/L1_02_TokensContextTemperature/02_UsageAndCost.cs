@@ -7,7 +7,7 @@ public static class UsageAndCost
 {
     private const string Model = "openai/gpt-6-luna";
 
-    // Dollars per million tokens for this model, checked on 2026-12-28. Prices change, so check them again.
+    // Bu model için milyon token başına dolar fiyatı, 2026-12-28 tarihinde kontrol edildi. Fiyatlar değişir, yeniden kontrol edin.
     private const decimal InputPrice = 0.10m;
     private const decimal OutputPrice = 0.50m;
 
@@ -16,13 +16,13 @@ public static class UsageAndCost
         lesson.MapGet("/usage-and-cost", AskAsync);
     }
 
-    private static async Task<UsageAndCostResponse> AskAsync(string question, OpenAIClient openRouterClient, CancellationToken cancellationToken)
+    private async static Task<UsageAndCostResponse> AskAsync(string question, OpenAIClient openRouterClient, CancellationToken cancellationToken)
     {
         ChatCompletion completion = await openRouterClient
             .GetChatClient(Model)
             .CompleteChatAsync([new UserChatMessage(question)], cancellationToken: cancellationToken);
 
-        // What the model really used.
+        // Modelin gerçekte kullandığı miktar.
         ChatTokenUsage usage = completion.Usage;
         decimal cost = (usage.InputTokenCount * InputPrice + usage.OutputTokenCount * OutputPrice) / 1_000_000;
 

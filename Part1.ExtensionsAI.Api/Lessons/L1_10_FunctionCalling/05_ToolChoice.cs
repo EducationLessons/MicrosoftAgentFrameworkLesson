@@ -9,20 +9,20 @@ public static class ToolChoice
         lesson.MapGet("/tool-choice", AskAsync);
     }
 
-    private static async Task<IResult> AskAsync(string question, string mode, [FromKeyedServices("function-calling")] IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> AskAsync(string question, string mode, [FromKeyedServices("function-calling")] IChatClient chatClient, CancellationToken cancellationToken)
     {
         ChatToolMode? toolMode = mode switch
         {
-            "auto" => ChatToolMode.Auto, // The model decides. This is the default.
-            "none" => ChatToolMode.None, // The model sees the tools but must not ask for one.
-            "require-any" => ChatToolMode.RequireAny, // The model must ask for at least one tool.
-            "require-pay-date" => ChatToolMode.RequireSpecific("GetNextPayDate"), // The model must ask for this one.
+            "auto" => ChatToolMode.Auto, // Kararı model verir. Varsayılan budur.
+            "none" => ChatToolMode.None, // Model tool'ları görür ama hiçbirini isteyemez.
+            "require-any" => ChatToolMode.RequireAny, // Model en az bir tool istemek zorundadır.
+            "require-pay-date" => ChatToolMode.RequireSpecific("GetNextPayDate"), // Model bu tool'u istemek zorundadır.
             _ => null
         };
 
         if (toolMode is null)
         {
-            return Results.Problem($"Mode '{mode}' does not exist.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem($"'{mode}' modu yok.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         var options = new ChatOptions { Tools = [.. HrTools.All], ToolMode = toolMode };

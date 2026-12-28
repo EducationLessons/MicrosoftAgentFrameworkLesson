@@ -5,10 +5,10 @@ namespace Part1.ExtensionsAI.Api.Shared;
 
 internal static class EmbeddingGeneratorExtensions
 {
-    // Call this after AddOpenRouterChatClient, which registers the OpenAIClient.
+    // Bunu, OpenAIClient'ı kaydeden AddOpenRouterChatClient'tan sonra çağırın.
     public static void AddOpenRouterEmbeddingGenerator(this WebApplicationBuilder builder)
     {
-        // ServiceDefaults already exports traces from the source named after the application.
+        // ServiceDefaults, uygulamanın adını taşıyan kaynaktan gelen trace'leri zaten dışa aktarır.
         builder.Services.AddKeyedEmbeddingGenerator("embeddings", provider => provider.GetRequiredService<OpenAIClient>()
                 .GetEmbeddingClient("openai/text-embedding-3-small")
                 .AsIEmbeddingGenerator())

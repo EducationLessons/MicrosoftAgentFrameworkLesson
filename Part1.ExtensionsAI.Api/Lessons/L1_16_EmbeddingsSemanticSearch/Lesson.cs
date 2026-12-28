@@ -4,7 +4,7 @@ public static class Lesson
 {
     public static void AddLesson116(this WebApplicationBuilder builder)
     {
-        // The normal generator, "embeddings", is in Shared. The cache and the token counter are layers around it.
+        // Normal üretici olan "embeddings", Shared içindedir. Cache ve token sayacı onun etrafındaki katmanlardır.
         CacheEmbeddings.AddGenerator(builder.Services);
         CountTokens.AddGenerator(builder.Services);
 

@@ -4,7 +4,7 @@ public static class Lesson
 {
     public static void AddLesson114(this WebApplicationBuilder builder)
     {
-        // Registers Redis as IDistributedCache. No health check: the other lessons must also run without Redis.
+        // Redis'i IDistributedCache olarak kaydeder. Health check yok: diğer dersler Redis olmadan da çalışmalıdır.
         builder.AddRedisDistributedCache("cache", settings => settings.DisableHealthChecks = true);
 
         MissAndHit.AddClient(builder.Services);

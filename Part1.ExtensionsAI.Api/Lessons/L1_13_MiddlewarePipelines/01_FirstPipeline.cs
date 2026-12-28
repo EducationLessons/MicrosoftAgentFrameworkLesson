@@ -6,13 +6,13 @@ public static class FirstPipeline
 {
     private const string ClientKey = "first-pipeline";
 
-    // Pipeline: logging, then the normal client.
+    // Pipeline: loglama, ardından normal istemci.
     public static void AddClient(WebApplicationBuilder builder)
     {
         builder.Services.AddKeyedChatClient(ClientKey, services => services.GetRequiredService<IChatClient>())
             .UseLogging();
 
-        // UseLogging writes at the Debug level, which is off by default.
+        // UseLogging, varsayılan olarak kapalı olan Debug seviyesinde yazar.
         builder.Logging.AddFilter("Microsoft.Extensions.AI.LoggingChatClient", LogLevel.Debug);
     }
 
@@ -21,14 +21,14 @@ public static class FirstPipeline
         lesson.MapGet("/first-pipeline", AskAsync);
     }
 
-    private static async Task<IResult> AskAsync(string? question, [FromKeyedServices(ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> AskAsync(string? question, [FromKeyedServices(ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(question))
         {
-            return Results.Problem("The 'question' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'question' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // The endpoint does not know that there is a pipeline. It is still an IChatClient.
+        // Endpoint bir pipeline olduğunu bilmez. O hâlâ bir IChatClient'tır.
         ChatResponse response = await chatClient.GetResponseAsync(question, cancellationToken: cancellationToken);
 
         return Results.Ok(new FirstPipelineResponse(response.Text));

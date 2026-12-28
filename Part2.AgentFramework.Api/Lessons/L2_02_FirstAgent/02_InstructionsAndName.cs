@@ -11,19 +11,19 @@ public static class InstructionsAndName
         lesson.MapGet("/instructions-and-name", RunBothAsync);
     }
 
-    private static async Task<AgentAnswer[]> RunBothAsync(string task, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<AgentAnswer[]> RunBothAsync(string task, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // Same model, two agents. The instructions are for the model, the name is for you.
+        // Aynı model, iki agent. Talimatlar model için, ad sizin içindir.
         AIAgent organizer = chatClient
             .AsAIAgent(
                 name: "TaskOrganizer",
-                instructions: "Break the user's task into at most five short, numbered steps. Return only the steps.")
+                instructions: "Kullanıcının görevini en fazla beş kısa, numaralı adıma böl. Yalnızca adımları döndür.")
             .WithTelemetry();
 
         AIAgent shopper = chatClient
             .AsAIAgent(
                 name: "ShoppingHelper",
-                instructions: "List at most five things to buy for the user's task, separated by commas. Return only the list.")
+                instructions: "Kullanıcının görevi için satın alınacak en fazla beş şeyi virgülle ayırarak listele. Yalnızca listeyi döndür.")
             .WithTelemetry();
 
         AgentResponse steps = await organizer.RunAsync(task, cancellationToken: cancellationToken);

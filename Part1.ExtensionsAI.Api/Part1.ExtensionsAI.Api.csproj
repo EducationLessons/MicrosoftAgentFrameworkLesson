@@ -14,7 +14,7 @@
     <PackageReference Include="CommunityToolkit.DocumentExtraction.VisionLanguageModel" Version="1.0.1-preview" />
     <PackageReference Include="CommunityToolkit.VectorData.Qdrant" Version="1.0.2" />
     <PackageReference Include="Microsoft.Agents.AI" Version="1.29.0" />
-    <!-- Aspire.Microsoft.EntityFrameworkCore.SqlServer 17.0.2 brings in 11.0.0, which has a known vulnerability (NU1903). -->
+    <!-- Aspire.Microsoft.EntityFrameworkCore.SqlServer 17.0.2, bilinen bir güvenlik açığı (NU1903) olan 11.0.0 sürümünü getirir. -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.AI" Version="11.1.0" />

@@ -3,34 +3,34 @@ using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_23_DecisionModels;
 
-// One property per question.
+// Soru başına bir property.
 public record TicketDecision(TicketCategory Category, double RefundProbability, double Urgency)
 {
-    // Describes the questions, not one call. So we create it once and use it for every ticket.
+    // Tek bir çağrıyı değil, soruları tanımlar. Bu yüzden bir kez oluşturup her destek kaydı için kullanırız.
     public static DecisionDefinition<TicketDecision> Definition { get; } = DecisionDefinition<TicketDecision>.Create(builder =>
     {
-        builder.Choice(decision => decision.Category, "What is the customer's main concern?");
-        builder.BinaryProbability(decision => decision.RefundProbability, "Is the customer asking for a refund?");
+        builder.Choice(decision => decision.Category, "Müşterinin asıl sorunu nedir?");
+        builder.BinaryProbability(decision => decision.RefundProbability, "Müşteri para iadesi mi istiyor?");
         builder.ExpectedScore(
             decision => decision.Urgency,
             [
-                new("low", "Can wait for normal processing."),
-                new("medium", "Should be handled today."),
-                new("high", "Needs immediate attention.")
+                new("low", "Normal işlem sırasını bekleyebilir."),
+                new("medium", "Bugün ele alınmalı."),
+                new("high", "Hemen ilgilenilmesi gerekiyor.")
             ],
-            "How urgent is the ticket?");
+            "Destek kaydı ne kadar acil?");
     });
 }
 
-// The descriptions tell the model what each option means.
+// Açıklamalar modele her seçeneğin ne anlama geldiğini söyler.
 public enum TicketCategory
 {
-    [Description("Payment, invoice, or charge concerns.")]
+    [Description("Ödeme, fatura ya da ücretlendirme sorunları.")]
     Billing,
 
-    [Description("Product defects, errors, or outages.")]
+    [Description("Ürün kusurları, hatalar ya da kesintiler.")]
     Technical,
 
-    [Description("Sign-in, profile, or account access.")]
+    [Description("Oturum açma, profil ya da hesap erişimi.")]
     Account
 }

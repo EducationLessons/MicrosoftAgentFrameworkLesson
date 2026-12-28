@@ -11,31 +11,31 @@ public static class FollowUpQuestion
         lesson.MapPost("/follow-up-question", AskTwiceAsync);
     }
 
-    private static async Task<IResult> AskTwiceAsync(
+    private async static Task<IResult> AskTwiceAsync(
         string question, string followUp, HttpRequest request, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (request.ContentType is not ("image/png" or "image/jpeg"))
         {
-            return Results.Problem("Send a PNG or JPEG image.", statusCode: StatusCodes.Status415UnsupportedMediaType);
+            return Results.Problem("PNG ya da JPEG biçiminde bir görsel gönderin.", statusCode: StatusCodes.Status415UnsupportedMediaType);
         }
 
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "ReceiptReader",
-                instructions: "Answer in one short sentence, only from the attached receipt. If the answer is not on it, say so.")
+                instructions: "Yalnızca ekteki fişe göre, tek bir kısa cümleyle cevap ver. Cevap fişte yoksa bunu söyle.")
             .WithTelemetry();
 
         DataContent image = await DataContent.LoadFromAsync(request.Body, request.ContentType, cancellationToken);
         ChatMessage message = new(ChatRole.User, [new TextContent(question), image]);
 
-        // The session keeps the messages of this conversation, and the image is in the first one.
+        // Session bu konuşmanın mesajlarını tutar ve görsel ilk mesajdadır.
         AgentSession session = await agent.CreateSessionAsync(cancellationToken);
         AgentResponse first = await agent.RunAsync(message, session, cancellationToken: cancellationToken);
 
-        // Only text this time. The agent adds the earlier messages, so the model sees the image again.
+        // Bu kez yalnızca metin. Agent önceki mesajları ekler, bu yüzden model görseli yeniden görür.
         AgentResponse second = await agent.RunAsync(followUp, session, cancellationToken: cancellationToken);
 
-        // The same question without the session: the agent knows nothing about the image.
+        // Aynı soru, session olmadan: agent görsel hakkında hiçbir şey bilmez.
         AgentResponse noSession = await agent.RunAsync(followUp, cancellationToken: cancellationToken);
 
         return Results.Ok(new FollowUpQuestionResponse(ReceiptAnswer.From(first), ReceiptAnswer.From(second), ReceiptAnswer.From(noSession)));

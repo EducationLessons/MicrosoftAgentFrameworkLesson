@@ -11,28 +11,28 @@ public static class RunForAType
         lesson.MapGet("/run-for-a-type", RunAsync);
     }
 
-    private static async Task<IResult> RunAsync(string? task, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> RunAsync(string? task, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(task))
         {
-            return Results.Problem("The 'task' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'task' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // The agent knows its job. It does not know any answer type.
+        // Agent işini bilir. Hiçbir cevap türünü bilmez.
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "TaskOrganizer",
-                instructions: "You help people prepare daily tasks. Use at most five items in every list.")
+                instructions: "İnsanların günlük işlere hazırlanmasına yardım ediyorsun. Her listede en fazla beş öğe kullan.")
             .WithTelemetry();
 
-        // Each run chooses the type of its answer.
+        // Her çalıştırma kendi cevabının türünü seçer.
         AgentResponse<TaskPlan> plan = await agent.RunAsync<TaskPlan>(
-            $"Break this task into steps: {task}", cancellationToken: cancellationToken);
+            $"Bu görevi adımlara böl: {task}", cancellationToken: cancellationToken);
 
         AgentResponse<List<string>> shopping = await agent.RunAsync<List<string>>(
-            $"What do I have to buy for this task? {task}", cancellationToken: cancellationToken);
+            $"Bu görev için ne satın almam gerekiyor? {task}", cancellationToken: cancellationToken);
 
-        // The answers are normal C# objects, so the code can calculate with them.
+        // Cevaplar normal C# nesneleridir, bu yüzden kod onlarla hesap yapabilir.
         int totalMinutes = plan.Result.Steps.Sum(step => step.Minutes);
 
         return Results.Ok(new RunForATypeResponse(plan.Result, totalMinutes, shopping.Result));

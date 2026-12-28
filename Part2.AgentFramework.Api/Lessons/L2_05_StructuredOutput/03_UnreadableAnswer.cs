@@ -12,31 +12,31 @@ public static class UnreadableAnswer
         lesson.MapGet("/unreadable-answer", RunAsync);
     }
 
-    private static async Task<IResult> RunAsync(
+    private async static Task<IResult> RunAsync(
         string task, int? maxOutputTokens, IChatClient chatClient, CancellationToken cancellationToken)
     {
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "TaskOrganizer",
-                instructions: "Break the user's task into at most five short steps.")
+                instructions: "Kullanıcının görevini en fazla beş kısa adıma böl.")
             .WithTelemetry();
 
-        // A small limit cuts the answer off, so we can see the error.
+        // Küçük bir sınır cevabı keser, böylece hatayı görebiliriz.
         var options = new ChatClientAgentRunOptions(new ChatOptions { MaxOutputTokens = maxOutputTokens });
 
-        // This line does not fail, even when the answer is not a TaskPlan.
+        // Cevap bir TaskPlan olmasa bile bu satır hata vermez.
         AgentResponse<TaskPlan> response = await agent.RunAsync<TaskPlan>(task, options: options, cancellationToken: cancellationToken);
 
         try
         {
-            // Result reads the JSON, so the error appears here.
+            // Result JSON'u okur, bu yüzden hata burada ortaya çıkar.
             return Results.Ok(response.Result);
         }
         catch (Exception exception) when (exception is JsonException or InvalidOperationException)
         {
-            // JsonException: the text is not a TaskPlan. InvalidOperationException: there is no text.
+            // JsonException: metin bir TaskPlan değil. InvalidOperationException: metin yok.
             return Results.Problem(
-                $"The agent did not return a complete plan. Finish reason: {response.FinishReason}. Text: '{response.Text}'",
+                $"Agent eksiksiz bir plan döndürmedi. Bitiş nedeni: {response.FinishReason}. Metin: '{response.Text}'",
                 statusCode: StatusCodes.Status502BadGateway);
         }
     }

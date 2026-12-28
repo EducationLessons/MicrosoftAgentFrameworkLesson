@@ -11,18 +11,18 @@ public static class PdfStructure
         lesson.MapPost("/pdf-structure", ReadAsync);
     }
 
-    private static async Task<IResult> ReadAsync(
+    private async static Task<IResult> ReadAsync(
         HttpRequest request, [FromKeyedServices("pdf-structure")] DocumentExtractionClient extractor, CancellationToken cancellationToken)
     {
         if (request.ContentType is not "application/pdf")
         {
-            return Results.Problem("Send a PDF file.", statusCode: StatusCodes.Status415UnsupportedMediaType);
+            return Results.Problem("Bir PDF dosyası gönderin.", statusCode: StatusCodes.Status415UnsupportedMediaType);
         }
 
         ExtractionDocument document = await extractor.ExtractAsync(
             request.Body, "upload.pdf", "application/pdf", cancellationToken: cancellationToken);
 
-        // Every element knows its role and the page it came from.
+        // Her öğe rolünü ve geldiği sayfayı bilir.
         PdfBlock[] blocks =
         [
             .. document.EnumerateContent()

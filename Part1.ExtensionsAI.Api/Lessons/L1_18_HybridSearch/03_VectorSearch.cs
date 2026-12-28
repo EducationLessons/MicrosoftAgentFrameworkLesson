@@ -11,16 +11,16 @@ public static class VectorSearch
         lesson.MapGet("/vector-search", SearchAsync);
     }
 
-    private static async Task<List<VectorHit>> SearchAsync(string question, SupportContext support, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
+    private async static Task<List<VectorHit>> SearchAsync(string question, SupportContext support, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
     {
         return await FindAsync(support, generator, question, top: 2, cancellationToken);
     }
 
-    public static async Task<List<VectorHit>> FindAsync(SupportContext support, IEmbeddingGenerator<string, Embedding<float>> generator, string question, int top, CancellationToken cancellationToken)
+    public async static Task<List<VectorHit>> FindAsync(SupportContext support, IEmbeddingGenerator<string, Embedding<float>> generator, string question, int top, CancellationToken cancellationToken)
     {
         var questionVector = new SqlVector<float>(await generator.GenerateVectorAsync(question, cancellationToken: cancellationToken));
 
-        // A small distance means a similar text, so the smallest distance comes first.
+        // Küçük mesafe benzer metin demektir, bu yüzden en küçük mesafe başta gelir.
         return await support.Articles
             .OrderBy(article => EF.Functions.VectorDistance("cosine", article.Embedding, questionVector))
             .Take(top)

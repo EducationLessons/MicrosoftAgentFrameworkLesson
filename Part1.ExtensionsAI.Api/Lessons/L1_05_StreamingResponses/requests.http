@@ -1,13 +1,17 @@
 @host = http://localhost:5101
 
-### 1. Stream the answer: one "text" event for each piece
-GET {{host}}/1-05/stream-text?question=Write%20a%20detailed%20guide%20to%20fixing%20Wi-Fi%20problems%20on%20a%20laptop.
+### 1. Cevabı akış olarak al: her parça için bir "text" olayı
+GET {{host}}/1-05/stream-text
+    ?question=Dizüstü bilgisayardaki Wi-Fi sorunlarını gidermek için ayrıntılı bir rehber yaz.
 
-### 2. The same stream, then a "done" event with the full answer and its token usage
-GET {{host}}/1-05/full-response?question=Write%20a%20detailed%20guide%20to%20fixing%20Wi-Fi%20problems%20on%20a%20laptop.
+### 2. Aynı akış, ardından cevabın tamamını ve token kullanımını içeren bir "done" olayı
+GET {{host}}/1-05/full-response
+    ?question=Dizüstü bilgisayardaki Wi-Fi sorunlarını gidermek için ayrıntılı bir rehber yaz.
 
-### 3. Stop the model after 5 seconds: a partial answer and no token usage
-GET {{host}}/1-05/stop-early?seconds=5&question=Write%20a%20detailed%20guide%20to%20fixing%20Wi-Fi%20problems%20on%20a%20laptop.
+### 3. Modeli 5 saniye sonra durdur: kısmi cevap gelir, token kullanımı gelmez
+GET {{host}}/1-05/stop-early
+    ?seconds=5
+    &question=Dizüstü bilgisayardaki Wi-Fi sorunlarını gidermek için ayrıntılı bir rehber yaz.
 
-### Error case: no question, so 400 and no model call
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/1-05/stream-text

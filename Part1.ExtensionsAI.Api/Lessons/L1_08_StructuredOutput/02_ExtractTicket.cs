@@ -11,11 +11,11 @@ public static class ExtractTicket
         lesson.MapGet("/extract-ticket", ExtractAsync);
     }
 
-    private static async Task<Ticket> ExtractAsync(string message, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<Ticket> ExtractAsync(string message, IChatClient chatClient, CancellationToken cancellationToken)
     {
         ChatMessage[] messages =
         [
-            new(ChatRole.System, "Turn the user's message into an IT help desk ticket."),
+            new(ChatRole.System, "Kullanıcının mesajını bir BT yardım masası kaydına dönüştür."),
             new(ChatRole.User, message)
         ];
 
@@ -25,11 +25,11 @@ public static class ExtractTicket
     }
 }
 
-// The model sees the property names, the types and the descriptions.
+// Model property adlarını, türleri ve açıklamaları görür.
 public record Ticket(
-    [property: Description("The problem in one short sentence.")] string Summary,
+    [property: Description("Tek bir kısa cümleyle sorun.")] string Summary,
     TicketPriority Priority,
-    [property: Description("The device name, or null if the message does not name one.")] string? DeviceName);
+    [property: Description("Cihazın adı; mesajda cihaz adı geçmiyorsa null.")] string? DeviceName);
 
 [JsonConverter(typeof(JsonStringEnumConverter<TicketPriority>))]
 public enum TicketPriority

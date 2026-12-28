@@ -9,7 +9,7 @@ public static class RouteTicket
 
     private static Task<TicketRoute> RouteAsync(string ticket, TicketRouter router, CancellationToken cancellationToken)
     {
-        // The rules are in TicketRouter, so that a test can use them without this endpoint and without a model.
+        // Kurallar TicketRouter içindedir; böylece bir test onları bu endpoint ve model olmadan kullanabilir.
         return router.RouteAsync(ticket, cancellationToken);
     }
 }

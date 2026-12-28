@@ -8,17 +8,17 @@ namespace Part2.AgentFramework.Api.Lessons.L2_09_ToolApproval;
 
 internal static class RoomAgent
 {
-    // A pretend booking system in memory. The value says whether the room is free.
-    private static readonly ConcurrentDictionary<string, bool> Rooms =
-        new(StringComparer.OrdinalIgnoreCase) { ["Blue"] = true, ["Green"] = true, ["Red"] = true };
+    // Bellekte duran, gerçek olmayan bir rezervasyon sistemi. Değer, odanın boş olup olmadığını söyler.
+    private readonly static ConcurrentDictionary<string, bool> Rooms =
+        new(StringComparer.OrdinalIgnoreCase) { ["Mavi"] = true, ["Yeşil"] = true, ["Kırmızı"] = true };
 
     public static AIAgent Create(IChatClient chatClient)
     {
         return chatClient
             .AsAIAgent(
                 name: "RoomHelper",
-                instructions: "Help with meeting rooms. Use the tools and answer in one short sentence. "
-                    + "Call BookRoom directly when the user asks for a booking. The application asks a person for approval.",
+                instructions: "Toplantı odaları konusunda yardım et. Tool'ları kullan ve tek bir kısa cümleyle cevap ver. "
+                    + "Kullanıcı rezervasyon istediğinde doğrudan BookRoom'u çağır. Uygulama onayı bir kişiden ister.",
                 tools:
                 [
                     AIFunctionFactory.Create(ListFreeRooms),
@@ -27,16 +27,16 @@ internal static class RoomAgent
             .WithTelemetry();
     }
 
-    [Description("Lists the meeting rooms that are free.")]
+    [Description("Boş olan toplantı odalarını listeler.")]
     public static string[] ListFreeRooms()
     {
         return [.. Rooms.Where(room => room.Value).Select(room => room.Key).Order()];
     }
 
-    [Description("Books a meeting room.")]
-    private static string BookRoom([Description("Only the name, for example Blue.")] string room)
+    [Description("Bir toplantı odasını rezerve eder.")]
+    private static string BookRoom([Description("Yalnızca ad, örneğin Mavi.")] string room)
     {
-        // Changes the value from true to false, but only when the room exists and is free.
-        return Rooms.TryUpdate(room, false, true) ? $"Room {room} is booked." : $"Room {room} is not available.";
+        // Değeri true'dan false'a çevirir, ama yalnızca oda varsa ve boşsa.
+        return Rooms.TryUpdate(room, false, true) ? $"{room} odası rezerve edildi." : $"{room} odası uygun değil.";
     }
 }

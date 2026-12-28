@@ -1,10 +1,12 @@
 @host = http://localhost:5101
 
-### 1. Ask through IChatClient
-GET {{host}}/1-03/ask-chat-client?question=My%20laptop%20cannot%20connect%20to%20the%20office%20Wi-Fi.%20What%20should%20I%20try%20first%3F
+### 1. IChatClient ile sor
+GET {{host}}/1-03/ask-chat-client
+    ?question=Dizüstü bilgisayarım ofis Wi-Fi ağına bağlanamıyor. Önce ne denemeliyim?
 
-### 2. The same question through an agent: compare the two traces in the dashboard
-GET {{host}}/1-03/ask-agent?question=My%20laptop%20cannot%20connect%20to%20the%20office%20Wi-Fi.%20What%20should%20I%20try%20first%3F
+### 2. Aynı soruyu agent ile sor: dashboard'da iki trace'i karşılaştır
+GET {{host}}/1-03/ask-agent
+    ?question=Dizüstü bilgisayarım ofis Wi-Fi ağına bağlanamıyor. Önce ne denemeliyim?
 
-### Error case: no question, so 400 and no model call
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/1-03/ask-agent

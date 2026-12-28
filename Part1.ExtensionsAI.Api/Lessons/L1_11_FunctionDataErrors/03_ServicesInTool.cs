@@ -10,25 +10,25 @@ public static class ServicesInTool
         lesson.MapGet("/services-in-tool", AskAsync).RequireAuthorization();
     }
 
-    private static async Task<ServicesInToolResponse> AskAsync(string question, IServiceProvider requestServices, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<ServicesInToolResponse> AskAsync(string question, IServiceProvider requestServices, IChatClient chatClient, CancellationToken cancellationToken)
     {
         AIFunction findMyOrder = AIFunctionFactory.Create(FindMyOrder);
 
-        // Build(requestServices) decides which services the tool receives: those of this HTTP request.
+        // Build(requestServices), tool'un hangi servisleri alacağını belirler: bu HTTP isteğinin servislerini.
         IChatClient toolClient = chatClient.AsBuilder().UseFunctionInvocation().Build(requestServices);
         ChatResponse response = await toolClient.GetResponseAsync(question, new ChatOptions { Tools = [findMyOrder] }, cancellationToken);
 
         return new ServicesInToolResponse(findMyOrder.JsonSchema, ToolSteps.Read(response), response.Text);
     }
 
-    // The model fills in orderNumber. The library fills in services, and the model never sees that parameter.
-    [Description("Finds one order of the signed-in customer. Returns null when the customer has no such order.")]
-    private static Order? FindMyOrder([Description("The order number, for example 1001")] int orderNumber, IServiceProvider services)
+    // orderNumber değerini model doldurur. services değerini kütüphane doldurur ve model bu parametreyi hiç görmez.
+    [Description("Oturum açmış müşterinin bir siparişini bulur. Müşterinin böyle bir siparişi yoksa null döndürür.")]
+    private static Order? FindMyOrder([Description("Sipariş numarası, örneğin 1001")] int orderNumber, IServiceProvider services)
     {
         var customer = services.GetRequiredService<CurrentCustomer>();
         var store = services.GetRequiredService<OrderStore>();
 
-        // The model chose the order number, so search only in the orders of this customer.
+        // Sipariş numarasını model seçti, bu yüzden yalnızca bu müşterinin siparişlerinde ara.
         return store.GetOrders(customer.Id).FirstOrDefault(order => order.Number == orderNumber);
     }
 }

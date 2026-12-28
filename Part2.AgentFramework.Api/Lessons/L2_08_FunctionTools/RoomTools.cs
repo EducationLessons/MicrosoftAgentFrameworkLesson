@@ -3,30 +3,31 @@ using Microsoft.Extensions.AI;
 
 namespace Part2.AgentFramework.Api.Lessons.L2_08_FunctionTools;
 
-// The constructor gets the service. The model never sees it.
+// Constructor servisi alır. Model onu hiç görmez.
 public class RoomTools(RoomBookings bookings)
 {
-    // Lists the methods that an agent may use.
+    // Bir agent'ın kullanabileceği metotları listeler.
+    // "this.", metotların bu nesneye ait olduğunu gösterir; Sonar (S2325) onsuz metodu static sanır.
     public IList<AITool> CreateTools() =>
     [
-        AIFunctionFactory.Create(FindFreeRooms),
-        AIFunctionFactory.Create(GetEquipment),
-        AIFunctionFactory.Create(GetFloor)
+        AIFunctionFactory.Create(this.FindFreeRooms),
+        AIFunctionFactory.Create(this.GetEquipment),
+        AIFunctionFactory.Create(this.GetFloor)
     ];
 
-    [Description("Returns the names of the rooms that are free today at the given hour and have enough seats.")]
+    [Description("Bugün verilen saatte boş olan ve yeterli koltuğu bulunan odaların adlarını döndürür.")]
     private string[] FindFreeRooms(
-        [Description("How many people need a seat")] int people,
-        [Description("The start hour, from 0 to 23")] int hour)
+        [Description("Kaç kişinin oturacağı")] int people,
+        [Description("Başlangıç saati, 0 ile 23 arası")] int hour)
     {
         return [.. bookings.Rooms.Where(room => room.Seats >= people && bookings.IsFree(room, hour)).Select(room => room.Name)];
     }
 
-    [Description("Returns the equipment of one room, or null when the room does not exist.")]
-    private string[]? GetEquipment([Description("The room name")] string room) => Find(room)?.Equipment;
+    [Description("Bir odanın ekipmanını döndürür; oda yoksa null döndürür.")]
+    private string[]? GetEquipment([Description("Oda adı")] string room) => Find(room)?.Equipment;
 
-    [Description("Returns the floor of one room, or null when the room does not exist.")]
-    private int? GetFloor([Description("The room name")] string room) => Find(room)?.Floor;
+    [Description("Bir odanın katını döndürür; oda yoksa null döndürür.")]
+    private int? GetFloor([Description("Oda adı")] string room) => Find(room)?.Floor;
 
     private Room? Find(string name)
     {

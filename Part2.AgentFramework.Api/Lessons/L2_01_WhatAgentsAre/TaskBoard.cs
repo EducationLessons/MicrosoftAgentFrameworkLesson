@@ -2,18 +2,18 @@ using System.ComponentModel;
 
 namespace Part2.AgentFramework.Api.Lessons.L2_01_WhatAgentsAre;
 
-// A small task board. The model knows nothing about it.
+// Küçük bir görev panosu. Model onun hakkında hiçbir şey bilmez.
 public static class TaskBoard
 {
-    private static readonly BoardTask[] Tasks =
+    private readonly static BoardTask[] Tasks =
     [
-        new(3, "Order the kitchen tiles", WaitsForTaskId: null),
-        new(8, "Lay the kitchen floor", WaitsForTaskId: 3),
-        new(12, "Install the kitchen cabinets", WaitsForTaskId: 8),
-        new(15, "Paint the hallway", WaitsForTaskId: null)
+        new(3, "Mutfak fayanslarını sipariş et", WaitsForTaskId: null),
+        new(8, "Mutfak zeminini döşe", WaitsForTaskId: 3),
+        new(12, "Mutfak dolaplarını monte et", WaitsForTaskId: 8),
+        new(15, "Koridoru boya", WaitsForTaskId: null)
     ];
 
-    [Description("Gets one task from the task board: its title and the ID of the task it waits for.")]
+    [Description("Görev panosundan bir görev getirir: başlığını ve beklediği görevin ID'sini.")]
     public static BoardTask? GetTask(int taskId)
     {
         return Tasks.FirstOrDefault(task => task.Id == taskId);

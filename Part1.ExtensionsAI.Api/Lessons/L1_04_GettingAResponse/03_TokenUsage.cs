@@ -9,17 +9,17 @@ public static class TokenUsage
         lesson.MapGet("/token-usage", AskWithUsageAsync);
     }
 
-    private static async Task<TokenUsageResponse> AskWithUsageAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<TokenUsageResponse> AskWithUsageAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
     {
         ChatMessage[] messages =
         [
-            new(ChatRole.System, "You are an IT help desk assistant. Answer in at most three short sentences."),
+            new(ChatRole.System, "Sen bir BT yardım masası asistanısın. En fazla üç kısa cümleyle cevap ver."),
             new(ChatRole.User, question)
         ];
 
         ChatResponse response = await chatClient.GetResponseAsync(messages, cancellationToken: cancellationToken);
 
-        // You pay for these tokens. Usage is null when the provider does not report it.
+        // Bu token'lar için ödeme yaparsınız. Sağlayıcı bildirmezse Usage null olur.
         UsageDetails? usage = response.Usage;
 
         return new TokenUsageResponse(

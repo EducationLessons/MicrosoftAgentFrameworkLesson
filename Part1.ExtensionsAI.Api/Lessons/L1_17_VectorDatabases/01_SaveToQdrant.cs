@@ -9,9 +9,9 @@ public static class SaveToQdrant
         lesson.MapPost("/save-to-qdrant", SaveAsync);
     }
 
-    private static async Task<SaveToQdrantResponse> SaveAsync(VectorStoreCollection<ulong, BookRecord> books, CancellationToken cancellationToken)
+    private async static Task<SaveToQdrantResponse> SaveAsync(VectorStoreCollection<ulong, BookRecord> books, CancellationToken cancellationToken)
     {
-        // A collection is like a table. This call does nothing when it already exists.
+        // Collection bir tablo gibidir. Zaten varsa bu çağrı hiçbir şey yapmaz.
         await books.EnsureCollectionExistsAsync(cancellationToken);
 
         BookRecord[] records =
@@ -25,7 +25,7 @@ public static class SaveToQdrant
             })
         ];
 
-        // The store creates all vectors with one model call and saves the records. An existing key is replaced.
+        // Store tüm vektörleri tek model çağrısıyla oluşturur ve kayıtları saklar. Var olan bir anahtarın kaydı değiştirilir.
         await books.UpsertAsync(records, cancellationToken);
 
         return new SaveToQdrantResponse(books.Name, records.Length);

@@ -8,11 +8,11 @@ public static class Lesson
 {
     public static void AddLesson117(this WebApplicationBuilder builder)
     {
-        // No health checks: the other lessons must also run without these two databases.
+        // Health check yok: diğer dersler bu iki veritabanı olmadan da çalışmalıdır.
         builder.AddQdrantClient("qdrant", settings => settings.DisableHealthChecks = true);
         builder.AddSqlServerDbContext<LibraryContext>("library", settings => settings.DisableHealthChecks = true);
 
-        // The store creates the vectors itself, with our generator.
+        // Store, bizim üreticimizle vektörleri kendisi oluşturur.
         builder.Services.AddQdrantVectorStore(optionsProvider: provider => new QdrantVectorStoreOptions
         {
             EmbeddingGenerator = provider.GetRequiredKeyedService<IEmbeddingGenerator<string, Embedding<float>>>("embeddings")

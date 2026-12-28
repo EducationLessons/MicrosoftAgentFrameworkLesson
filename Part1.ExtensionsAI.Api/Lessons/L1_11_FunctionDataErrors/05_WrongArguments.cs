@@ -9,15 +9,15 @@ public static class WrongArguments
         lesson.MapPost("/wrong-arguments", CallAsync);
     }
 
-    // No model here: you send the arguments, in the same JSON form that a model sends them.
-    private static async Task<WrongArgumentsResponse> CallAsync(Dictionary<string, object?> arguments, CancellationToken cancellationToken)
+    // Burada model yok: argümanları, bir modelin göndereceği JSON biçiminde siz gönderirsiniz.
+    private async static Task<WrongArgumentsResponse> CallAsync(Dictionary<string, object?> arguments, CancellationToken cancellationToken)
     {
         bool methodStarted = false;
         AIFunction countParcels = AIFunctionFactory.Create(
             (int year) =>
             {
                 methodStarted = true;
-                return $"Counting the parcels of {year}.";
+                return $"{year} yılının kargoları sayılıyor.";
             },
             "CountParcels");
 

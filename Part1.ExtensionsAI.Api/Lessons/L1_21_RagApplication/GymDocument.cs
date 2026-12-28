@@ -2,7 +2,7 @@ using Microsoft.Extensions.VectorData;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_21_RagApplication;
 
-// One document in the vector database.
+// Vektör veritabanındaki bir belge.
 public class GymDocument
 {
     [VectorStoreKey]
@@ -14,7 +14,7 @@ public class GymDocument
     [VectorStoreData]
     public string Text { get; init; } = "";
 
-    // The store sends this text to the embedding model and saves only the vector.
+    // Store bu metni embedding modeline gönderir ve yalnızca vektörü saklar.
     [VectorStoreVector(1536, DistanceFunction = DistanceFunction.CosineSimilarity)]
     public string Embedding => $"{Title}. {Text}";
 }

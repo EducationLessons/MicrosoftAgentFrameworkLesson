@@ -11,23 +11,23 @@ public static class ChooseTools
         lesson.MapGet("/choose-tools", AskBothAsync);
     }
 
-    private static async Task<ChooseToolsResponse> AskBothAsync(string question, RoomTools roomTools, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<ChooseToolsResponse> AskBothAsync(string question, RoomTools roomTools, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // Both agents have the same model and the same three tools.
+        // İki agent da aynı modele ve aynı üç tool'a sahiptir.
         AIAgent roomAssistant = chatClient
             .AsAIAgent(
                 name: "RoomAssistant",
-                instructions: "Help people with the meeting rooms. Answer in one or two short sentences. Use only what the tools return.",
+                instructions: "İnsanlara toplantı odaları konusunda yardım et. Bir ya da iki kısa cümleyle cevap ver. Yalnızca tool'ların döndürdüğü bilgileri kullan.",
                 tools: roomTools.CreateTools())
             .WithTelemetry();
 
-        // Only this agent has a rule that needs a second tool.
+        // Yalnızca bu agent'ın ikinci bir tool gerektiren bir kuralı vardır.
         AIAgent videoCallPlanner = chatClient
             .AsAIAgent(
                 name: "VideoCallPlanner",
                 instructions: """
-                    Help people with the meeting rooms. Answer in one or two short sentences. Use only what the tools return.
-                    Every meeting is a video call. Check the equipment first, and recommend only rooms with a camera.
+                    İnsanlara toplantı odaları konusunda yardım et. Bir ya da iki kısa cümleyle cevap ver. Yalnızca tool'ların döndürdüğü bilgileri kullan.
+                    Her toplantı görüntülü görüşmedir. Önce ekipmanı kontrol et ve yalnızca kamerası olan odaları öner.
                     """,
                 tools: roomTools.CreateTools())
             .WithTelemetry();

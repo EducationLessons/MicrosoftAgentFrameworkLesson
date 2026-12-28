@@ -1,4 +1,4 @@
-# The official image has no full-text search, so add Microsoft's package for it.
+# Resmî imajda full-text search yoktur, bu yüzden Microsoft'un bunun için sunduğu paketi ekleyin.
 FROM mcr.microsoft.com/mssql/server:2025-latest
 
 USER root

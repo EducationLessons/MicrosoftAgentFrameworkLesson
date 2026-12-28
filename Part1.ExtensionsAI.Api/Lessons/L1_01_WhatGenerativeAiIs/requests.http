@@ -1,28 +1,36 @@
 @host = http://localhost:5101
 
-### 1. The rule finds the word "refund"
-GET {{host}}/1-01/refund-by-rule?message=I%20want%20a%20refund%20for%20order%201042.
+### 1. Kural "iade" kelimesini bulur
+GET {{host}}/1-01/refund-by-rule
+    ?message=1042 numaralı sipariş için para iadesi istiyorum.
 
-### 1. A refund request without the word: the rule says No
-GET {{host}}/1-01/refund-by-rule?message=The%20shoes%20are%20too%20small.%20I%20want%20my%20money%20back.
+### 1. Kelimenin geçmediği bir iade talebi: kural Hayır der
+GET {{host}}/1-01/refund-by-rule
+    ?message=Ayakkabılar çok küçük. Paramı geri istiyorum.
 
-### 1. The word without a request: the rule says Yes
-GET {{host}}/1-01/refund-by-rule?message=Thanks%20for%20the%20quick%20refund!
+### 1. Talep yok ama kelime geçiyor: kural Evet der
+GET {{host}}/1-01/refund-by-rule
+    ?message=Hızlı iade için teşekkürler!
 
-### 2. The same three messages, answered by a model
-GET {{host}}/1-01/refund-by-model?message=I%20want%20a%20refund%20for%20order%201042.
+### 2. Aynı üç mesaj, bu kez bir model cevaplıyor
+GET {{host}}/1-01/refund-by-model
+    ?message=1042 numaralı sipariş için para iadesi istiyorum.
 
 ###
-GET {{host}}/1-01/refund-by-model?message=The%20shoes%20are%20too%20small.%20I%20want%20my%20money%20back.
+GET {{host}}/1-01/refund-by-model
+    ?message=Ayakkabılar çok küçük. Paramı geri istiyorum.
 
 ###
-GET {{host}}/1-01/refund-by-model?message=Thanks%20for%20the%20quick%20refund!
+GET {{host}}/1-01/refund-by-model
+    ?message=Hızlı iade için teşekkürler!
 
-### 3. Split a text into tokens, without a model call
-GET {{host}}/1-01/split-into-tokens?text=Unbelievable!%20The%20cat%20sat%20on%20the%20mat.
+### 3. Bir metni model çağırmadan token'lara böl
+GET {{host}}/1-01/split-into-tokens
+    ?text=İnanılmaz! Kedi paspasın üstüne oturdu.
 
-### 4. See the likely candidates for each token the model writes
-GET {{host}}/1-01/predict-next-token?text=My%20grandmother%20opened%20the%20old%20box%20and%20found
+### 4. Modelin yazdığı her token için olası adayları gör
+GET {{host}}/1-01/predict-next-token
+    ?text=Büyükannem eski kutuyu açtı ve içinde
 
-### Error case: no message, so 400
+### Hata durumu: mesaj yok, bu yüzden 400
 GET {{host}}/1-01/refund-by-rule

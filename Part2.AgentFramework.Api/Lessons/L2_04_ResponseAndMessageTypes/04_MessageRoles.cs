@@ -11,29 +11,29 @@ public static class MessageRoles
         lesson.MapGet("/message-roles", RunAsync);
     }
 
-    private static async Task<IResult> RunAsync(string? question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> RunAsync(string? question, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(question))
         {
-            return Results.Problem("The 'question' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'question' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // The agent sends its instructions as the system message, so you do not add one yourself.
+        // Agent talimatlarını system mesajı olarak gönderir, bu yüzden siz ayrıca eklemezsiniz.
         AIAgent agent = chatClient
-            .AsAIAgent(name: "TravelHelper", instructions: "Answer in one short sentence.")
+            .AsAIAgent(name: "TravelHelper", instructions: "Tek bir kısa cümleyle cevap ver.")
             .WithTelemetry();
 
-        // The role says who wrote each message. Here, two earlier messages come before the new question.
+        // Role, her mesajı kimin yazdığını söyler. Burada yeni sorudan önce iki eski mesaj gelir.
         List<ChatMessage> messages =
         [
-            new(ChatRole.User, "I am going to Amsterdam in December with two small children."),
-            new(ChatRole.Assistant, "That sounds fun! Pack warm clothes for everyone."),
+            new(ChatRole.User, "Aralık ayında iki küçük çocukla Amsterdam'a gidiyorum."),
+            new(ChatRole.Assistant, "Kulağa çok eğlenceli geliyor! Herkes için kalın giysiler alın."),
             new(ChatRole.User, question)
         ];
 
         AgentResponse response = await agent.RunAsync(messages, cancellationToken: cancellationToken);
 
-        // The answer comes back in the same type: a ChatMessage with a role and contents.
+        // Cevap aynı türde geri gelir: rolü ve içerikleri olan bir ChatMessage.
         messages.AddRange(response.Messages);
 
         return Results.Ok(messages.Select(message => new MessageInfo(message.Role.Value, message.AuthorName, message.Text)));

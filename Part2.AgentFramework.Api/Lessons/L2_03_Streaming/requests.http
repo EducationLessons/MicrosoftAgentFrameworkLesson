@@ -1,16 +1,21 @@
 @host = http://localhost:5201
 
-### 1. The same task with RunAsync and with RunStreamingAsync: when does the first text arrive?
-GET {{host}}/2-03/two-ways-to-run?task=Move%20to%20a%20new%20apartment%20in%20another%20city.
+### 1. Aynı görev RunAsync ve RunStreamingAsync ile: ilk metin ne zaman gelir?
+GET {{host}}/2-03/two-ways-to-run
+    ?task=Başka bir şehirde yeni bir daireye taşın.
 
-### 2. Collect all updates and join them into one AgentResponse
-GET {{host}}/2-03/updates-to-response?task=Move%20to%20a%20new%20apartment%20in%20another%20city.
+### 2. Tüm güncellemeleri topla ve tek bir AgentResponse'ta birleştir
+GET {{host}}/2-03/updates-to-response
+    ?task=Başka bir şehirde yeni bir daireye taşın.
 
-### 3. Stream the run: one "text" event for each piece, then "done"
-GET {{host}}/2-03/server-sent-events?task=Move%20to%20a%20new%20apartment%20in%20another%20city.
+### 3. Çalıştırmayı akış olarak al: her parça için bir "text" olayı, sonra "done"
+GET {{host}}/2-03/server-sent-events
+    ?task=Başka bir şehirde yeni bir daireye taşın.
 
-### 4. Cancel the run after 5 seconds: a partial answer and no token usage
-GET {{host}}/2-03/cancel-run?seconds=5&task=Move%20to%20a%20new%20apartment%20in%20another%20city.
+### 4. Çalıştırmayı 5 saniye sonra iptal et: kısmi cevap gelir, token kullanımı gelmez
+GET {{host}}/2-03/cancel-run
+    ?seconds=5
+    &task=Başka bir şehirde yeni bir daireye taşın.
 
-### Error case: no task, so 400 and no model call
+### Hata durumu: görev yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/2-03/server-sent-events

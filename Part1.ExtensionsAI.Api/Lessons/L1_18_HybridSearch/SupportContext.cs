@@ -10,7 +10,7 @@ public class SupportContext(DbContextOptions<SupportContext> options) : DbContex
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // A full-text index lives in a catalog, and it needs the name of a unique index: here the primary key.
+        // Full-text index bir catalog içinde yaşar ve benzersiz bir index'in adını gerektirir: burada primary key.
         modelBuilder.HasFullTextCatalog("SupportCatalog");
         modelBuilder.Entity<Article>()
             .HasFullTextIndex(article => new { article.Title, article.Body })
@@ -28,7 +28,7 @@ public class Article
 
     public string Body { get; init; } = "";
 
-    // 1536 is the length of the vectors from our embedding model.
+    // 1536, embedding modelimizden gelen vektörlerin uzunluğudur.
     [Column(TypeName = "vector(1536)")]
     public SqlVector<float> Embedding { get; init; }
 }

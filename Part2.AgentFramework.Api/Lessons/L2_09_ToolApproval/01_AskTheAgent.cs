@@ -10,20 +10,20 @@ public static class AskTheAgent
         lesson.MapPost("/ask-the-agent", AskAsync);
     }
 
-    private static async Task<IResult> AskAsync(string? task, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> AskAsync(string? task, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(task))
         {
-            return Results.Problem("The 'task' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'task' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         AIAgent agent = RoomAgent.Create(chatClient);
 
-        // The session holds the conversation and the open approval requests.
+        // Session, konuşmayı ve bekleyen onay isteklerini tutar.
         AgentSession session = await agent.CreateSessionAsync(cancellationToken);
         AgentResponse response = await agent.RunAsync(task, session, cancellationToken: cancellationToken);
 
-        // BookRoom has not run yet. When the model asks for it, the response holds a request instead of an answer.
+        // BookRoom henüz çalışmadı. Model onu istediğinde yanıtta cevap yerine bir istek bulunur.
         return Results.Ok(PendingApprovals.CreateReply(response, session));
     }
 }

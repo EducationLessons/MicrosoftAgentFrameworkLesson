@@ -14,14 +14,14 @@ public static class StreamTheSteps
             Results.ServerSentEvents(StreamAsync(problem, maxOutputTokens, chatClient, cancellationToken)));
     }
 
-    private static async IAsyncEnumerable<SseItem<object>> StreamAsync(
+    private async static IAsyncEnumerable<SseItem<object>> StreamAsync(
         string problem, int? maxOutputTokens, IChatClient chatClient, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var options = new ChatOptions
         {
-            Instructions = "Write a checklist that helps an office employee with an IT problem.",
+            Instructions = "Bir ofis çalışanına BT sorununda yardımcı olacak bir kontrol listesi yaz.",
             MaxOutputTokens = maxOutputTokens,
-            // There is no GetStreamingResponseAsync<T>, so we set the schema ourselves.
+            // GetStreamingResponseAsync<T> diye bir metot yok, bu yüzden şemayı kendimiz veriyoruz.
             ResponseFormat = ChatResponseFormat.ForJsonSchema<Checklist>(),
             AdditionalProperties = new() { ["strict"] = true }
         };
@@ -35,7 +35,7 @@ public static class StreamTheSteps
             json.Append(update.Text);
             finishReason ??= update.FinishReason;
 
-            // A step can only be complete after a closing brace.
+            // Bir adım ancak kapanan süslü parantezden sonra tamamlanmış olabilir.
             if (update.Text.Contains('}'))
             {
                 foreach (ChecklistStep step in ReadCompleteSteps(json.ToString()).Skip(sentSteps))
@@ -48,10 +48,10 @@ public static class StreamTheSteps
 
         yield return finishReason == ChatFinishReason.Stop
             ? new SseItem<object>($"{sentSteps} steps", "done")
-            : new SseItem<object>($"The checklist is not complete. Finish reason: {finishReason}.", "error");
+            : new SseItem<object>($"Kontrol listesi eksik. Bitiş nedeni: {finishReason}.", "error");
     }
 
-    // Reads every finished step from {"steps":[{...},{...},{... and ignores the unfinished one at the end.
+    // {"steps":[{...},{...},{... içinden biten her adımı okur ve sondaki yarım adımı yok sayar.
     private static List<ChecklistStep> ReadCompleteSteps(string json)
     {
         List<ChecklistStep> steps = [];
@@ -59,7 +59,7 @@ public static class StreamTheSteps
 
         while (reader.Read())
         {
-            // Depth 2 is an object inside the "steps" array.
+            // Derinlik 2, "steps" dizisinin içindeki bir nesnedir.
             if (reader is { TokenType: JsonTokenType.StartObject, CurrentDepth: 2 })
             {
                 if (!JsonElement.TryParseValue(ref reader, out JsonElement? step))

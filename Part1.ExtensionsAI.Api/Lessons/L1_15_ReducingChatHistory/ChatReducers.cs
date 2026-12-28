@@ -1,7 +1,7 @@
 using Microsoft.Extensions.AI;
 
-// The two reducers and UseChatReducer are experimental, so the compiler stops the build with MEAI001.
-// This is the only file that uses them, and the only file that turns MEAI001 off.
+// İki reducer ve UseChatReducer deneyseldir, bu yüzden derleyici build'i MEAI001 ile durdurur.
+// Bunları kullanan ve MEAI001'i kapatan tek dosya budur.
 #pragma warning disable MEAI001
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_15_ReducingChatHistory;
@@ -13,15 +13,15 @@ public static class ChatReducers
 
     public static void Add(IServiceCollection services)
     {
-        // Keeps the system message and the last 5 other messages: two finished turns and the new question.
+        // System mesajını ve diğer mesajların son 5'ini tutar: tamamlanmış iki tur ve yeni soru.
         services.AddKeyedChatClient(DroppingClient, provider => provider.GetRequiredService<IChatClient>())
             .UseChatReducer(new MessageCountingChatReducer(targetCount: 5));
 
-        // Summarizes when there are more than 5 + 4 messages, and keeps the last 5 as they are.
+        // 5 + 4 mesajdan fazlası olduğunda özetler ve son 5 mesajı olduğu gibi tutar.
         services.AddSingleton<IChatReducer>(provider =>
             new SummarizingChatReducer(provider.GetRequiredService<IChatClient>(), targetCount: 5, threshold: 4));
 
-        // Without an argument, UseChatReducer takes the IChatReducer from the services.
+        // Argüman verilmezse UseChatReducer, IChatReducer'ı servislerden alır.
         services.AddKeyedChatClient(SummarizingClient, provider => provider.GetRequiredService<IChatClient>())
             .UseChatReducer();
     }

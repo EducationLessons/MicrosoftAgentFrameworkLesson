@@ -2,16 +2,16 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_18_HybridSearch;
 
 public static class SampleArticles
 {
-    public static readonly SampleArticle[] All =
+    public readonly static SampleArticle[] All =
     [
-        new(1, "Error E47", "The machine cannot find the water tank. Take the tank out and push it back in until it clicks."),
-        new(2, "Error E41", "The drip tray is full. Empty it, dry it and put it back."),
-        new(3, "Error E74", "The grinder is blocked. Switch the machine off and remove the beans."),
-        new(4, "Your coffee is not hot enough", "Warm the cup first, and choose a higher brewing temperature in the menu."),
-        new(5, "Your coffee tastes bitter", "Choose a coarser grind, or use less coffee."),
-        new(6, "Remove limescale", "Run the cleaning program with descaler every two months. Hard water needs it more often."),
-        new(7, "Milk foam is too thin", "Use cold milk with more fat, and clean the milk pipe after each use."),
-        new(8, "Clean the brewing unit", "Take the unit out once a week and rinse it under warm water without soap.")
+        new(1, "Hata E47", "Makine su haznesini bulamıyor. Hazneyi çıkarın ve tık sesi gelene kadar yerine itin."),
+        new(2, "Hata E41", "Damlama tepsisi dolu. Boşaltın, kurulayın ve yerine takın."),
+        new(3, "Hata E74", "Öğütücü tıkanmış. Makineyi kapatın ve çekirdekleri çıkarın."),
+        new(4, "Kahveniz yeterince sıcak değil", "Önce fincanı ısıtın ve menüden daha yüksek bir demleme sıcaklığı seçin."),
+        new(5, "Kahvenizin tadı acı", "Daha kalın bir öğütme seçin ya da daha az kahve kullanın."),
+        new(6, "Kireci temizleyin", "İki ayda bir kireç çözücüyle temizleme programını çalıştırın. Sert suda bunu daha sık yapmak gerekir."),
+        new(7, "Süt köpüğü çok ince", "Daha yağlı, soğuk süt kullanın ve her kullanımdan sonra süt borusunu temizleyin."),
+        new(8, "Demleme ünitesini temizleyin", "Üniteyi haftada bir çıkarın ve sabun kullanmadan ılık suyla durulayın.")
     ];
 }
 

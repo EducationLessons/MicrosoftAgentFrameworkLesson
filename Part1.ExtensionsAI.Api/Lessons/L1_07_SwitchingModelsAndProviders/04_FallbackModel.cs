@@ -5,15 +5,15 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_07_SwitchingModelsAndProviders;
 
 public static class FallbackModel
 {
-    // The first model does not exist, so its call always fails and the second one has to answer.
-    private static readonly string[] ModelsInOrder = ["openai/this-model-does-not-exist", "mistralai/mistral-5-flash"];
+    // İlk model mevcut değildir; bu yüzden çağrısı hep başarısız olur ve ikincisi cevap vermek zorunda kalır.
+    private readonly static string[] ModelsInOrder = ["openai/this-model-does-not-exist", "mistralai/mistral-5-flash"];
 
     public static void Map(RouteGroupBuilder lesson)
     {
         lesson.MapGet("/fallback-model", AskAsync);
     }
 
-    private static async Task<IResult> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
     {
         var failures = new List<string>();
 
@@ -28,12 +28,12 @@ public static class FallbackModel
             }
             catch (ClientResultException exception)
             {
-                // The service answered with an error. Remember it and try the next model.
+                // Servis hatayla cevap verdi. Hatayı sakla ve sonraki modeli dene.
                 failures.Add($"{model}: HTTP {exception.Status}");
             }
         }
 
-        return Results.Problem("No model could answer.", statusCode: StatusCodes.Status503ServiceUnavailable);
+        return Results.Problem("Hiçbir model cevap veremedi.", statusCode: StatusCodes.Status503ServiceUnavailable);
     }
 }
 

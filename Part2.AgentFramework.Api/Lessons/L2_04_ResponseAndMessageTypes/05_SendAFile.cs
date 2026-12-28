@@ -11,22 +11,22 @@ public static class SendAFile
         lesson.MapPost("/send-a-file", RunAsync);
     }
 
-    // The request body is the file itself.
-    private static async Task<IResult> RunAsync(string question, HttpRequest request, IChatClient chatClient, CancellationToken cancellationToken)
+    // İstek gövdesi, dosyanın kendisidir.
+    private async static Task<IResult> RunAsync(string question, HttpRequest request, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (request.ContentType is not ("image/png" or "image/jpeg" or "application/pdf"))
         {
-            return Results.Problem("Send a PNG, a JPEG or a PDF file.", statusCode: StatusCodes.Status415UnsupportedMediaType);
+            return Results.Problem("PNG, JPEG ya da PDF biçiminde bir dosya gönderin.", statusCode: StatusCodes.Status415UnsupportedMediaType);
         }
 
         AIAgent agent = chatClient
-            .AsAIAgent(name: "FileReader", instructions: "Answer in one short sentence, only from the attached file.")
+            .AsAIAgent(name: "FileReader", instructions: "Yalnızca ekteki dosyaya göre, tek bir kısa cümleyle cevap ver.")
             .WithTelemetry();
 
-        // DataContent holds the bytes and their media type.
+        // DataContent, byte'ları ve media type'ı tutar.
         DataContent file = await DataContent.LoadFromAsync(request.Body, request.ContentType, cancellationToken);
 
-        // One message, two content items: the question and the file.
+        // Bir mesaj, iki içerik öğesi: soru ve dosya.
         ChatMessage message = new(ChatRole.User, [new TextContent(question), file]);
 
         AgentResponse response = await agent.RunAsync(message, cancellationToken: cancellationToken);

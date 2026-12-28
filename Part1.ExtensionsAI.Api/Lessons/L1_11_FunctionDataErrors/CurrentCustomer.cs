@@ -2,9 +2,9 @@ using System.Security.Claims;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_11_FunctionDataErrors;
 
-// One object per HTTP request. It reads the customer from the sign-in cookie.
+// HTTP isteği başına bir nesne. Müşteriyi oturum cookie'sinden okur.
 public class CurrentCustomer(IHttpContextAccessor httpContextAccessor)
 {
     public string Id => httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier)
-        ?? throw new InvalidOperationException("Nobody is signed in.");
+        ?? throw new InvalidOperationException("Oturum açmış kimse yok.");
 }

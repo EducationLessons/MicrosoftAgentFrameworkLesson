@@ -2,21 +2,21 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var openRouterKey = builder.AddParameterFromConfiguration("openrouter-api-key", "OPENROUTER_API_KEY", secret: true);
 
-// Lesson 1.14 only, and it needs Docker. Start it in the dashboard; the other lessons run without it.
+// Yalnızca ders 1.14 için, Docker gerektirir. Dashboard'dan başlatın; diğer dersler bu olmadan çalışır.
 var cache = builder.AddRedis("cache")
     .WithExplicitStart();
 
-// Lesson 1.17 and later. The two databases also need Docker, and they start in the dashboard in the same way.
+// Ders 1.17 ve sonrası için. Bu iki veritabanı da Docker gerektirir ve aynı şekilde dashboard'dan başlatılır.
 var qdrant = builder.AddQdrant("qdrant")
     .WithExplicitStart();
 
-// The vector type needs SQL Server 2025. Aspire uses the 2022 image by default.
+// Vector türü SQL Server 2025 gerektirir. Aspire varsayılan olarak 2022 imajını kullanır.
 var sqlServer = builder.AddSqlServer("sql-server")
     .WithImageTag("2025-latest")
     .WithExplicitStart();
 var library = sqlServer.AddDatabase("library");
 
-// Lesson 1.18 only. The official image has no full-text search, so Aspire builds an image that has it.
+// Yalnızca ders 1.18 için. Resmî imajda full-text search yoktur, bu yüzden Aspire bunu içeren bir imaj oluşturur.
 var support = builder.AddSqlServer("sql-server-full-text")
     .WithDockerfile("../Part1.ExtensionsAI.Api/Lessons/L1_18_HybridSearch/SqlServer")
     .WithExplicitStart()

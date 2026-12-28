@@ -12,16 +12,16 @@ public static class AskAgent
 
     private async static Task<AgentAnswer> AskAsync(string question, IChatClient chatClient, IHostEnvironment environment, CancellationToken cancellationToken)
     {
-        // The agent is built on top of the same IChatClient and carries its own instructions.
+        // Agent aynı IChatClient üzerine kurulur ve kendi talimatlarını taşır.
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "HelpDesk",
-                instructions: "You are an IT help desk assistant. Answer in at most three short sentences.")
+                instructions: "Sen bir BT yardım masası asistanısın. En fazla üç kısa cümleyle cevap ver.")
             .AsBuilder()
             .UseOpenTelemetry(sourceName: environment.ApplicationName)
             .Build();
 
-        // Only the question is sent. The agent adds its instructions.
+        // Yalnızca soru gönderilir. Agent kendi talimatlarını ekler.
         AgentResponse response = await agent.RunAsync(question, cancellationToken: cancellationToken);
 
         return new AgentAnswer(response.Text, response.Usage?.InputTokenCount, response.Usage?.OutputTokenCount);

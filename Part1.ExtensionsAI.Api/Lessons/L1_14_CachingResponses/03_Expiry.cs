@@ -20,7 +20,7 @@ public static class Expiry
         lesson.MapGet("/expiry", AskAsync);
     }
 
-    private static async Task<ExpiryResponse> AskAsync(string question, [FromKeyedServices(ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<ExpiryResponse> AskAsync(string question, [FromKeyedServices(ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
     {
         ChatResponse response = await chatClient.GetResponseAsync(question, cancellationToken: cancellationToken);
 
@@ -28,7 +28,7 @@ public static class Expiry
     }
 }
 
-// UseDistributedCache has no setting for a lifetime. This class changes only how an answer is written.
+// UseDistributedCache'in ömür için bir ayarı yoktur. Bu sınıf yalnızca cevabın nasıl yazıldığını değiştirir.
 public class ExpiringCacheChatClient : DistributedCachingChatClient
 {
     private readonly IDistributedCache _cache;

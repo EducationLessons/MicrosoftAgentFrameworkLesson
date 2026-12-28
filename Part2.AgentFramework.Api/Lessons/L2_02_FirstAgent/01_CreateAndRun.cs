@@ -11,21 +11,21 @@ public static class CreateAndRun
         lesson.MapGet("/create-and-run", RunAsync);
     }
 
-    private static async Task<IResult> RunAsync(string? task, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> RunAsync(string? task, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(task))
         {
-            return Results.Problem("The 'task' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'task' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // The agent is an object around the chat client. Creating it does not call the model.
+        // Agent, chat client'ın etrafındaki bir nesnedir. Onu oluşturmak modeli çağırmaz.
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "TaskOrganizer",
-                instructions: "Break the user's task into at most five short, numbered steps. Return only the steps.")
+                instructions: "Kullanıcının görevini en fazla beş kısa, numaralı adıma böl. Yalnızca adımları döndür.")
             .WithTelemetry();
 
-        // This calls the model. The agent adds its instructions to the user's task.
+        // Modeli bu çağırır. Agent, kullanıcının görevine kendi talimatlarını ekler.
         AgentResponse response = await agent.RunAsync(task, cancellationToken: cancellationToken);
 
         return Results.Ok(new CreateAndRunResponse(response.Text));

@@ -14,9 +14,9 @@
     <PackageReference Include="Aspire.Hosting.Qdrant" Version="17.0.2" />
     <PackageReference Include="Aspire.Hosting.Redis" Version="17.0.2" />
     <PackageReference Include="Aspire.Hosting.SqlServer" Version="17.0.2" />
-    <!-- Aspire.Hosting.SqlServer 17.0.2 brings in Microsoft.Bcl.Cryptography 10.0.15, which has a known vulnerability (NU1903). -->
+    <!-- Aspire.Hosting.SqlServer 17.0.2, bilinen bir güvenlik açığı (NU1903) olan Microsoft.Bcl.Cryptography 10.0.15 sürümünü getirir. -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
-    <!-- Aspire 17.0.2 brings in YamlDotNet 18.1.0, which has a known vulnerability (NU1903). -->
+    <!-- Aspire 17.0.2, bilinen bir güvenlik açığı (NU1903) olan YamlDotNet 18.1.0 sürümünü getirir. -->
     <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 

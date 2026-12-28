@@ -9,14 +9,14 @@ public static class SearchArticles
         lesson.MapGet("/search-articles", SearchAsync);
     }
 
-    private static async Task<IResult> SearchAsync(string query, ArticleIndex index, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken, float minimumScore = 0)
+    private async static Task<IResult> SearchAsync(string query, ArticleIndex index, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken, float minimumScore = 0)
     {
         if (index.Items.Count == 0)
         {
-            return Results.Problem("The index is empty. Call POST /1-16/index-articles first.", statusCode: StatusCodes.Status409Conflict);
+            return Results.Problem("Index boş. Önce POST /1-16/index-articles çağrısını yapın.", statusCode: StatusCodes.Status409Conflict);
         }
 
-        // Only the query goes to the model. The vectors of the articles are already in the index.
+        // Modele yalnızca sorgu gider. Makalelerin vektörleri zaten index'tedir.
         ReadOnlyMemory<float> queryVector = await generator.GenerateVectorAsync(query, cancellationToken: cancellationToken);
 
         return Results.Ok(index.Search(queryVector).Where(hit => hit.Score >= minimumScore).Take(3));

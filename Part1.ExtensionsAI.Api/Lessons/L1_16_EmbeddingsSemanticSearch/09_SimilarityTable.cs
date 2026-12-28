@@ -11,18 +11,18 @@ public static class SimilarityTable
         lesson.MapGet("/similarity-table", CreateAsync);
     }
 
-    // Send the parameter several times: ?text=first&text=second&text=third
-    private static async Task<IResult> CreateAsync(string[] text, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
+    // Parametreyi birkaç kez gönderin: ?text=first&text=second&text=third
+    private async static Task<IResult> CreateAsync(string[] text, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
     {
         if (text.Length < 2 || text.Any(string.IsNullOrWhiteSpace))
         {
-            return Results.Problem("Send at least two 'text' query parameters.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("En az iki 'text' sorgu parametresi gönderin.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // One vector for each text.
+        // Her metin için bir vektör.
         GeneratedEmbeddings<Embedding<float>> embeddings = await generator.GenerateAsync(text, cancellationToken: cancellationToken);
 
-        // One row for each text. It compares this text with all texts, also with itself.
+        // Her metin için bir satır. Bu metni, kendisi dahil tüm metinlerle karşılaştırır.
         IEnumerable<string> rows = embeddings.Select((row, index) =>
         {
             IEnumerable<string> cells = embeddings.Select(column => Compare(row, column));

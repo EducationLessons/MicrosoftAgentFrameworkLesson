@@ -1,19 +1,21 @@
 namespace Part2.AgentFramework.Api.Lessons.L2_08_FunctionTools;
 
-// The data of the office. In a real app, it comes from a database.
+// Ofisin verileri. Gerçek bir uygulamada veritabanından gelir.
 public class RoomBookings
 {
     public Room[] Rooms { get; } =
     [
-        new("Lake", Seats: 4, Floor: 1, ["screen"]),
-        new("Forest", Seats: 8, Floor: 2, ["screen", "whiteboard"]),
-        new("Harbor", Seats: 12, Floor: 3, ["screen", "camera", "microphone"])
+        new("Göl", Seats: 4, Floor: 1, ["ekran"]),
+        new("Orman", Seats: 8, Floor: 2, ["ekran", "beyaz tahta"]),
+        new("Liman", Seats: 12, Floor: 3, ["ekran", "kamera", "mikrofon"])
     ];
 
-    // Today, Forest is taken at 10:00 and Lake at 14:00.
+    // Bugün Orman 10:00'da, Göl ise 14:00'te dolu.
+    private readonly (string Room, int Hour)[] _booked = [("Orman", 10), ("Göl", 14)];
+
     public bool IsFree(Room room, int hour)
     {
-        return (room.Name, hour) is not (("Forest", 10) or ("Lake", 14));
+        return !_booked.Contains((room.Name, hour));
     }
 }
 

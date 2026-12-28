@@ -1,36 +1,44 @@
 @host = http://localhost:5101
 
-# Before you start: this lesson needs Redis. Start Docker, then start the resource "cache" in the Aspire dashboard.
+# Başlamadan önce: bu ders Redis gerektirir. Docker'ı başlat, sonra Aspire dashboard'unda "cache" kaynağını başlat.
 
-### 1. Send this twice. The first call is a miss, the second one is a hit
-GET {{host}}/1-14/miss-and-hit?question=What%20is%20the%20default%20port%20for%20HTTPS%3F%20Answer%20in%20one%20sentence.
+### 1. Bunu iki kez gönder. İlk çağrı cache miss, ikincisi cache hit olur
+GET {{host}}/1-14/miss-and-hit
+    ?question=Varsayılan HTTPS portu nedir? Tek cümleyle cevap ver.
 
-### 2. Cache key: send this twice, so that the answer is in the cache
-GET {{host}}/1-14/cache-key?question=What%20is%20the%20default%20port%20for%20HTTPS%3F%20Answer%20in%20one%20sentence.
+### 2. Cache anahtarı: cevap cache'e girsin diye bunu iki kez gönder
+GET {{host}}/1-14/cache-key
+    ?question=Varsayılan HTTPS portu nedir? Tek cümleyle cevap ver.
 
-### 2. The same question with a small first letter: a miss
-GET {{host}}/1-14/cache-key?question=what%20is%20the%20default%20port%20for%20HTTPS%3F%20Answer%20in%20one%20sentence.
+### 2. Aynı soru, ilk harfi küçük: cache miss
+GET {{host}}/1-14/cache-key
+    ?question=varsayılan HTTPS portu nedir? Tek cümleyle cevap ver.
 
-### 2. Other instructions: a miss
-GET {{host}}/1-14/cache-key?question=What%20is%20the%20default%20port%20for%20HTTPS%3F%20Answer%20in%20one%20sentence.&instructions=Answer%20like%20a%20pirate.
+### 2. Farklı talimatlar: cache miss
+GET {{host}}/1-14/cache-key
+    ?question=Varsayılan HTTPS portu nedir? Tek cümleyle cevap ver.
+    &instructions=Korsan gibi cevap ver.
 
-### 2. Another model: a miss
-GET {{host}}/1-14/cache-key?question=What%20is%20the%20default%20port%20for%20HTTPS%3F%20Answer%20in%20one%20sentence.&model=mistralai/mistral-5-flash
+### 2. Farklı model: cache miss
+GET {{host}}/1-14/cache-key
+    ?question=Varsayılan HTTPS portu nedir? Tek cümleyle cevap ver.
+    &model=mistralai/mistral-5-flash
 
-### 3. Expiry: send this twice, wait 30 seconds, and send it again
-GET {{host}}/1-14/expiry?question=What%20is%20the%20default%20port%20for%20HTTPS%3F%20Answer%20in%20one%20sentence.
+### 3. Süre dolumu: bunu iki kez gönder, 30 saniye bekle ve yeniden gönder
+GET {{host}}/1-14/expiry
+    ?question=Varsayılan HTTPS portu nedir? Tek cümleyle cevap ver.
 
-### 4. Cache outside the tools: Anna has 12 days
+### 4. Cache tool'ların dışında: Anna'nın 12 günü var
 GET {{host}}/1-14/cache-outside-tools?user=anna
 
-### 4. Tom has 3 days, but he gets Anna's answer
+### 4. Tom'un 3 günü var ama Anna'nın cevabını alır
 GET {{host}}/1-14/cache-outside-tools?user=tom
 
-### 4. Cache inside the tools: Anna has 12 days
+### 4. Cache tool'ların içinde: Anna'nın 12 günü var
 GET {{host}}/1-14/cache-inside-tools?user=anna
 
-### 4. Tom gets his own answer
+### 4. Tom kendi cevabını alır
 GET {{host}}/1-14/cache-inside-tools?user=tom
 
-### Error case: no question, so 400 and no model call
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/1-14/miss-and-hit

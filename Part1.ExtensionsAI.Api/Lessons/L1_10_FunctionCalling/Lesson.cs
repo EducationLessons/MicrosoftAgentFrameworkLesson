@@ -6,7 +6,7 @@ public static class Lesson
 {
     public static void AddLesson110(this WebApplicationBuilder builder)
     {
-        // Both clients use the shared chat client and add the loop that runs the tools.
+        // İki istemci de ortak chat client'ı kullanır ve tool'ları çalıştıran döngüyü ekler.
         builder.Services.AddKeyedChatClient("function-calling", services => services.GetRequiredService<IChatClient>())
             .UseFunctionInvocation();
 

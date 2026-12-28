@@ -9,14 +9,14 @@ public static class CreateEmbedding
         lesson.MapGet("/create-embedding", CreateAsync);
     }
 
-    private static async Task<IResult> CreateAsync(string? text, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
+    private async static Task<IResult> CreateAsync(string? text, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
-            return Results.Problem("The 'text' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'text' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // The input is a list of texts. The result has one embedding for each text, in the same order.
+        // Girdi bir metin listesidir. Sonuçta her metin için aynı sırayla bir embedding bulunur.
         GeneratedEmbeddings<Embedding<float>> embeddings = await generator.GenerateAsync([text], cancellationToken: cancellationToken);
 
         ReadOnlyMemory<float> vector = embeddings[0].Vector;

@@ -9,18 +9,20 @@ internal static class ChatClientExtensions
     public static void AddOpenRouterChatClient(this WebApplicationBuilder builder)
     {
         string apiKey = builder.Configuration["OpenRouter:ApiKey"]
-            ?? throw new InvalidOperationException("OpenRouter:ApiKey is missing. Start the app through the AppHost.");
+            ?? throw new InvalidOperationException("OpenRouter:ApiKey eksik. Uygulamayı AppHost üzerinden başlatın.");
         string model = builder.Configuration["OpenRouter:Model"]
-            ?? throw new InvalidOperationException("OpenRouter:Model is missing.");
+            ?? throw new InvalidOperationException("OpenRouter:Model eksik.");
+        string endpoint = builder.Configuration["OpenRouter:Endpoint"]
+            ?? throw new InvalidOperationException("OpenRouter:Endpoint eksik.");
 
         var openRouterClient = new OpenAIClient(
             new ApiKeyCredential(apiKey),
-            new OpenAIClientOptions { Endpoint = new Uri("https://openrouter.ai/api/v1") });
+            new OpenAIClientOptions { Endpoint = new Uri(endpoint) });
 
-        // For lessons that choose their own model.
+        // Kendi modelini seçen dersler için.
         builder.Services.AddSingleton(openRouterClient);
 
-        // ServiceDefaults already exports traces from the source named after the application.
+        // ServiceDefaults, uygulamanın adını taşıyan kaynaktan gelen trace'leri zaten dışa aktarır.
         builder.Services.AddChatClient(openRouterClient.GetChatClient(model).AsIChatClient())
             .UseOpenTelemetry(sourceName: builder.Environment.ApplicationName);
     }

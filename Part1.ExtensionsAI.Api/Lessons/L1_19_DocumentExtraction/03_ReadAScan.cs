@@ -16,20 +16,20 @@ public static class ReadAScan
     {
         if (request.ContentType is not ("application/pdf" or "image/png" or "image/jpeg"))
         {
-            return Results.Problem("Send a PDF, PNG or JPEG file.", statusCode: StatusCodes.Status415UnsupportedMediaType);
+            return Results.Problem("PDF, PNG ya da JPEG biçiminde bir dosya gönderin.", statusCode: StatusCodes.Status415UnsupportedMediaType);
         }
 
-        // The same call as for a PDF with text. Only the registered client is different.
+        // Metin içeren PDF ile aynı çağrı. Yalnızca kayıtlı istemci farklıdır.
         ExtractionDocument document = await extractor.ExtractAsync(
             request.Body, "upload", request.ContentType, cancellationToken: cancellationToken);
 
-        // The whole answer of the model is one text element with Markdown.
+        // Modelin cevabının tamamı, Markdown içeren tek bir metin öğesidir.
         string markdown = string.Concat(document.EnumerateContent()
             .Select(element => element.Content)
             .OfType<TextContent>()
             .Select(content => content.Text));
 
-        // The raw result is the ChatResponse, so the token usage is available.
+        // Ham sonuç ChatResponse'tur, bu yüzden token kullanımına erişilebilir.
         UsageDetails? usage = (document.RawRepresentation as ChatResponse)?.Usage;
 
         return Results.Ok(new ReadAScanResponse(markdown, usage?.InputTokenCount, usage?.OutputTokenCount));

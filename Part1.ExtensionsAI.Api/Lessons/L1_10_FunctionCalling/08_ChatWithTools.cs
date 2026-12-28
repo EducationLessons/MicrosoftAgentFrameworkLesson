@@ -14,11 +14,11 @@ public static class ChatWithTools
     private static IResult Send(string id, GymMessage message, [FromKeyedServices("function-calling")] IChatClient chatClient, CancellationToken cancellationToken)
     {
         return string.IsNullOrWhiteSpace(message.Text)
-            ? Results.Problem("The 'text' field is required.", statusCode: StatusCodes.Status400BadRequest)
+            ? Results.Problem("'text' alanı zorunludur.", statusCode: StatusCodes.Status400BadRequest)
             : Results.ServerSentEvents(StreamAsync(id, message.Text, chatClient, cancellationToken));
     }
 
-    private static async IAsyncEnumerable<SseItem<object>> StreamAsync(
+    private async static IAsyncEnumerable<SseItem<object>> StreamAsync(
         string id,
         string text,
         IChatClient chatClient,
@@ -38,7 +38,7 @@ public static class ChatWithTools
             }
         }
 
-        // Adds everything: the request for the tool, its result, and the answer.
+        // Her şeyi ekler: tool isteğini, sonucunu ve cevabı.
         ChatResponse response = updates.ToChatResponse();
         history.AddMessages(response);
         GymChats.Save(id, history);

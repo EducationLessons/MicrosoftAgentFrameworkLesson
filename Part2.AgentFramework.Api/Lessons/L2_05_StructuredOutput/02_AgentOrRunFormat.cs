@@ -11,25 +11,25 @@ public static class AgentOrRunFormat
         lesson.MapGet("/agent-or-run-format", RunBothAsync);
     }
 
-    private static async Task<AgentOrRunFormatResponse> RunBothAsync(string task, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<AgentOrRunFormatResponse> RunBothAsync(string task, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // The format is a part of this agent, so every run returns a plan as JSON.
+        // Format bu agent'ın bir parçasıdır, bu yüzden her çalıştırma JSON olarak bir plan döndürür.
         AIAgent agent = chatClient
             .AsAIAgent(new ChatClientAgentOptions
             {
                 Name = "TaskOrganizer",
                 ChatOptions = new ChatOptions
                 {
-                    Instructions = "Break the user's task into at most three short steps.",
+                    Instructions = "Kullanıcının görevini en fazla üç kısa adıma böl.",
                     ResponseFormat = ChatResponseFormat.ForJsonSchema<TaskPlan>()
                 }
             })
             .WithTelemetry();
 
-        // No type here: the answer is a normal AgentResponse, and its Text is the JSON.
+        // Burada tür yok: cevap normal bir AgentResponse'tur ve Text'i JSON'dur.
         AgentResponse json = await agent.RunAsync(task, cancellationToken: cancellationToken);
 
-        // The format of a single run replaces the format of the agent.
+        // Tek bir çalıştırmanın formatı, agent'ın formatının yerine geçer.
         var options = new AgentRunOptions { ResponseFormat = ChatResponseFormat.Text };
         AgentResponse text = await agent.RunAsync(task, options: options, cancellationToken: cancellationToken);
 

@@ -9,12 +9,12 @@ public static class AskWithoutDocuments
         lesson.MapGet("/ask-without-documents", AskAsync);
     }
 
-    private static async Task<AskWithoutDocumentsResponse> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<AskWithoutDocumentsResponse> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // The model gets only the question. It has never seen the documents of our gym.
+        // Model yalnızca soruyu alır. Spor salonumuzun belgelerini hiç görmemiştir.
         ChatMessage[] messages =
         [
-            new(ChatRole.System, "You are the assistant of a gym. Answer in at most two short sentences."),
+            new(ChatRole.System, "Sen bir spor salonunun asistanısın. En fazla iki kısa cümleyle cevap ver."),
             new(ChatRole.User, question)
         ];
 

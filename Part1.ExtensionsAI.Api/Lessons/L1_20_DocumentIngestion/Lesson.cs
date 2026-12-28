@@ -6,8 +6,8 @@ public static class Lesson
 {
     public static void AddLesson120(this WebApplicationBuilder builder)
     {
-        // Lesson 1.17 registers the Qdrant store with our embedding generator.
-        // The chunkers count tokens. Use the tokenizer of the embedding model, because that model reads the chunks.
+        // Ders 1.17, Qdrant store'u embedding üreticimizle birlikte kaydeder.
+        // Chunker'lar token sayar. Chunk'ları embedding modeli okuduğu için onun tokenizer'ını kullanın.
         builder.Services.AddSingleton<Tokenizer>(TiktokenTokenizer.CreateForModel("text-embedding-3-small"));
     }
 

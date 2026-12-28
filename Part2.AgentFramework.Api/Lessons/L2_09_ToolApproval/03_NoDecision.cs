@@ -10,7 +10,7 @@ public static class NoDecision
         lesson.MapPost("/no-decision", RunTwiceAsync);
     }
 
-    private static async Task<NoDecisionResponse> RunTwiceAsync(string task, string nextQuestion, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<NoDecisionResponse> RunTwiceAsync(string task, string nextQuestion, IChatClient chatClient, CancellationToken cancellationToken)
     {
         AIAgent agent = RoomAgent.Create(chatClient);
         AgentSession session = await agent.CreateSessionAsync(cancellationToken);
@@ -18,10 +18,10 @@ public static class NoDecision
         AgentResponse first = await agent.RunAsync(task, session, cancellationToken: cancellationToken);
         int openRequests = first.Messages.SelectMany(message => message.Contents).OfType<ToolApprovalRequestContent>().Count();
 
-        // Nobody decided. The user simply writes something else in the same session.
+        // Kimse karar vermedi. Kullanıcı aynı session'da başka bir şey yazar.
         AgentResponse second = await agent.RunAsync(nextQuestion, session, cancellationToken: cancellationToken);
 
-        // The framework rejected the open call and told the model so, in place of a tool result.
+        // Framework bekleyen çağrıyı reddetti ve bunu tool sonucunun yerine modele bildirdi.
         string?[] toolResults =
             [.. second.Messages.SelectMany(message => message.Contents).OfType<FunctionResultContent>().Select(result => result.Result?.ToString())];
 

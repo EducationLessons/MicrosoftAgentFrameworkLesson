@@ -6,17 +6,17 @@ public static class DefaultOptions
 {
     private const string HelpDeskClient = "help-desk";
 
-    // Registers a second client: the normal one, plus default options for every call.
+    // İkinci bir istemci kaydeder: normal istemci ve ona ek olarak her çağrı için varsayılan seçenekler.
     public static void AddClient(IServiceCollection services)
     {
         services.AddKeyedChatClient(HelpDeskClient, provider => provider.GetRequiredService<IChatClient>())
             .ConfigureOptions(SetDefaults);
     }
 
-    // ??= sets a value only when the call did not set it.
+    // ??= yalnızca çağrı bir değer vermediyse atama yapar.
     private static void SetDefaults(ChatOptions options)
     {
-        options.Instructions ??= "You are an IT help desk assistant. Answer in at most three short sentences.";
+        options.Instructions ??= "Sen bir BT yardım masası asistanısın. En fazla üç kısa cümleyle cevap ver.";
         options.MaxOutputTokens ??= 1000;
         options.Reasoning ??= new ReasoningOptions { Effort = ReasoningEffort.Low };
     }
@@ -26,10 +26,10 @@ public static class DefaultOptions
         lesson.MapGet("/default-options", AskAsync);
     }
 
-    private static async Task<DefaultOptionsResponse> AskAsync(
+    private async static Task<DefaultOptionsResponse> AskAsync(
         string question, string? instructions, [FromKeyedServices(HelpDeskClient)] IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // Only the instructions can come from the call. The other options use the defaults.
+        // Çağrıdan yalnızca talimatlar gelebilir. Diğer seçenekler varsayılanları kullanır.
         var options = new ChatOptions { Instructions = instructions };
 
         ChatResponse response = await chatClient.GetResponseAsync(question, options, cancellationToken);

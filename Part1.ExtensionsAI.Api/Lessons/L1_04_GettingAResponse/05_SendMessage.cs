@@ -9,27 +9,27 @@ public static class SendMessage
         lesson.MapPost("/conversations/{id:guid}/messages", SendAsync);
     }
 
-    private static async Task<IResult> SendAsync(Guid id, SendMessageRequest request, ConversationStore store, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> SendAsync(Guid id, SendMessageRequest request, ConversationStore store, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.Text))
         {
-            return Results.Problem("The 'text' field is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'text' alanı zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         List<ChatMessage>? history = store.Find(id);
         if (history is null)
         {
-            return Results.Problem("This conversation does not exist.", statusCode: StatusCodes.Status404NotFound);
+            return Results.Problem("Böyle bir konuşma yok.", statusCode: StatusCodes.Status404NotFound);
         }
 
-        // 1. Add the user's message.
+        // 1. Kullanıcının mesajını ekle.
         history.Add(new ChatMessage(ChatRole.User, request.Text));
         int messagesSent = history.Count;
 
-        // 2. Send the whole history.
+        // 2. Geçmişin tamamını gönder.
         ChatResponse response = await chatClient.GetResponseAsync(history, cancellationToken: cancellationToken);
 
-        // 3. Add the response, so the next call contains it.
+        // 3. Yanıtı ekle, böylece sonraki çağrı onu da içerir.
         history.AddMessages(response);
         store.Save(id, history);
 

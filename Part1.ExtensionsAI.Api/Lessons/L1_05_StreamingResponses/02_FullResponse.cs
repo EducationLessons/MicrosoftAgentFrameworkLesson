@@ -12,7 +12,7 @@ public static class FullResponse
             Results.ServerSentEvents(StreamAnswerAsync(question, chatClient, cancellationToken)));
     }
 
-    private static async IAsyncEnumerable<SseItem<object>> StreamAnswerAsync(
+    private async static IAsyncEnumerable<SseItem<object>> StreamAnswerAsync(
         string question,
         IChatClient chatClient,
         [EnumeratorCancellation] CancellationToken cancellationToken)
@@ -21,7 +21,7 @@ public static class FullResponse
 
         await foreach (ChatResponseUpdate update in chatClient.GetStreamingResponseAsync(question, cancellationToken: cancellationToken))
         {
-            // Keep every update, also the ones without text: one of them holds the token usage.
+            // Metin içermeyenler dahil her güncellemeyi saklayın: token kullanımı bunlardan birindedir.
             updates.Add(update);
 
             if (update.Text.Length > 0)
@@ -30,7 +30,7 @@ public static class FullResponse
             }
         }
 
-        // Joins all pieces into the same ChatResponse that GetResponseAsync returns.
+        // Tüm parçaları, GetResponseAsync'in döndürdüğü ChatResponse ile aynı türde birleştirir.
         ChatResponse response = updates.ToChatResponse();
 
         yield return new SseItem<object>(

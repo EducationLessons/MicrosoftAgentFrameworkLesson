@@ -4,7 +4,7 @@ using Microsoft.Extensions.AI;
 
 namespace Part2.AgentFramework.Api.Lessons.L2_08_FunctionTools;
 
-// The answer of one run, and the tools that the model asked for, in order.
+// Bir çalıştırmanın cevabı ve modelin istediği tool'lar, sırayla.
 public record RunResult(string Answer, string[] ToolCalls)
 {
     public static RunResult From(AgentResponse response)

@@ -11,34 +11,34 @@ public static class CheckTheResult
         lesson.MapGet("/check-the-result", CreateChecklistAsync);
     }
 
-    private static async Task<IResult> CreateChecklistAsync(
+    private async static Task<IResult> CreateChecklistAsync(
         string problem, int? maxOutputTokens, IChatClient chatClient, CancellationToken cancellationToken)
     {
         var options = new ChatOptions
         {
-            Instructions = "Write a checklist that helps an office employee with an IT problem.",
+            Instructions = "Bir ofis çalışanına BT sorununda yardımcı olacak bir kontrol listesi yaz.",
             MaxOutputTokens = maxOutputTokens,
-            // Asks the provider to enforce the schema. The library does not do this by default.
+            // Sağlayıcıdan şemayı zorunlu tutmasını ister. Kütüphane bunu varsayılan olarak yapmaz.
             AdditionalProperties = new() { ["strict"] = true }
         };
 
         ChatResponse<Checklist> response = await chatClient.GetResponseAsync<Checklist>(
             problem, options, cancellationToken: cancellationToken);
 
-        // Check 1: is it a checklist at all? Result would throw here, TryGetResult returns false.
+        // Kontrol 1: bu gerçekten bir kontrol listesi mi? Result burada hata fırlatırdı, TryGetResult ise false döndürür.
         if (!response.TryGetResult(out Checklist? checklist) || checklist.Steps is not { Count: > 0 })
         {
             return Results.Problem(
-                $"The model did not return a complete checklist. Finish reason: {response.FinishReason}.",
+                $"Model eksiksiz bir kontrol listesi döndürmedi. Bitiş nedeni: {response.FinishReason}.",
                 statusCode: StatusCodes.Status502BadGateway);
         }
 
-        // Check 2: does it follow our own rule? The model does not know this rule.
+        // Kontrol 2: kendi kuralımıza uyuyor mu? Model bu kuralı bilmez.
         int totalMinutes = checklist.Steps.Sum(step => step.Minutes);
         if (totalMinutes > MaxMinutes)
         {
             return Results.Problem(
-                $"The checklist takes {totalMinutes} minutes. Send this problem to a technician.",
+                $"Kontrol listesi {totalMinutes} dakika sürüyor. Bu sorunu bir teknisyene iletin.",
                 statusCode: StatusCodes.Status422UnprocessableEntity);
         }
 

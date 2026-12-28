@@ -12,20 +12,20 @@ public static class TwoWaysToRun
         lesson.MapGet("/two-ways-to-run", MeasureBothAsync);
     }
 
-    private static async Task<TwoWaysToRunResponse> MeasureBothAsync(string task, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<TwoWaysToRunResponse> MeasureBothAsync(string task, IChatClient chatClient, CancellationToken cancellationToken)
     {
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "TaskPlanner",
-                instructions: "Write a detailed plan with numbered steps for the user's task. Explain each step in a full paragraph.")
+                instructions: "Kullanıcının görevi için numaralı adımlardan oluşan ayrıntılı bir plan yaz. Her adımı tam bir paragrafla açıkla.")
             .WithTelemetry();
 
-        // One await: nothing arrives until the whole answer is ready.
+        // Tek await: cevabın tamamı hazır olana kadar hiçbir şey gelmez.
         var watch = Stopwatch.StartNew();
         await agent.RunAsync(task, cancellationToken: cancellationToken);
         double runSeconds = watch.Elapsed.TotalSeconds;
 
-        // Same agent, same task: the loop body runs for each piece while the model is still writing.
+        // Aynı agent, aynı görev: döngü gövdesi, model hâlâ yazarken her parça için çalışır.
         watch.Restart();
         double? firstTextSeconds = null;
 

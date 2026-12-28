@@ -5,14 +5,14 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_10_FunctionCalling;
 
 public static class HrTools
 {
-    public static readonly AITool[] All =
+    public readonly static AITool[] All =
     [
         AIFunctionFactory.Create(FindEmployeeId),
         AIFunctionFactory.Create(GetLeaveBalance),
         AIFunctionFactory.Create(GetNextPayDate)
     ];
 
-    [Description("Finds the ID of an employee by full name.")]
+    [Description("Bir çalışanın ID'sini tam adıyla bulur.")]
     private static string? FindEmployeeId(string fullName)
     {
         return fullName.ToUpperInvariant() switch
@@ -23,8 +23,8 @@ public static class HrTools
         };
     }
 
-    [Description("Returns how many days of annual leave an employee has left.")]
-    private static int? GetLeaveBalance([Description("The employee ID, for example E001")] string employeeId)
+    [Description("Bir çalışanın kaç gün yıllık izni kaldığını döndürür.")]
+    private static int? GetLeaveBalance([Description("Çalışan ID'si, örneğin E001")] string employeeId)
     {
         return employeeId switch
         {
@@ -34,8 +34,8 @@ public static class HrTools
         };
     }
 
-    [Description("Returns the next pay date of an employee.")]
-    private static DateOnly? GetNextPayDate([Description("The employee ID, for example E001")] string employeeId)
+    [Description("Bir çalışanın sonraki maaş ödeme tarihini döndürür.")]
+    private static DateOnly? GetNextPayDate([Description("Çalışan ID'si, örneğin E001")] string employeeId)
     {
         return employeeId switch
         {

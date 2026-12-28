@@ -1,48 +1,53 @@
 @host = http://localhost:5201
 
-### 1a. A harmless tool: it runs at once and you get an answer
-POST {{host}}/2-09/ask-the-agent?task=Which%20meeting%20rooms%20are%20free%3F
+### 1a. Zararsız bir tool: hemen çalışır ve cevap alırsın
+POST {{host}}/2-09/ask-the-agent
+    ?task=Hangi toplantı odaları boş?
 
-### 1b. A tool that needs a yes: you get an approval ID, and Blue is still free
-POST {{host}}/2-09/ask-the-agent?task=Book%20the%20Blue%20room.
+### 1b. Onay gerektiren bir tool: bir onay ID'si alırsın ve Mavi hâlâ boştur
+POST {{host}}/2-09/ask-the-agent
+    ?task=Mavi odayı rezerve et.
 
 > {% client.global.set("approvalId", response.body["approvalId"]); %}
 
-### 2a. Error case: an employee may not approve, so 403. Run 1b first. The request stays open
+### 2a. Hata durumu: çalışan onay veremez, bu yüzden 403. Önce 1b'yi çalıştır. İstek açık kalır
 POST {{host}}/2-09/approve-or-reject
 Content-Type: application/json
 X-Api-Key: demo-key-employee
 
 { "approvalId": "{{approvalId}}", "approved": true }
 
-### 2b. The manager approves. The extra "room" value is ignored: Blue is booked, not Red
+### 2b. Yönetici onaylar. Fazladan gönderilen "room" değeri yok sayılır: Kırmızı değil, Mavi rezerve edilir
 POST {{host}}/2-09/approve-or-reject
 Content-Type: application/json
 X-Api-Key: demo-key-manager
 
-{ "approvalId": "{{approvalId}}", "approved": true, "room": "Red" }
+{ "approvalId": "{{approvalId}}", "approved": true, "room": "Kırmızı" }
 
-### 2c. Error case: the same decision again, so 404 and no second booking
+### 2c. Hata durumu: aynı karar yeniden, bu yüzden 404 döner ve ikinci rezervasyon yapılmaz
 POST {{host}}/2-09/approve-or-reject
 Content-Type: application/json
 X-Api-Key: demo-key-manager
 
 { "approvalId": "{{approvalId}}", "approved": true }
 
-### 2d. Ask for another room, to reject it in the next request
-POST {{host}}/2-09/ask-the-agent?task=Book%20the%20Green%20room.
+### 2d. Sonraki istekte reddetmek için başka bir oda iste
+POST {{host}}/2-09/ask-the-agent
+    ?task=Yeşil odayı rezerve et.
 
 > {% client.global.set("approvalId", response.body["approvalId"]); %}
 
-### 2e. The manager rejects: the agent explains it, and Green is still free
+### 2e. Yönetici reddeder: agent bunu açıklar ve Yeşil hâlâ boştur
 POST {{host}}/2-09/approve-or-reject
 Content-Type: application/json
 X-Api-Key: demo-key-manager
 
 { "approvalId": "{{approvalId}}", "approved": false }
 
-### 3. Nobody decides, and the user asks something else: the open call is rejected
-POST {{host}}/2-09/no-decision?task=Book%20the%20Red%20room.&nextQuestion=Which%20rooms%20are%20free%3F
+### 3. Kimse karar vermez ve kullanıcı başka bir şey sorar: bekleyen çağrı reddedilir
+POST {{host}}/2-09/no-decision
+    ?task=Kırmızı odayı rezerve et.
+    &nextQuestion=Hangi odalar boş?
 
-### Error case: no task, so 400 and no model call
+### Hata durumu: görev yok, bu yüzden 400 döner ve model çağrılmaz
 POST {{host}}/2-09/ask-the-agent

@@ -9,14 +9,14 @@ public static class SummarizeOldMessages
         lesson.MapGet("/summarize-old-messages", AskAsync);
     }
 
-    private static async Task<SummarizeOldMessagesResponse> AskAsync(
+    private async static Task<SummarizeOldMessagesResponse> AskAsync(
         string question, IChatReducer reducer, IChatClient chatClient, CancellationToken cancellationToken)
     {
         List<ChatMessage> history = SampleConversation.Create();
         history.Add(new ChatMessage(ChatRole.User, question));
 
-        // UseChatReducer does this step for you. Here we do it ourselves, to see the result.
-        // It calls the model once to write the summary.
+        // UseChatReducer bu adımı sizin yerinize yapar. Burada sonucu görmek için kendimiz yapıyoruz.
+        // Özeti yazmak için modeli bir kez çağırır.
         List<ChatMessage> reduced = [.. await reducer.ReduceAsync(history, cancellationToken)];
 
         ChatResponse response = await chatClient.GetResponseAsync(reduced, cancellationToken: cancellationToken);

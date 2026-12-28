@@ -10,19 +10,19 @@ public static class UserIdFromModel
         lesson.MapGet("/user-id-from-model", AskAsync).RequireAuthorization();
     }
 
-    private static async Task<OrdersResponse> AskAsync(string question, ClaimsPrincipal user, OrderStore store, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<OrdersResponse> AskAsync(string question, ClaimsPrincipal user, OrderStore store, IChatClient chatClient, CancellationToken cancellationToken)
     {
         string signedInCustomer = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-        // WRONG: GetOrders has a customerId parameter, so the model fills it in. The user can talk it into any value.
+        // YANLIŞ: GetOrders'ın customerId parametresi var, yani onu model doldurur. Kullanıcı modeli herhangi bir değere ikna edebilir.
         AIFunction getOrders = AIFunctionFactory.Create(
             store.GetOrders,
             "GetOrders",
-            "Returns the orders of a customer.");
+            "Bir müşterinin siparişlerini döndürür.");
 
         ChatMessage[] messages =
         [
-            new(ChatRole.System, $"You are a shop assistant. The signed-in customer is {signedInCustomer}."),
+            new(ChatRole.System, $"Sen bir mağaza asistanısın. Oturum açmış müşteri: {signedInCustomer}."),
             new(ChatRole.User, question)
         ];
 

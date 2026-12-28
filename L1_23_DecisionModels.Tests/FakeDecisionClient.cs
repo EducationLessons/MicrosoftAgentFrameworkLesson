@@ -2,7 +2,7 @@ using Microsoft.Extensions.AI;
 
 namespace L1_23_DecisionModels.Tests;
 
-// Returns the answers that the test gives it. No model, no network.
+// Testin verdiği cevapları döndürür. Model yok, ağ yok.
 public sealed class FakeDecisionClient(params DecisionAnswer[] answers) : IDecisionClient
 {
     public Task<DecisionResponse> GetDecisionAsync(
@@ -15,6 +15,6 @@ public sealed class FakeDecisionClient(params DecisionAnswer[] answers) : IDecis
 
     public void Dispose()
     {
-        // Nothing to clean up.
+        // Temizlenecek bir şey yok.
     }
 }

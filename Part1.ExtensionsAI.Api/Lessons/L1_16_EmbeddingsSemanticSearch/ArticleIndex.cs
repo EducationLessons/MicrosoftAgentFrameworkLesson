@@ -2,12 +2,12 @@ using System.Numerics.Tensors;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_16_EmbeddingsSemanticSearch;
 
-// Holds the articles and their vectors in memory. They are gone when the API stops.
+// Makaleleri ve vektörlerini bellekte tutar. API durduğunda silinirler.
 public class ArticleIndex
 {
     public IReadOnlyList<IndexedArticle> Items { get; set; } = [];
 
-    // Compares the query with every article. The closest article comes first.
+    // Sorguyu her makaleyle karşılaştırır. En yakın makale başta gelir.
     public IEnumerable<SearchHit> Search(ReadOnlyMemory<float> queryVector)
     {
         return Items

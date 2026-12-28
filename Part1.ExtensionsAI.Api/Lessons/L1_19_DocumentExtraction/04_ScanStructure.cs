@@ -16,7 +16,7 @@ public static class ScanStructure
     {
         if (request.ContentType is not ("application/pdf" or "image/png" or "image/jpeg"))
         {
-            return Results.Problem("Send a PDF, PNG or JPEG file.", statusCode: StatusCodes.Status415UnsupportedMediaType);
+            return Results.Problem("PDF, PNG ya da JPEG biçiminde bir dosya gönderin.", statusCode: StatusCodes.Status415UnsupportedMediaType);
         }
 
         ExtractionDocument document;
@@ -26,16 +26,16 @@ public static class ScanStructure
         }
         catch (InvalidDataException exception)
         {
-            // The model answered, but its JSON breaks the rules, for example with two cells in the same place.
+            // Model cevap verdi ama JSON'u kuralları bozuyor; örneğin aynı yerde iki hücre var.
             return Results.Problem(exception.Message, statusCode: StatusCodes.Status502BadGateway);
         }
 
-        // Text outside the tables is still Markdown, one element for each page.
+        // Tabloların dışındaki metin hâlâ Markdown'dır; her sayfa için bir öğe.
         string text = string.Join("\n\n", document.EnumerateContent()
             .OfType<ExtractionDocumentTextElement>()
             .Select(element => ((TextContent)element.Content!).Text));
 
-        // A table is a grid. A position is null when it is empty or covered by a merged cell.
+        // Tablo bir ızgaradır. Boş olan ya da birleştirilmiş bir hücrenin kapladığı konum null'dır.
         TableCell[][] tables =
         [
             .. document.EnumerateContent()
@@ -53,6 +53,6 @@ public static class ScanStructure
     }
 }
 
-public record ScanStructureResponse(string Text, TableCell[][] Tables, long? InputTokens, long? OutputTokens);
+public record ScanStructureResponse(string Text, IReadOnlyList<TableCell[]> Tables, long? InputTokens, long? OutputTokens);
 
 public record TableCell(int Row, int Column, int RowSpan, int ColumnSpan, string? Role, string? Text);

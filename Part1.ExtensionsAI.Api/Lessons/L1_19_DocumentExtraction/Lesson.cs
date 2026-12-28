@@ -9,20 +9,20 @@ public static class Lesson
 {
     public static void AddLesson119(this WebApplicationBuilder builder)
     {
-        // Reads the text that is already in the PDF. Runs in this process, without a model.
+        // PDF'te zaten bulunan metni okur. Model olmadan, bu process içinde çalışır.
         builder.Services.AddKeyedDocumentExtractionClient("pdf-text", _ => new PdfPigDocumentExtractionClient());
 
-        // The same reader, but it splits each page into blocks and marks large text as a heading.
+        // Aynı okuyucu, ama her sayfayı bloklara böler ve büyük metni başlık olarak işaretler.
         builder.Services.AddKeyedDocumentExtractionClient("pdf-structure", _ => new PdfPigDocumentExtractionClient(
-            // The default of 1.3 joins a heading with the paragraph below it in our file.
+            // Varsayılan 1.3 değeri, dosyamızda başlığı altındaki paragrafla birleştirir.
             pageSegmenter: new DocstrumBoundingBoxes(new() { BetweenLineMultiplier = 0.7 }),
             roleResolver: block => block.TextLines[0].Words[0].Letters[0].PointSize >= 16 ? "heading" : null));
 
-        // Sends the file to the vision model and gets Markdown back.
+        // Dosyayı vision modeline gönderir ve karşılığında Markdown alır.
         builder.Services.AddKeyedDocumentExtractionClient("scan-text", services =>
             new VisionLanguageModelDocumentExtractionClient(services.GetRequiredService<IChatClient>()));
 
-        // Sends the file to the same model, but asks for pages and table cells as JSON.
+        // Dosyayı aynı modele gönderir ama sayfaları ve tablo hücrelerini JSON olarak ister.
         builder.Services.AddKeyedDocumentExtractionClient("scan-structure", services =>
             new VisionLanguageModelDocumentExtractionClient(
                 services.GetRequiredService<IChatClient>(),

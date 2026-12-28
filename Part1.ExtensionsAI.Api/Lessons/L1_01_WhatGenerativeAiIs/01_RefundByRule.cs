@@ -11,13 +11,13 @@ public static class RefundByRule
     {
         if (string.IsNullOrWhiteSpace(message))
         {
-            return Results.Problem("The 'message' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'message' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // Classic software: a developer writes the rule.
-        bool isRefundRequest = message.Contains("refund", StringComparison.OrdinalIgnoreCase);
+        // Klasik yazılım: kuralı geliştirici yazar.
+        bool isRefundRequest = message.Contains("iade", StringComparison.OrdinalIgnoreCase);
 
-        return Results.Ok(new RefundByRuleResponse(isRefundRequest ? "Yes" : "No"));
+        return Results.Ok(new RefundByRuleResponse(isRefundRequest ? "Evet" : "Hayır"));
     }
 }
 

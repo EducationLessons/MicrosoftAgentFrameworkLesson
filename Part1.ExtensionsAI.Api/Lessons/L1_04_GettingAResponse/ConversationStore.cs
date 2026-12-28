@@ -14,7 +14,7 @@ public class ConversationStore
         return id;
     }
 
-    // Returns a copy, so a failed model call cannot leave half a turn in the saved history.
+    // Bir kopya döndürür; böylece başarısız bir model çağrısı kayıtlı geçmişte yarım bir tur bırakamaz.
     public List<ChatMessage>? Find(Guid id)
     {
         return _conversations.TryGetValue(id, out ChatMessage[]? history) ? [.. history] : null;

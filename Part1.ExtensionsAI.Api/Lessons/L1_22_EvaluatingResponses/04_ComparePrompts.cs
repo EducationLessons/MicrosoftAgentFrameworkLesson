@@ -6,29 +6,29 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_22_EvaluatingResponses;
 public static class ComparePrompts
 {
     private const string Rules = """
-        You answer customers of an online shop. Use only these rules:
-        - Returns: within 30 days from delivery, free. The refund takes up to 5 working days.
-        - Standard shipping: 4.99 euros, free for orders over 50 euros. Delivery takes 2 to 4 working days.
-        - Address change: within 2 hours after the order, on the page My Orders. After that, contact support.
+        Bir çevrimiçi mağazanın müşterilerine cevap veriyorsun. Yalnızca şu kuralları kullan:
+        - İade: teslimattan sonraki 30 gün içinde, ücretsiz. Para iadesi en fazla 5 iş günü sürer.
+        - Standart kargo: 4,99 euro, 50 euronun üzerindeki siparişlerde ücretsiz. Teslimat 2 ile 4 iş günü sürer.
+        - Adres değişikliği: siparişten sonraki 2 saat içinde, Siparişlerim sayfasından. Sonrasında destek ekibiyle iletişime geçilir.
         """;
 
-    private const string ShortPrompt = Rules + "\nAnswer in as few words as possible.";
-    private const string CompletePrompt = Rules + "\nAnswer in two or three short sentences. Include every detail of the rule you use.";
+    private const string ShortPrompt = Rules + "\nOlabildiğince az kelimeyle cevap ver.";
+    private const string CompletePrompt = Rules + "\nİki ya da üç kısa cümleyle cevap ver. Kullandığın kuralın her ayrıntısını ekle.";
 
     public static void Map(RouteGroupBuilder lesson)
     {
         lesson.MapGet("/compare-prompts", CompareAsync);
     }
 
-    private static async Task<ComparePromptsResponse> CompareAsync(IChatClient chatClient, [FromKeyedServices(JudgeClient.Key)] IChatClient judge, CancellationToken cancellationToken)
+    private async static Task<ComparePromptsResponse> CompareAsync(IChatClient chatClient, [FromKeyedServices(JudgeClient.Key)] IChatClient judge, CancellationToken cancellationToken)
     {
-        // Only the prompt is different. The questions, the model and the judge stay the same.
+        // Yalnızca prompt farklıdır. Sorular, model ve hakem aynı kalır.
         return new ComparePromptsResponse(
             await TestPromptAsync(ShortPrompt, chatClient, judge, cancellationToken),
             await TestPromptAsync(CompletePrompt, chatClient, judge, cancellationToken));
     }
 
-    private static async Task<PromptResult> TestPromptAsync(string prompt, IChatClient chatClient, IChatClient judge, CancellationToken cancellationToken)
+    private async static Task<PromptResult> TestPromptAsync(string prompt, IChatClient chatClient, IChatClient judge, CancellationToken cancellationToken)
     {
         AnswerResult[] answers = await Task.WhenAll(ShopQuestions.All
             .Select(question => TestQuestionAsync(prompt, question, chatClient, judge, cancellationToken)));
@@ -40,7 +40,7 @@ public static class ComparePrompts
             answers);
     }
 
-    private static async Task<AnswerResult> TestQuestionAsync(string prompt, ShopQuestion question, IChatClient chatClient, IChatClient judge, CancellationToken cancellationToken)
+    private async static Task<AnswerResult> TestQuestionAsync(string prompt, ShopQuestion question, IChatClient chatClient, IChatClient judge, CancellationToken cancellationToken)
     {
         ChatResponse response = await chatClient.GetResponseAsync(
             [new(ChatRole.System, prompt), new(ChatRole.User, question.Question)], cancellationToken: cancellationToken);

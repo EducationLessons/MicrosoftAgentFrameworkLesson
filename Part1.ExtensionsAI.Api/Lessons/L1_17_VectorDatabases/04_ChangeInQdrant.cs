@@ -10,25 +10,25 @@ public static class ChangeInQdrant
         lesson.MapDelete("/change-in-qdrant/{id}", DeleteAsync);
     }
 
-    private static async Task<IResult> ChangeAsync(ulong id, string description, VectorStoreCollection<ulong, BookRecord> books, CancellationToken cancellationToken)
+    private async static Task<IResult> ChangeAsync(ulong id, string description, VectorStoreCollection<ulong, BookRecord> books, CancellationToken cancellationToken)
     {
-        // Read one record by its key. This is a normal lookup, without a vector.
+        // Bir kaydı anahtarıyla oku. Bu, vektör kullanmayan normal bir okumadır.
         BookRecord? book = await books.GetAsync(id, cancellationToken: cancellationToken);
         if (book is null)
         {
             return Results.NotFound();
         }
 
-        // The same key replaces the record. The store also creates a new vector from the new text.
+        // Aynı anahtar kaydın yerine geçer. Store, yeni metinden yeni bir vektör de oluşturur.
         book.Description = description;
         await books.UpsertAsync(book, cancellationToken);
 
         return Results.Ok(new ChangeInQdrantResponse(book.Id, book.Title, book.Description));
     }
 
-    private static async Task<IResult> DeleteAsync(ulong id, VectorStoreCollection<ulong, BookRecord> books, CancellationToken cancellationToken)
+    private async static Task<IResult> DeleteAsync(ulong id, VectorStoreCollection<ulong, BookRecord> books, CancellationToken cancellationToken)
     {
-        // Removes the record and its vector. An unknown key is not an error.
+        // Kaydı ve vektörünü siler. Bilinmeyen bir anahtar hata değildir.
         await books.DeleteAsync(id, cancellationToken);
 
         return Results.NoContent();

@@ -11,27 +11,27 @@ public static class ReadOnce
         lesson.MapPost("/read-once", ReadThenAskAsync);
     }
 
-    private static async Task<IResult> ReadThenAskAsync(
+    private async static Task<IResult> ReadThenAskAsync(
         string question, string followUp, HttpRequest request, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (request.ContentType is not ("image/png" or "image/jpeg"))
         {
-            return Results.Problem("Send a PNG or JPEG image.", statusCode: StatusCodes.Status415UnsupportedMediaType);
+            return Results.Problem("PNG ya da JPEG biçiminde bir görsel gönderin.", statusCode: StatusCodes.Status415UnsupportedMediaType);
         }
 
-        // This agent sees the image, and only once. It has no session.
+        // Bu agent görseli görür, hem de yalnızca bir kez. Session'ı yoktur.
         AIAgent copier = chatClient
-            .AsAIAgent(name: "ReceiptCopier", instructions: "Copy all text from the image, line by line. Add nothing.")
+            .AsAIAgent(name: "ReceiptCopier", instructions: "Görseldeki tüm metni satır satır kopyala. Hiçbir şey ekleme.")
             .WithTelemetry();
 
         DataContent image = await DataContent.LoadFromAsync(request.Body, request.ContentType, cancellationToken);
         AgentResponse copy = await copier.RunAsync(new ChatMessage(ChatRole.User, [image]), cancellationToken: cancellationToken);
 
-        // This agent never sees the image. Its session holds only text.
+        // Bu agent görseli hiç görmez. Session'ı yalnızca metin tutar.
         AIAgent reader = chatClient
             .AsAIAgent(
                 name: "ReceiptReader",
-                instructions: "Answer in one short sentence, only from the receipt. If the answer is not on it, say so.")
+                instructions: "Yalnızca fişe göre, tek bir kısa cümleyle cevap ver. Cevap fişte yoksa bunu söyle.")
             .WithTelemetry();
 
         AgentSession session = await reader.CreateSessionAsync(cancellationToken);

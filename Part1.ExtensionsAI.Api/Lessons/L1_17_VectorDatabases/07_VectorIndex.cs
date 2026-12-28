@@ -12,9 +12,9 @@ public static class VectorIndex
         lesson.MapGet("/search-with-vector-index", SearchAsync);
     }
 
-    private static async Task<IResult> CreateAsync(LibraryContext library, CancellationToken cancellationToken)
+    private async static Task<IResult> CreateAsync(LibraryContext library, CancellationToken cancellationToken)
     {
-        // Vector indexes are a preview feature in SQL Server 2025. From now on the table is read-only.
+        // Vektör index'leri SQL Server 2025'te bir önizleme özelliğidir. Bu andan itibaren tablo salt okunurdur.
         await library.Database.ExecuteSqlAsync($"ALTER DATABASE SCOPED CONFIGURATION SET PREVIEW_FEATURES = ON", cancellationToken);
         await library.Database.ExecuteSqlAsync($"DROP INDEX IF EXISTS IX_Books_Embedding ON Books", cancellationToken);
         await library.Database.ExecuteSqlAsync($"CREATE VECTOR INDEX IX_Books_Embedding ON Books(Embedding) WITH (METRIC = 'cosine')", cancellationToken);
@@ -22,11 +22,11 @@ public static class VectorIndex
         return Results.NoContent();
     }
 
-    private static async Task<List<SqlServerHit>> SearchAsync(string query, LibraryContext library, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
+    private async static Task<List<SqlServerHit>> SearchAsync(string query, LibraryContext library, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
     {
         var queryVector = new SqlVector<float>(await generator.GenerateVectorAsync(query, cancellationToken: cancellationToken));
 
-        // EF Core sends queryVector as a parameter, not as text.
+        // EF Core, queryVector'ü metin olarak değil parametre olarak gönderir.
         return await library.Database.SqlQuery<SqlServerHit>(
             $"""
              SELECT book.Title, book.CopiesLeft, found.distance AS Distance

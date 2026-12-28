@@ -2,7 +2,7 @@ using Microsoft.Extensions.VectorData;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_20_DocumentIngestion;
 
-// Reads what VectorStoreWriter saved. The writer chooses the storage names.
+// VectorStoreWriter'ın kaydettiklerini okur. Depolama adlarını writer seçer.
 public class GuideChunk
 {
     public const string Collection = "coffee-machine-guide";
@@ -13,7 +13,7 @@ public class GuideChunk
     [VectorStoreData(StorageName = "content")]
     public string Content { get; set; } = "";
 
-    // The KeywordEnricher adds this field.
+    // Bu alanı KeywordEnricher ekler.
     [VectorStoreData(StorageName = "keywords")]
     public string[]? Keywords { get; set; }
 

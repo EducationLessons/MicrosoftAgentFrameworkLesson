@@ -11,23 +11,23 @@ public static class UpdatesToResponse
         lesson.MapGet("/updates-to-response", CollectAsync);
     }
 
-    private static async Task<UpdatesToResponseResult> CollectAsync(string task, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<UpdatesToResponseResult> CollectAsync(string task, IChatClient chatClient, CancellationToken cancellationToken)
     {
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "TaskPlanner",
-                instructions: "Write a detailed plan with numbered steps for the user's task. Explain each step in a full paragraph.")
+                instructions: "Kullanıcının görevi için numaralı adımlardan oluşan ayrıntılı bir plan yaz. Her adımı tam bir paragrafla açıkla.")
             .WithTelemetry();
 
         List<AgentResponseUpdate> updates = [];
 
         await foreach (AgentResponseUpdate update in agent.RunStreamingAsync(task, cancellationToken: cancellationToken))
         {
-            // Keep every update, also the ones without text: one of them holds the token usage.
+            // Metin içermeyenler dahil her güncellemeyi saklayın: token kullanımı bunlardan birindedir.
             updates.Add(update);
         }
 
-        // Joins all updates into the same type that RunAsync returns.
+        // Tüm güncellemeleri, RunAsync'in döndürdüğü türde birleştirir.
         AgentResponse response = updates.ToAgentResponse();
 
         return new UpdatesToResponseResult(

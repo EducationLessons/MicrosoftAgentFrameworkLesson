@@ -11,12 +11,12 @@ public static class InlineMiddleware
         services.AddKeyedChatClient(ClientKey, provider => provider.GetRequiredService<IChatClient>())
             .Use(async (messages, options, next, cancellationToken) =>
             {
-                // Before the call: put today's date in front of the messages.
-                var today = new ChatMessage(ChatRole.System, $"Today is {DateTime.UtcNow:dddd, yyyy-MM-dd}.");
+                // Çağrıdan önce: bugünün tarihini mesajların önüne koy.
+                var today = new ChatMessage(ChatRole.System, $"Bugün {DateTime.UtcNow:dddd, yyyy-MM-dd}.");
 
                 await next([today, .. messages], options, cancellationToken);
 
-                // Code here runs after the call.
+                // Buradaki kod çağrıdan sonra çalışır.
             });
     }
 
@@ -25,7 +25,7 @@ public static class InlineMiddleware
         lesson.MapGet("/inline-middleware", AskAsync);
     }
 
-    private static async Task<InlineMiddlewareResponse> AskAsync(string question, [FromKeyedServices(ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<InlineMiddlewareResponse> AskAsync(string question, [FromKeyedServices(ClientKey)] IChatClient chatClient, CancellationToken cancellationToken)
     {
         ChatResponse response = await chatClient.GetResponseAsync(question, cancellationToken: cancellationToken);
 

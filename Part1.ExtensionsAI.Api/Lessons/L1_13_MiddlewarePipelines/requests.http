@@ -1,34 +1,38 @@
 @host = http://localhost:5101
 
-### 1. A pipeline with one layer: look at the console logs of the API
-GET {{host}}/1-13/first-pipeline?question=What%20is%20a%20tracking%20number%3F%20Answer%20in%20one%20sentence.
+### 1. Tek katmanlı pipeline: API'nin konsol log'larına bak
+GET {{host}}/1-13/first-pipeline
+    ?question=Takip numarası nedir? Tek cümleyle cevap ver.
 
-### 2. Logging outside the tool loop: two log entries
+### 2. Loglama tool döngüsünün dışında: iki log kaydı
 GET {{host}}/1-13/logging-outside
 
-### 2. Logging inside the tool loop: four log entries for the same question
+### 2. Loglama tool döngüsünün içinde: aynı soru için dört log kaydı
 GET {{host}}/1-13/logging-inside
 
-### 3. Inline middleware: the model knows today's date
-GET {{host}}/1-13/inline-middleware?question=My%20order%20arrives%20in%20three%20days.%20Which%20day%20is%20that%3F
+### 3. Satır içi middleware: model bugünün tarihini bilir
+GET {{host}}/1-13/inline-middleware
+    ?question=Siparişim üç gün sonra geliyor. Hangi güne denk geliyor?
 
-### 4. A middleware class: the token usage is in the log
-GET {{host}}/1-13/middleware-class?question=What%20is%20a%20tracking%20number%3F%20Answer%20in%20one%20sentence.
+### 4. Middleware sınıfı: token kullanımı log'da görünür
+GET {{host}}/1-13/middleware-class
+    ?question=Takip numarası nedir? Tek cümleyle cevap ver.
 
-### 4. The same class for a streaming call
-GET {{host}}/1-13/middleware-class-streaming?question=What%20is%20a%20tracking%20number%3F%20Answer%20in%20one%20sentence.
+### 4. Aynı sınıf, akışlı bir çağrı için
+GET {{host}}/1-13/middleware-class-streaming
+    ?question=Takip numarası nedir? Tek cümleyle cevap ver.
 
-### 5. The model never sees the email address and the card number
+### 5. Model, e-posta adresini ve kart numarasını hiç görmez
 POST {{host}}/1-13/remove-private-data
 Content-Type: application/json
 
-{ "message": "Repeat this text word for word: I paid order 1042 with card 4111 1111 1111 1111. Send the invoice to ada@example.com." }
+{ "message": "Bu metni kelimesi kelimesine tekrarla: 1042 numaralı siparişi 4111 1111 1111 1111 numaralı kartla ödedim. Faturayı ada@example.com adresine gönderin." }
 
-### 6. Send this three times in one minute: the third call returns 429 and does not reach the model
+### 6. Bunu bir dakikada üç kez gönder: üçüncü çağrı 429 döner ve modele ulaşmaz
 POST {{host}}/1-13/limit-calls
 Content-Type: application/json
 
-{ "message": "Reply with the word OK." }
+{ "message": "Yalnızca TAMAM yaz." }
 
-### Error case: no question, so 400 and no model call
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/1-13/first-pipeline

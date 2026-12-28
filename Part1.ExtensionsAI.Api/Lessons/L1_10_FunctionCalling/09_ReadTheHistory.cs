@@ -12,7 +12,7 @@ public static class ReadTheHistory
 
     private static string[] Read(string id)
     {
-        // These are the messages that the next question sends to the model again.
+        // Sonraki sorunun modele yeniden göndereceği mesajlar bunlardır.
         return
         [
             .. from message in GymChats.Load(id)

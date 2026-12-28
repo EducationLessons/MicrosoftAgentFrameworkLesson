@@ -9,13 +9,13 @@ public static class ReadDocument
         lesson.MapGet("/read-document", ReadAsync);
     }
 
-    private static async Task<List<DocumentElement>> ReadAsync(IHostEnvironment environment, CancellationToken cancellationToken)
+    private async static Task<List<DocumentElement>> ReadAsync(IHostEnvironment environment, CancellationToken cancellationToken)
     {
-        // The reader knows the file format. The steps after it work with an IngestionDocument, not with Markdown.
+        // Dosya biçimini okuyucu bilir. Sonraki adımlar Markdown ile değil, IngestionDocument ile çalışır.
         var reader = new MarkdownReader();
         IngestionDocument document = await reader.ReadAsync(SampleDocument.GetFile(environment), cancellationToken);
 
-        // EnumerateContent returns the headers and paragraphs in the order of the file.
+        // EnumerateContent, başlıkları ve paragrafları dosyadaki sırayla döndürür.
         return
         [
             .. document.EnumerateContent().Select(element => new DocumentElement(

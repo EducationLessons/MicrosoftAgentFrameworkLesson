@@ -12,13 +12,13 @@ public static class SeveralQuestions
     private async static Task<SeveralQuestionsResponse> AskAsync(
         string ticket, IDecisionClient decisionClient, CancellationToken cancellationToken)
     {
-        // Sends all three questions in one request and fills a TicketDecision with the answers.
+        // Üç sorunun hepsini tek istekte gönderir ve cevaplarla bir TicketDecision doldurur.
         DecisionResponse<TicketDecision> response = await decisionClient.GetDecisionAsync(
             ticket, TicketDecision.Definition, cancellationToken: cancellationToken);
 
         TicketDecision decision = response.Result;
 
-        // Result holds only the best category. This gives the probability of every category.
+        // Result yalnızca en iyi kategoriyi tutar. Bu ise her kategorinin olasılığını verir.
         IReadOnlyDictionary<TicketCategory, double> categories = response.GetChoiceDistribution(result => result.Category);
 
         return new SeveralQuestionsResponse(

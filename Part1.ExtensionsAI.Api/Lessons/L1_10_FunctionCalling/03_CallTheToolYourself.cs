@@ -9,18 +9,18 @@ public static class CallTheToolYourself
         lesson.MapGet("/call-the-tool-yourself", AskAsync);
     }
 
-    // This is the normal chat client. It does not run any tool.
-    private static async Task<CallTheToolYourselfResponse> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
+    // Bu normal chat client'tır. Hiçbir tool çalıştırmaz.
+    private async static Task<CallTheToolYourselfResponse> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
     {
         AIFunction tool = AIFunctionFactory.Create(BookPriceTool.GetBookPrice);
         var options = new ChatOptions { Tools = [tool] };
         List<ChatMessage> messages = [new(ChatRole.User, question)];
 
-        // 1. Send the question and the description of the tool.
+        // 1. Soruyu ve tool'un açıklamasını gönder.
         ChatResponse first = await chatClient.GetResponseAsync(messages, options, cancellationToken);
         messages.AddMessages(first);
 
-        // 2. The model answers with a request. Our code runs the method.
+        // 2. Model bir istekle cevap verir. Metodu bizim kodumuz çalıştırır.
         FunctionCallContent[] calls = [.. first.Messages.SelectMany(message => message.Contents).OfType<FunctionCallContent>()];
         if (calls.Length == 0)
         {
@@ -31,11 +31,11 @@ public static class CallTheToolYourself
         {
             object? result = await tool.InvokeAsync(new AIFunctionArguments(call.Arguments), cancellationToken);
 
-            // CallId tells the model which request this result belongs to.
+            // CallId, modele bu sonucun hangi isteğe ait olduğunu söyler.
             messages.Add(new ChatMessage(ChatRole.Tool, [new FunctionResultContent(call.CallId, result)]));
         }
 
-        // 3. Send everything again. Now the model can write the answer.
+        // 3. Her şeyi yeniden gönder. Model artık cevabı yazabilir.
         ChatResponse second = await chatClient.GetResponseAsync(messages, options, cancellationToken);
 
         return new CallTheToolYourselfResponse(first.FinishReason?.Value, calls.Length, second.Text);

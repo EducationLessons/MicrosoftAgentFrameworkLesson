@@ -5,7 +5,7 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_10_FunctionCalling;
 
 public static class ToolRounds
 {
-    // One string for each time the model asked for tools, for example "GetLeaveBalance({"employeeId":"E001"})".
+    // Modelin tool istediği her sefer için bir string, örneğin "GetLeaveBalance({"employeeId":"E001"})".
     public static string[] Read(ChatResponse response)
     {
         return

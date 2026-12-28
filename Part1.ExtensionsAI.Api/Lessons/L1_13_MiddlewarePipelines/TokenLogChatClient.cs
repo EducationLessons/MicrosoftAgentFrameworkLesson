@@ -3,7 +3,7 @@ using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_13_MiddlewarePipelines;
 
-// Writes the token usage of every call to the log.
+// Her çağrının token kullanımını log'a yazar.
 public partial class TokenLogChatClient(IChatClient innerClient, ILogger<TokenLogChatClient> logger) : DelegatingChatClient(innerClient)
 {
     public override async Task<ChatResponse> GetResponseAsync(
@@ -20,7 +20,7 @@ public partial class TokenLogChatClient(IChatClient innerClient, ILogger<TokenLo
     {
         var updates = new List<ChatResponseUpdate>();
 
-        // Pass every update on at once. Keep a copy, because the usage comes at the end.
+        // Her güncellemeyi hemen ilet. Kullanım bilgisi sonda geldiği için bir kopyasını sakla.
         await foreach (ChatResponseUpdate update in base.GetStreamingResponseAsync(messages, options, cancellationToken))
         {
             updates.Add(update);
@@ -28,9 +28,9 @@ public partial class TokenLogChatClient(IChatClient innerClient, ILogger<TokenLo
         }
 
         UsageDetails? usage = updates.ToChatResponse().Usage;
-        LogUsage("Streaming", usage?.InputTokenCount, usage?.OutputTokenCount);
+        LogUsage("Akış", usage?.InputTokenCount, usage?.OutputTokenCount);
     }
 
-    [LoggerMessage(LogLevel.Information, "{Kind} call used {InputTokens} input and {OutputTokens} output tokens")]
+    [LoggerMessage(LogLevel.Information, "{Kind} çağrısı {InputTokens} girdi ve {OutputTokens} çıktı token'ı kullandı")]
     private partial void LogUsage(string kind, long? inputTokens, long? outputTokens);
 }

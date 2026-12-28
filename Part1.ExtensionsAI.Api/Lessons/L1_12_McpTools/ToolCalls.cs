@@ -5,7 +5,7 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_12_McpTools;
 
 public static class ToolCalls
 {
-    // One line for each tool call that the model asked for, in order.
+    // Modelin istediği her tool çağrısı için sırayla bir satır.
     public static string[] Read(ChatResponse response)
     {
         return

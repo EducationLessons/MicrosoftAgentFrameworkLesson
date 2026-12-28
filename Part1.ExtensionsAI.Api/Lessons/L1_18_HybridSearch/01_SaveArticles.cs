@@ -11,13 +11,13 @@ public static class SaveArticles
         lesson.MapPost("/save-articles", SaveAsync);
     }
 
-    private static async Task<SaveArticlesResponse> SaveAsync(SupportContext support, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
+    private async static Task<SaveArticlesResponse> SaveAsync(SupportContext support, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
     {
-        // Creates the table and its full-text index. A real app uses migrations.
+        // Tabloyu ve full-text index'ini oluşturur. Gerçek bir uygulama migration kullanır.
         await support.Database.EnsureCreatedAsync(cancellationToken);
         await support.Articles.ExecuteDeleteAsync(cancellationToken);
 
-        // The vector search needs a vector for each article. The full-text search needs only the text.
+        // Vektör araması her makale için bir vektör gerektirir. Full-text araması yalnızca metni gerektirir.
         IEnumerable<string> texts = SampleArticles.All.Select(article => $"{article.Title}. {article.Body}");
         GeneratedEmbeddings<Embedding<float>> embeddings = await generator.GenerateAsync(texts, cancellationToken: cancellationToken);
 

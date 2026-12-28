@@ -10,12 +10,14 @@ public static class Lesson
     public static void AddLesson123(this WebApplicationBuilder builder)
     {
         string? apiKey = builder.Configuration["OpenRouter:ApiKey"];
+        string endpoint = builder.Configuration["OpenRouter:Endpoint"]
+            ?? throw new InvalidOperationException("OpenRouter:Endpoint eksik.");
 
         builder.Services
             .AddHttpClient<IDecisionClient, OpenRouterDecisionClient>(httpClient => new OpenRouterDecisionClient(httpClient, Model))
             .ConfigureHttpClient(httpClient =>
             {
-                httpClient.BaseAddress = new Uri("https://openrouter.ai/api/v1/");
+                httpClient.BaseAddress = new Uri($"{endpoint}/");
                 httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
             });
 

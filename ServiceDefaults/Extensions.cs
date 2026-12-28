@@ -10,9 +10,9 @@ using OpenTelemetry.Trace;
 
 namespace ServiceDefaults;
 
-// Adds common Aspire services: service discovery, resilience, health checks, and OpenTelemetry.
-// This project should be referenced by each service project in your solution.
-// To learn more about using this project, see https://aka.ms/aspire/service-defaults
+// Ortak Aspire servislerini ekler: service discovery, dayanıklılık (resilience), health check'ler ve OpenTelemetry.
+// Bu proje, solution'ınızdaki her servis projesi tarafından referans alınmalıdır.
+// Bu projenin kullanımı hakkında daha fazla bilgi için bkz. https://aka.ms/aspire/service-defaults
 public static class Extensions
 {
     private const string HealthEndpointPath = "/health";
@@ -28,10 +28,10 @@ public static class Extensions
 
         builder.Services.ConfigureHttpClientDefaults(http =>
         {
-            // Turn on resilience by default
+            // Resilience'ı varsayılan olarak aç
             http.AddStandardResilienceHandler();
 
-            // Turn on service discovery by default
+            // Service discovery'yi varsayılan olarak aç
             http.AddServiceDiscovery();
         });
     }
@@ -55,12 +55,12 @@ public static class Extensions
             {
                 tracing.AddSource(builder.Environment.ApplicationName)
                     .AddAspNetCoreInstrumentation(options =>
-                        // Exclude health check requests from tracing
+                        // Health check isteklerini tracing dışında tut
                         options.Filter = context =>
                             !context.Request.Path.StartsWithSegments(HealthEndpointPath)
                             && !context.Request.Path.StartsWithSegments(AlivenessEndpointPath)
                     )
-                    // Uncomment the following line to enable gRPC instrumentation (requires the OpenTelemetry.Instrumentation.GrpcNetClient package)
+                    // gRPC instrumentation'ı etkinleştirmek için aşağıdaki satırı yorumdan çıkarın (OpenTelemetry.Instrumentation.GrpcNetClient paketi gerekir)
                     //.AddGrpcClientInstrumentation()
                     .AddHttpClientInstrumentation();
             });
@@ -81,20 +81,39 @@ public static class Extensions
     private static void AddDefaultHealthChecks(this IHostApplicationBuilder builder)
     {
         builder.Services.AddHealthChecks()
-            // Add a default liveness check to ensure app is responsive
+            // Uygulamanın yanıt verdiğinden emin olmak için varsayılan bir liveness kontrolü ekle
             .AddCheck("self", () => HealthCheckResult.Healthy(), ["live"]);
+    }
+
+    // ASP.NET Core, SSE yanıtına charset yazmaz. Rider'ın HTTP istemcisi bu durumda Türkçe karakterleri bozar.
+    public static void UseUtf8ServerSentEvents(this WebApplication app)
+    {
+        app.Use((context, next) =>
+        {
+            context.Response.OnStarting(() =>
+            {
+                if (context.Response.ContentType == "text/event-stream")
+                {
+                    context.Response.ContentType = "text/event-stream; charset=utf-8";
+                }
+
+                return Task.CompletedTask;
+            });
+
+            return next(context);
+        });
     }
 
     public static void MapDefaultEndpoints(this WebApplication app)
     {
-        // Adding health checks endpoints to applications in non-development environments has security implications.
-        // See https://aka.ms/aspire/healthchecks for details before enabling these endpoints in non-development environments.
+        // Development dışı ortamlardaki uygulamalara health check endpoint'leri eklemenin güvenlik etkileri vardır.
+        // Bu endpoint'leri development dışı ortamlarda etkinleştirmeden önce ayrıntılar için bkz. https://aka.ms/aspire/healthchecks
         if (app.Environment.IsDevelopment())
         {
-            // All health checks must pass for app to be considered ready to accept traffic after starting
+            // Uygulamanın başladıktan sonra trafik almaya hazır sayılması için tüm health check'ler geçmelidir
             app.MapHealthChecks(HealthEndpointPath);
 
-            // Only health checks tagged with the "live" tag must pass for app to be considered alive
+            // Uygulamanın canlı sayılması için yalnızca "live" etiketli health check'ler geçmelidir
             app.MapHealthChecks(AlivenessEndpointPath, new HealthCheckOptions
             {
                 Predicate = r => r.Tags.Contains("live")

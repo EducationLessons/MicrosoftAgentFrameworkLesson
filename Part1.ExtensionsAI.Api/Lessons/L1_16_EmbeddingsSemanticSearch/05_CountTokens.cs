@@ -17,19 +17,19 @@ public static class CountTokens
         lesson.MapGet("/count-tokens", CreateAsync);
     }
 
-    private static async Task<CountTokensResponse> CreateAsync(string text, [FromKeyedServices(GeneratorKey)] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
+    private async static Task<CountTokensResponse> CreateAsync(string text, [FromKeyedServices(GeneratorKey)] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
     {
-        // This method returns only the vector, so the endpoint cannot see the token usage. The layer can.
+        // Bu metot yalnızca vektörü döndürür, bu yüzden endpoint token kullanımını göremez. Katman görebilir.
         ReadOnlyMemory<float> vector = await generator.GenerateVectorAsync(text, cancellationToken: cancellationToken);
 
-        // GetService finds a layer inside the pipeline.
+        // GetService, pipeline içindeki bir katmanı bulur.
         long tokensSinceStart = generator.GetRequiredService<TokenCounter>().TotalTokens;
 
         return new CountTokensResponse(vector.Length, tokensSinceStart);
     }
 }
 
-// Our middleware: it passes every call on and adds up the tokens.
+// Bizim middleware'imiz: her çağrıyı iletir ve token'ları toplar.
 public class TokenCounter(IEmbeddingGenerator<string, Embedding<float>> innerGenerator)
     : DelegatingEmbeddingGenerator<string, Embedding<float>>(innerGenerator)
 {
@@ -42,7 +42,7 @@ public class TokenCounter(IEmbeddingGenerator<string, Embedding<float>> innerGen
     {
         GeneratedEmbeddings<Embedding<float>> embeddings = await base.GenerateAsync(values, options, cancellationToken);
 
-        // Many requests can run at the same time, so a normal += is not safe here.
+        // Aynı anda birçok istek çalışabilir, bu yüzden normal bir += burada güvenli değildir.
         Interlocked.Add(ref _totalTokens, embeddings.Usage?.InputTokenCount ?? 0);
 
         return embeddings;

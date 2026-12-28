@@ -11,22 +11,22 @@ public static class CompareImages
         lesson.MapGet("/compare-images", CompareAsync);
     }
 
-    private static async Task<CompareImagesResponse> CompareAsync(
+    private async static Task<CompareImagesResponse> CompareAsync(
         Uri first, Uri second, IChatClient chatClient, CancellationToken cancellationToken)
     {
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "PhotoComparer",
-                instructions: "Compare the two photos. Name one thing they share and one difference, each in one short sentence.")
+                instructions: "İki fotoğrafı karşılaştır. Bir ortak noktalarını ve bir farklarını, her birini tek bir kısa cümleyle söyle.")
             .WithTelemetry();
 
-        // UriContent holds only the address. The model provider downloads the image, not this API.
-        // The short texts give each image a name that the agent can use in its answer.
+        // UriContent yalnızca adresi tutar. Görseli bu API değil, model sağlayıcısı indirir.
+        // Kısa metinler, her görsele agent'ın cevabında kullanabileceği bir ad verir.
         ChatMessage message = new(ChatRole.User,
         [
-            new TextContent("Photo A:"),
+            new TextContent("Fotoğraf A:"),
             new UriContent(first, "image/jpeg"),
-            new TextContent("Photo B:"),
+            new TextContent("Fotoğraf B:"),
             new UriContent(second, "image/jpeg")
         ]);
 

@@ -1,10 +1,11 @@
 @host = http://localhost:5201
 
-### 1. and 2. The agents that DevUI shows. Open the chat itself in a browser: http://localhost:5201/devui
+### 1. ve 2. DevUI'ın gösterdiği agent'lar. Sohbeti tarayıcıda aç: http://localhost:5201/devui
 GET {{host}}/v1/entities
 
-### 3. Ask the same registered agent from your own endpoint
-GET {{host}}/2-07/ask-registered-agent?question=What%20should%20I%20do%20on%20Monday%3F
+### 3. Aynı kayıtlı agent'a kendi endpoint'inden sor
+GET {{host}}/2-07/ask-registered-agent
+    ?question=Pazartesi günü ne yapmalıyım?
 
-### Error case: no question, so 400 and no model call
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/2-07/ask-registered-agent

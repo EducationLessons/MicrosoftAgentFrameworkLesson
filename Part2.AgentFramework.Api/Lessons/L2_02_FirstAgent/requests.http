@@ -1,13 +1,16 @@
 @host = http://localhost:5201
 
-### 1. Create an agent and run it
-GET {{host}}/2-02/create-and-run?task=Prepare%20a%20healthy%20breakfast%20with%20coffee%20and%20clean%20up%20the%20kitchen%20afterwards.
+### 1. Bir agent oluştur ve çalıştır
+GET {{host}}/2-02/create-and-run
+    ?task=Kahveli, sağlıklı bir kahvaltı hazırla ve sonrasında mutfağı temizle.
 
-### 2. Two agents with the same model: only the instructions and the name differ
-GET {{host}}/2-02/instructions-and-name?task=Prepare%20a%20healthy%20breakfast%20with%20coffee%20and%20clean%20up%20the%20kitchen%20afterwards.
+### 2. Aynı modeli kullanan iki agent: yalnızca talimatlar ve ad farklı
+GET {{host}}/2-02/instructions-and-name
+    ?task=Kahveli, sağlıklı bir kahvaltı hazırla ve sonrasında mutfağı temizle.
 
-### 3. One run with extra instructions, then a normal run of the same agent
-GET {{host}}/2-02/run-options?task=Prepare%20a%20healthy%20breakfast%20with%20coffee%20and%20clean%20up%20the%20kitchen%20afterwards.
+### 3. Ek talimatlı bir çalıştırma, ardından aynı agent'ın normal çalıştırması
+GET {{host}}/2-02/run-options
+    ?task=Kahveli, sağlıklı bir kahvaltı hazırla ve sonrasında mutfağı temizle.
 
-### Error case: no task, so 400 and no model call
+### Hata durumu: görev yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/2-02/create-and-run

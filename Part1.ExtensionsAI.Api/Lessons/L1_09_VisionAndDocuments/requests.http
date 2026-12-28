@@ -1,31 +1,38 @@
 @host = http://localhost:5101
 
-### 1. Read an image
-POST {{host}}/1-09/read-an-image?question=What%20was%20bought%2C%20and%20what%20is%20the%20total%3F
+### 1. Görsel oku
+POST {{host}}/1-09/read-an-image
+    ?question=Neler satın alınmış ve toplam tutar ne kadar?
 Content-Type: image/png
 
 < ./receipt.png
 
-### 2. Read a PDF: the same question, the same answer
-POST {{host}}/1-09/read-a-pdf?question=What%20was%20bought%2C%20and%20what%20is%20the%20total%3F
+### 2. PDF oku: aynı soru, aynı cevap
+POST {{host}}/1-09/read-a-pdf
+    ?question=Neler satın alınmış ve toplam tutar ne kadar?
 Content-Type: application/pdf
 
 < ./receipt.pdf
 
-### 3a. Small text with detail low: cheap, but the model cannot read it
-POST {{host}}/1-09/image-detail?detail=low&question=What%20is%20the%20total%3F
+### 3a. Küçük metin, detail low: ucuzdur ama model metni okuyamaz
+POST {{host}}/1-09/image-detail
+    ?detail=low
+    &question=Toplam tutar ne kadar?
 Content-Type: image/png
 
 < ./receipt-small-text.png
 
-### 3b. The same image with detail high: more input tokens, and the right answer
-POST {{host}}/1-09/image-detail?detail=high&question=What%20is%20the%20total%3F
+### 3b. Aynı görsel, detail high: daha fazla girdi token'ı ve doğru cevap
+POST {{host}}/1-09/image-detail
+    ?detail=high
+    &question=Toplam tutar ne kadar?
 Content-Type: image/png
 
 < ./receipt-small-text.png
 
-### Error case: a file type that is not supported, so 415 and no model call
-POST {{host}}/1-09/read-an-image?question=What%20is%20the%20total%3F
+### Hata durumu: desteklenmeyen dosya türü, bu yüzden 415 döner ve model çağrılmaz
+POST {{host}}/1-09/read-an-image
+    ?question=Toplam tutar ne kadar?
 Content-Type: text/html
 
 < ./receipt.html

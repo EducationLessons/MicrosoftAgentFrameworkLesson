@@ -4,7 +4,7 @@ public static class Lesson
 {
     public static void AddLesson118(this WebApplicationBuilder builder)
     {
-        // No health check: the other lessons must also run without this database.
+        // Health check yok: diğer dersler bu veritabanı olmadan da çalışmalıdır.
         builder.AddSqlServerDbContext<SupportContext>("support", settings => settings.DisableHealthChecks = true);
     }
 

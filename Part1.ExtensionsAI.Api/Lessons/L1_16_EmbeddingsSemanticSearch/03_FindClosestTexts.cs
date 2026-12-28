@@ -5,13 +5,13 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_16_EmbeddingsSemanticSearch;
 
 public static class FindClosestTexts
 {
-    private static readonly string[] CustomerMessages =
+    private readonly static string[] CustomerMessages =
     [
-        "The battery is empty after two hours.",
-        "The parcel arrived three days late.",
-        "There is a crack in the corner of the screen.",
-        "I was charged twice for one order.",
-        "The speaker is much too quiet."
+        "Pil iki saat sonra bitiyor.",
+        "Kargo üç gün geç geldi.",
+        "Ekranın köşesinde bir çatlak var.",
+        "Tek bir sipariş için benden iki kez ücret alındı.",
+        "Hoparlörün sesi çok kısık."
     ];
 
     public static void Map(RouteGroupBuilder lesson)
@@ -19,13 +19,13 @@ public static class FindClosestTexts
         lesson.MapGet("/find-closest-texts", FindAsync);
     }
 
-    private static async Task<ClosestText[]> FindAsync(string query, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
+    private async static Task<ClosestText[]> FindAsync(string query, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
     {
-        // 1. Turn the messages and the query into vectors. Use the same model for both.
+        // 1. Mesajları ve sorguyu vektöre çevir. İkisi için de aynı modeli kullan.
         GeneratedEmbeddings<Embedding<float>> messages = await generator.GenerateAsync(CustomerMessages, cancellationToken: cancellationToken);
         ReadOnlyMemory<float> queryVector = await generator.GenerateVectorAsync(query, cancellationToken: cancellationToken);
 
-        // 2. Compare the query with every message, and put the closest first.
+        // 2. Sorguyu her mesajla karşılaştır ve en yakın olanı başa koy.
         return
         [
             .. CustomerMessages

@@ -1,13 +1,16 @@
 @host = http://localhost:5201
 
-### 1. The agent's own tool in both runs, the Wi-Fi tool only in the first one
-GET {{host}}/2-08/agent-or-run-tools?question=On%20which%20floor%20is%20the%20Forest%20room%2C%20and%20what%20is%20the%20guest%20Wi-Fi%20code%3F
+### 1. Agent'ın kendi tool'u iki çalıştırmada da var, Wi-Fi tool'u yalnızca ilkinde
+GET {{host}}/2-08/agent-or-run-tools
+    ?question=Orman odası kaçıncı katta ve misafir Wi-Fi kodu nedir?
 
-### 2. Tools from a class that gets its data through dependency injection
-GET {{host}}/2-08/tools-from-a-class?question=Which%20rooms%20are%20free%20at%2010%3A00%20for%206%20people%3F
+### 2. Verilerini dependency injection ile alan bir sınıfın tool'ları
+GET {{host}}/2-08/tools-from-a-class
+    ?question=Saat 10:00'da 6 kişi için hangi odalar boş?
 
-### 3. Two agents with the same tools: the instructions change which tools they use
-GET {{host}}/2-08/choose-tools?question=Find%20me%20a%20room%20for%206%20people%20at%2014%3A00.
+### 3. Aynı tool'lara sahip iki agent: hangi tool'ları kullanacaklarını talimatlar değiştirir
+GET {{host}}/2-08/choose-tools
+    ?question=Saat 14:00 için bana 6 kişilik bir oda bul.
 
-### Error case: no question, so 400 and no model call
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/2-08/agent-or-run-tools

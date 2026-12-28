@@ -11,8 +11,8 @@ public static class StartConversation
 
     private static StartConversationResponse Start(ConversationStore store)
     {
-        // A new history holds only the system message. The model is not called yet.
-        Guid id = store.Create(new ChatMessage(ChatRole.System, "You are a librarian. Answer in at most three short sentences."));
+        // Yeni geçmişte yalnızca system mesajı bulunur. Model henüz çağrılmaz.
+        Guid id = store.Create(new ChatMessage(ChatRole.System, "Sen bir kütüphanecisin. En fazla üç kısa cümleyle cevap ver."));
 
         return new StartConversationResponse(id);
     }

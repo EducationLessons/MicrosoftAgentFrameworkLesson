@@ -9,11 +9,11 @@ public static class IndexDocuments
         lesson.MapPost("/index-documents", IndexAsync);
     }
 
-    private static async Task<IndexDocumentsResponse> IndexAsync(VectorStoreCollection<ulong, GymDocument> documents, CancellationToken cancellationToken)
+    private async static Task<IndexDocumentsResponse> IndexAsync(VectorStoreCollection<ulong, GymDocument> documents, CancellationToken cancellationToken)
     {
         await documents.EnsureCollectionExistsAsync(cancellationToken);
 
-        // The store creates the vectors and saves them with the texts. The same Id replaces the old document.
+        // Store vektörleri oluşturur ve metinlerle birlikte kaydeder. Aynı Id eski belgenin yerine geçer.
         await documents.UpsertAsync(SampleDocuments.All, cancellationToken);
 
         return new IndexDocumentsResponse(SampleDocuments.All.Length);

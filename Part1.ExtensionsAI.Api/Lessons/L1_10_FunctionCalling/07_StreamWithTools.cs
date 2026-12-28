@@ -13,7 +13,7 @@ public static class StreamWithTools
             Results.ServerSentEvents(StreamAsync(question, chatClient, cancellationToken)));
     }
 
-    private static async IAsyncEnumerable<SseItem<string>> StreamAsync(
+    private async static IAsyncEnumerable<SseItem<string>> StreamAsync(
         string question,
         IChatClient chatClient,
         [EnumeratorCancellation] CancellationToken cancellationToken)
@@ -22,7 +22,7 @@ public static class StreamWithTools
 
         await foreach (ChatResponseUpdate update in chatClient.GetStreamingResponseAsync(question, options, cancellationToken))
         {
-            // One stream carries the text, the request for a tool, its result, and the tokens of each model call.
+            // Tek bir akış metni, tool isteğini, sonucunu ve her model çağrısının token'larını taşır.
             foreach (AIContent content in update.Contents)
             {
                 switch (content)
@@ -37,7 +37,7 @@ public static class StreamWithTools
                         yield return new SseItem<string>(JsonSerializer.Serialize(result.Result), "tool-result");
                         break;
                     case UsageContent usage:
-                        yield return new SseItem<string>($"{usage.Details.InputTokenCount} input tokens", "usage");
+                        yield return new SseItem<string>($"{usage.Details.InputTokenCount} girdi token'ı", "usage");
                         break;
                 }
             }

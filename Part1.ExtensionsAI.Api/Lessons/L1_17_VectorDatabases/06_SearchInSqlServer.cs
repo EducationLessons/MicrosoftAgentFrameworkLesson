@@ -11,14 +11,14 @@ public static class SearchInSqlServer
         lesson.MapGet("/search-in-sql-server", SearchAsync);
     }
 
-    private static async Task<IResult> SearchAsync(string? query, LibraryContext library, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken, bool onlyAvailable = false)
+    private async static Task<IResult> SearchAsync(string? query, LibraryContext library, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken, bool onlyAvailable = false)
     {
         if (string.IsNullOrWhiteSpace(query))
         {
-            return Results.Problem("The 'query' parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'query' parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // Use the same model as for the books.
+        // Kitaplar için kullanılan modelin aynısını kullanın.
         var queryVector = new SqlVector<float>(await generator.GenerateVectorAsync(query, cancellationToken: cancellationToken));
 
         IQueryable<Book> books = library.Books;
@@ -27,7 +27,7 @@ public static class SearchInSqlServer
             books = books.Where(book => book.CopiesLeft > 0);
         }
 
-        // A small distance means a similar text, so the smallest distance comes first.
+        // Küçük mesafe benzer metin demektir, bu yüzden en küçük mesafe başta gelir.
         IQueryable<SqlServerHit> closestBooks = books
             .OrderBy(book => EF.Functions.VectorDistance("cosine", book.Embedding, queryVector))
             .Take(3)

@@ -9,9 +9,9 @@ public static class LoopLimit
         lesson.MapGet("/loop-limit", AskAsync);
     }
 
-    private static async Task<LoopLimitResponse> AskAsync(string question, [FromKeyedServices("function-calling-one-round")] IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<LoopLimitResponse> AskAsync(string question, [FromKeyedServices("function-calling-one-round")] IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // The same code as in SeveralTools. Only the chat client is different: it allows one round of tools.
+        // SeveralTools ile aynı kod. Yalnızca chat client farklıdır: tek bir tool turuna izin verir.
         var options = new ChatOptions { Tools = [.. HrTools.All] };
 
         ChatResponse response = await chatClient.GetResponseAsync(question, options, cancellationToken);

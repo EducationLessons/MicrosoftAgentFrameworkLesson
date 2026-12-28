@@ -9,9 +9,9 @@ public static class FindDocuments
         lesson.MapGet("/find-documents", FindAsync);
     }
 
-    private static async Task<List<FoundDocument>> FindAsync(string question, VectorStoreCollection<ulong, GymDocument> documents, CancellationToken cancellationToken)
+    private async static Task<List<FoundDocument>> FindAsync(string question, VectorStoreCollection<ulong, GymDocument> documents, CancellationToken cancellationToken)
     {
-        // Only a search. The chat model is not called here.
+        // Yalnızca arama. Burada chat modeli çağrılmaz.
         return await documents.SearchAsync(question, top: 3, cancellationToken: cancellationToken)
             .Select(result => new FoundDocument(result.Record.Title, result.Score))
             .ToListAsync(cancellationToken);

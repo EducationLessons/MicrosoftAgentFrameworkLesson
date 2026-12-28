@@ -11,17 +11,17 @@ public static class FinishReason
         lesson.MapGet("/finish-reason", RunWithLimitAsync);
     }
 
-    private static async Task<FinishReasonResult> RunWithLimitAsync(
+    private async static Task<FinishReasonResult> RunWithLimitAsync(
         string question, int maxTokens, IChatClient chatClient, CancellationToken cancellationToken)
     {
         AIAgent agent = chatClient
-            .AsAIAgent(name: "Helper", instructions: "Explain the topic in about 100 words.")
+            .AsAIAgent(name: "Helper", instructions: "Konuyu yaklaşık 100 kelimeyle açıkla.")
             .WithTelemetry();
 
         var options = new ChatClientAgentRunOptions(new ChatOptions { MaxOutputTokens = maxTokens });
         AgentResponse response = await agent.RunAsync(question, options: options, cancellationToken: cancellationToken);
 
-        // A cut-off answer throws no exception. The finish reason is the only sign.
+        // Kesilen cevap exception fırlatmaz. Tek işaret finish reason'dır.
         bool isComplete = response.FinishReason == ChatFinishReason.Stop;
 
         return new FinishReasonResult(isComplete, response.FinishReason?.Value, response.Usage?.OutputTokenCount, response.Text);

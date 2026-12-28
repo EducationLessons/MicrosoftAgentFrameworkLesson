@@ -1,40 +1,49 @@
 @host = http://localhost:5101
 
-# Before you start: this lesson needs two databases. Start Docker, then start the resources "qdrant" (1 to 4)
-# and "sql-server" (5 to 7) in the Aspire dashboard. Without Qdrant, requests 1 to 4 wait and do not answer.
+# Başlamadan önce: bu ders iki veritabanı gerektirir. Docker'ı başlat, sonra Aspire dashboard'unda "qdrant" (1-4)
+# ve "sql-server" (5-7) kaynaklarını başlat. Qdrant olmadan 1-4 numaralı istekler bekler ve cevap vermez.
 
-### 1. Save ten books in Qdrant. The next requests need them
+### 1. On kitabı Qdrant'a kaydet. Sonraki istekler bunlara ihtiyaç duyar
 POST {{host}}/1-17/save-to-qdrant
 
-### 2. Search by meaning
-GET {{host}}/1-17/search-in-qdrant?query=I%20want%20to%20travel%20by%20train
+### 2. Anlama göre ara
+GET {{host}}/1-17/search-in-qdrant
+    ?query=Trenle seyahat etmek istiyorum
 
-### 3. The same question, but only crime books
-GET {{host}}/1-17/filter-in-qdrant?query=I%20want%20to%20travel%20by%20train&genre=Crime
+### 3. Aynı soru, ama yalnızca polisiye kitaplar
+GET {{host}}/1-17/filter-in-qdrant
+    ?query=Trenle seyahat etmek istiyorum
+    &genre=Polisiye
 
-### 4. Give book 6 a new description
-PUT {{host}}/1-17/change-in-qdrant/6?description=How%20to%20keep%20bees%20on%20a%20roof%20in%20the%20city%2C%20and%20how%20to%20make%20honey.
+### 4. 6 numaralı kitaba yeni bir açıklama ver
+PUT {{host}}/1-17/change-in-qdrant/6
+    ?description=Şehirde bir çatıda arı beslemenin ve bal yapmanın yolları.
 
-### 4. The search finds the new text
-GET {{host}}/1-17/search-in-qdrant?query=How%20do%20I%20make%20honey%3F
+### 4. Arama yeni metni bulur
+GET {{host}}/1-17/search-in-qdrant
+    ?query=Nasıl bal yaparım?
 
-### 4. Delete book 6, then send the request above again
+### 4. 6 numaralı kitabı sil, sonra yukarıdaki isteği yeniden gönder
 DELETE {{host}}/1-17/change-in-qdrant/6
 
-### 5. Save ten books in SQL Server. The next requests need them
+### 5. On kitabı SQL Server'a kaydet. Sonraki istekler bunlara ihtiyaç duyar
 POST {{host}}/1-17/save-to-sql-server
 
-### 6. Search by meaning. The first book has no copies left
-GET {{host}}/1-17/search-in-sql-server?query=Who%20is%20the%20killer%3F
+### 6. Anlama göre ara. İlk kitabın hiç kopyası kalmamış
+GET {{host}}/1-17/search-in-sql-server
+    ?query=Katil kim?
 
-### 6. The same question, but only books that are in the library now
-GET {{host}}/1-17/search-in-sql-server?query=Who%20is%20the%20killer%3F&onlyAvailable=true
+### 6. Aynı soru, ama yalnızca şu anda kütüphanede bulunan kitaplar
+GET {{host}}/1-17/search-in-sql-server
+    ?query=Katil kim?
+    &onlyAvailable=true
 
-### 7. Create a vector index. After this the table is read-only
+### 7. Vektör index'i oluştur. Bundan sonra tablo salt okunurdur
 POST {{host}}/1-17/create-vector-index
 
-### 7. Search with the index
-GET {{host}}/1-17/search-with-vector-index?query=Who%20is%20the%20killer%3F
+### 7. Index ile ara
+GET {{host}}/1-17/search-with-vector-index
+    ?query=Katil kim?
 
-### Error case: no query, so 400 and no model call
+### Hata durumu: sorgu yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/1-17/search-in-qdrant

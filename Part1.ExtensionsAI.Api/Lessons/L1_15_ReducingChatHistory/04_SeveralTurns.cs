@@ -9,7 +9,7 @@ public static class SeveralTurns
         lesson.MapPost("/several-turns", AskAsync);
     }
 
-    private static async Task<List<TurnResponse>> AskAsync(
+    private async static Task<List<TurnResponse>> AskAsync(
         SeveralTurnsRequest request,
         IChatClient normalClient,
         [FromKeyedServices(ChatReducers.SummarizingClient)] IChatClient summarizingClient,
@@ -21,8 +21,8 @@ public static class SeveralTurns
 
         foreach (string question in request.Questions)
         {
-            // The three steps of every turn. The reducer writes the summary onto a message in this list,
-            // so the next turn can use it again.
+            // Her turun üç adımı. Reducer özeti bu listedeki bir mesajın üzerine yazar,
+            // böylece sonraki tur onu yeniden kullanabilir.
             history.Add(new ChatMessage(ChatRole.User, question));
             ChatResponse response = await chatClient.GetResponseAsync(history, cancellationToken: cancellationToken);
             history.AddMessages(response);

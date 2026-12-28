@@ -1,23 +1,29 @@
 @host = http://localhost:5201
 @images = https://raw.githubusercontent.com/Azure-Samples/cognitive-services-sample-data-files/65af3b93cab5f45c76594f3265210646d4b3809e/ComputerVision/Images
 
-### 1. Two photos in one run: the agent compares them
+### 1. Tek çalıştırmada iki fotoğraf: agent bunları karşılaştırır
 GET {{host}}/2-06/compare-images?first={{images}}/house.jpg&second={{images}}/landmark.jpg
 
-### 2. A follow-up question without the image: with a session it works, without one it does not
-POST {{host}}/2-06/follow-up-question?question=What%20is%20the%20total%3F&followUp=And%20how%20much%20of%20that%20is%20VAT%3F
+### 2. Görsel olmadan bir devam sorusu: session ile çalışır, session olmadan çalışmaz
+POST {{host}}/2-06/follow-up-question
+    ?question=Toplam tutar ne kadar?
+    &followUp=Peki bunun ne kadarı KDV?
 Content-Type: image/png
 
 < ./receipt.png
 
-### 3. Read the image once, then talk about its text: compare the input tokens with request 2
-POST {{host}}/2-06/read-once?question=What%20is%20the%20total%3F&followUp=And%20how%20much%20of%20that%20is%20VAT%3F
+### 3. Görseli bir kez oku, sonra metni hakkında konuş: girdi token'larını 2 numaralı istekle karşılaştır
+POST {{host}}/2-06/read-once
+    ?question=Toplam tutar ne kadar?
+    &followUp=Peki bunun ne kadarı KDV?
 Content-Type: image/png
 
 < ./receipt.png
 
-### Error case: a file type that is not supported, so 415 and no model call
-POST {{host}}/2-06/follow-up-question?question=What%20is%20the%20total%3F&followUp=And%20how%20much%20of%20that%20is%20VAT%3F
+### Hata durumu: desteklenmeyen dosya türü, bu yüzden 415 döner ve model çağrılmaz
+POST {{host}}/2-06/follow-up-question
+    ?question=Toplam tutar ne kadar?
+    &followUp=Peki bunun ne kadarı KDV?
 Content-Type: text/plain
 
-This is not an image.
+Bu bir görsel değil.

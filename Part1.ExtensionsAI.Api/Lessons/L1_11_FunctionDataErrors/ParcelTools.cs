@@ -6,26 +6,26 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_11_FunctionDataErrors;
 
 public static partial class ParcelTools
 {
-    public static readonly AITool[] All =
+    public readonly static AITool[] All =
     [
         AIFunctionFactory.Create(TrackParcel),
         AIFunctionFactory.Create(CountParcels)
     ];
 
-    // The description does not mention the format, so the model has to guess it.
-    [Description("Returns where a parcel is.")]
+    // Açıklama biçimden söz etmez, bu yüzden model onu tahmin etmek zorundadır.
+    [Description("Bir kargonun nerede olduğunu döndürür.")]
     private static string TrackParcel(string trackingNumber)
     {
         if (!TrackingNumberFormat().IsMatch(trackingNumber))
         {
-            throw new ParcelInputException("A tracking number is PX- and five digits. Parcel 7 has the number PX-00007.");
+            throw new ParcelInputException("Takip numarası PX- ve beş rakamdan oluşur. 7 numaralı kargonun numarası PX-00007'dir.");
         }
 
-        return trackingNumber == "PX-00042" ? "Out for delivery" : "Unknown parcel";
+        return trackingNumber == "PX-00042" ? "Dağıtıma çıktı" : "Bilinmeyen kargo";
     }
 
-    // The folder does not exist, so this tool always fails.
-    [Description("Returns how many parcels were sent in a year.")]
+    // Klasör mevcut değildir, bu yüzden bu tool her zaman başarısız olur.
+    [Description("Bir yılda kaç kargo gönderildiğini döndürür.")]
     private static int CountParcels(int year)
     {
         return File.ReadAllLines($"/srv/parcel-archive/{year}.csv").Length;
@@ -35,5 +35,5 @@ public static partial class ParcelTools
     private static partial Regex TrackingNumberFormat();
 }
 
-// Its message is written for the model: it says how to correct the input.
+// Mesajı model için yazılmıştır: girdinin nasıl düzeltileceğini söyler.
 public class ParcelInputException(string message) : Exception(message);

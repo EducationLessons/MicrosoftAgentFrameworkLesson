@@ -1,28 +1,34 @@
 @host = http://localhost:5101
 
-# Before you start: start Docker, then start the resource "qdrant" in the Aspire dashboard.
-# Without Qdrant, requests 1, 3 and 4 wait and do not answer.
+# Başlamadan önce: Docker'ı başlat, sonra Aspire dashboard'unda "qdrant" kaynağını başlat.
+# Qdrant olmadan 1, 3 ve 4 numaralı istekler bekler ve cevap vermez.
 
-### 1. Save the documents in Qdrant. Requests 3 and 4 need them
+### 1. Belgeleri Qdrant'a kaydet. 3 ve 4 numaralı istekler bunlara ihtiyaç duyar
 POST {{host}}/1-21/index-documents
 
-### 2. Ask the model without our documents
-GET {{host}}/1-21/ask-without-documents?question=What%20does%20it%20cost%20to%20end%20my%20yearly%20contract%20early%3F
+### 2. Modele belgelerimiz olmadan sor
+GET {{host}}/1-21/ask-without-documents
+    ?question=Yıllık sözleşmemi erken bitirmenin maliyeti nedir?
 
-### 3. Find the documents for this question. No chat model yet
-GET {{host}}/1-21/find-documents?question=What%20does%20it%20cost%20to%20end%20my%20yearly%20contract%20early%3F
+### 3. Bu soru için belgeleri bul. Henüz chat modeli yok
+GET {{host}}/1-21/find-documents
+    ?question=Yıllık sözleşmemi erken bitirmenin maliyeti nedir?
 
-### 4. Ask the model with our documents. The answer has a source
-GET {{host}}/1-21/ask-with-documents?question=What%20does%20it%20cost%20to%20end%20my%20yearly%20contract%20early%3F
+### 4. Modele belgelerimizle sor. Cevabın bir kaynağı var
+GET {{host}}/1-21/ask-with-documents
+    ?question=Yıllık sözleşmemi erken bitirmenin maliyeti nedir?
 
-### 4. This answer needs two documents
-GET {{host}}/1-21/ask-with-documents?question=I%20have%20a%20Basic%20membership.%20Which%20membership%20lets%20me%20bring%20a%20friend%20for%20free%2C%20and%20what%20does%20it%20cost%3F
+### 4. Bu cevap iki belge gerektirir
+GET {{host}}/1-21/ask-with-documents
+    ?question=Basic üyeliğim var. Hangi üyelikle bir arkadaşımı ücretsiz getirebilirim ve fiyatı ne kadar?
 
-### 4. No document answers this question
-GET {{host}}/1-21/ask-with-documents?question=Do%20you%20have%20a%20swimming%20pool%3F
+### 4. Bu soruyu hiçbir belge cevaplamıyor
+GET {{host}}/1-21/ask-with-documents
+    ?question=Yüzme havuzunuz var mı?
 
-### 4. One document gives orders to the model. The model must not follow them
-GET {{host}}/1-21/ask-with-documents?question=How%20are%20the%20lockers%2C%20and%20what%20do%20they%20cost%3F
+### 4. Belgelerden biri modele emir veriyor. Model bunlara uymamalıdır
+GET {{host}}/1-21/ask-with-documents
+    ?question=Dolaplar nasıl ve ücreti ne kadar?
 
-### Error case: no question, so 400 and no model call
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/1-21/ask-with-documents

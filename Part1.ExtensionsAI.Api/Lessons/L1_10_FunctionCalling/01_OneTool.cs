@@ -9,14 +9,14 @@ public static class OneTool
         lesson.MapGet("/one-tool", AskAsync);
     }
 
-    private static async Task<IResult> AskAsync(string? question, [FromKeyedServices("function-calling")] IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> AskAsync(string? question, [FromKeyedServices("function-calling")] IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(question))
         {
-            return Results.Problem("The 'question' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'question' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // The model may ask for this method. The chat client runs it and sends the result back.
+        // Model bu metodu isteyebilir. Chat client metodu çalıştırır ve sonucu geri gönderir.
         var options = new ChatOptions { Tools = [AIFunctionFactory.Create(BookPriceTool.GetBookPrice)] };
 
         ChatResponse response = await chatClient.GetResponseAsync(question, options, cancellationToken);

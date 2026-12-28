@@ -9,9 +9,9 @@ public static class DefaultError
         lesson.MapGet("/default-error", AskAsync);
     }
 
-    private static async Task<DefaultErrorResponse> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<DefaultErrorResponse> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // The default settings: the model learns that the tool failed, but not why.
+        // Varsayılan ayarlar: model tool'un başarısız olduğunu öğrenir ama nedenini öğrenmez.
         IChatClient toolClient = chatClient.AsBuilder().UseFunctionInvocation().Build();
 
         ChatResponse response = await toolClient.GetResponseAsync(question, new ChatOptions { Tools = [.. ParcelTools.All] }, cancellationToken);

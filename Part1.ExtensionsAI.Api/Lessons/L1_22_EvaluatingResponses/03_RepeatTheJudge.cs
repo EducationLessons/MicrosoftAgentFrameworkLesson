@@ -12,9 +12,9 @@ public static class RepeatTheJudge
         lesson.MapGet("/repeat-the-judge", RepeatAsync);
     }
 
-    private static async Task<RepeatTheJudgeResponse> RepeatAsync(string answer, [FromKeyedServices(JudgeClient.Key)] IChatClient judge, CancellationToken cancellationToken)
+    private async static Task<RepeatTheJudgeResponse> RepeatAsync(string answer, [FromKeyedServices(JudgeClient.Key)] IChatClient judge, CancellationToken cancellationToken)
     {
-        // The same answer goes to the same judge ten times.
+        // Aynı cevap aynı hakeme on kez gider.
         NumericMetric[] metrics = await Task.WhenAll(Enumerable.Range(0, Runs)
             .Select(_ => AnswerJudge.ScoreAsync(ShopQuestions.Return, answer, judge, cancellationToken)));
 

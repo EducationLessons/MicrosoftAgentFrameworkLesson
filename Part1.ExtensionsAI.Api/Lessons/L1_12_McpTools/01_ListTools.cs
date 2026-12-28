@@ -9,8 +9,8 @@ public static class ListTools
         lesson.MapGet("/list-tools", ListAsync);
     }
 
-    // No model is called here. Our code only asks the server what it offers.
-    private static async Task<ListToolsResponse[]> ListAsync(CancellationToken cancellationToken)
+    // Burada model çağrılmaz. Kodumuz yalnızca sunucuya ne sunduğunu sorar.
+    private async static Task<ListToolsResponse[]> ListAsync(CancellationToken cancellationToken)
     {
         await using McpClient mcpClient = await LearnMcpServer.ConnectAsync(LearnMcpServer.Address, cancellationToken);
 

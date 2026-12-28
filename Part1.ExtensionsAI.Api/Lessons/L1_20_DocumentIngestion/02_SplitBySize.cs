@@ -11,16 +11,16 @@ public static class SplitBySize
         lesson.MapGet("/split-by-size", SplitAsync);
     }
 
-    private static async Task<IResult> SplitAsync(int size, int overlap, Tokenizer tokenizer, IHostEnvironment environment, CancellationToken cancellationToken)
+    private async static Task<IResult> SplitAsync(int size, int overlap, Tokenizer tokenizer, IHostEnvironment environment, CancellationToken cancellationToken)
     {
         if (size < 1 || overlap < 0 || overlap >= size)
         {
-            return Results.Problem("The size must be at least 1, and the overlap must be smaller than the size.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("Boyut en az 1 olmalı, örtüşme de boyuttan küçük olmalıdır.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         IngestionDocument document = await new MarkdownReader().ReadAsync(SampleDocument.GetFile(environment), cancellationToken);
 
-        // Fills each chunk up to the size, then starts the next one with the last tokens of the chunk before it.
+        // Her chunk'ı boyut sınırına kadar doldurur, sonrakine bir önceki chunk'ın son token'larıyla başlar.
         var chunker = new DocumentTokenChunker(new IngestionChunkerOptions(tokenizer)
         {
             MaxTokensPerChunk = size,

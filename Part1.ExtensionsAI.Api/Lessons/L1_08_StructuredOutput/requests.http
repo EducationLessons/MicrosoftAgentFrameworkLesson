@@ -1,31 +1,42 @@
 @host = http://localhost:5101
 
-### 1. Classify a message: the answer is one value of an enum
-GET {{host}}/1-08/classify-message?message=The%20Wi-Fi%20in%20meeting%20room%202%20is%20very%20slow.
+### 1. Bir mesajı sınıflandır: cevap, bir enum değeridir
+GET {{host}}/1-08/classify-message
+    ?message=2 numaralı toplantı odasındaki Wi-Fi çok yavaş.
 
-### 1. A message that is not an IT problem: Other
-GET {{host}}/1-08/classify-message?message=What%20is%20for%20lunch%20today%3F
+### 1. BT sorunu olmayan bir mesaj: Other
+GET {{host}}/1-08/classify-message
+    ?message=Bugün öğle yemeğinde ne var?
 
-### 2. Extract a ticket: the answer is a record
-GET {{host}}/1-08/extract-ticket?message=Outlook%20on%20my%20laptop%20LT-4471%20closes%20when%20I%20open%20an%20attachment.%20I%20have%20a%20customer%20call%20in%2020%20minutes!
+### 2. Destek kaydı çıkar: cevap bir record'dur
+GET {{host}}/1-08/extract-ticket
+    ?message=LT-4471 dizüstü bilgisayarımda bir ek açtığımda Outlook kapanıyor. 20 dakika sonra müşteri görüşmem var!
 
-### 2. A message without a device: deviceName is null
-GET {{host}}/1-08/extract-ticket?message=I%20forgot%20my%20password.
+### 2. Cihaz adı geçmeyen bir mesaj: deviceName null olur
+GET {{host}}/1-08/extract-ticket
+    ?message=Parolamı unuttum.
 
-### 3. Check the result: a good checklist
-GET {{host}}/1-08/check-the-result?problem=My%20mouse%20does%20not%20work.
+### 3. Sonucu kontrol et: iyi bir kontrol listesi
+GET {{host}}/1-08/check-the-result
+    ?problem=Farem çalışmıyor.
 
-### 3. The answer is cut off, so it is not a checklist: 502
-GET {{host}}/1-08/check-the-result?problem=My%20mouse%20does%20not%20work.&maxOutputTokens=60
+### 3. Cevap yarıda kesilir, yani kontrol listesi değildir: 502
+GET {{host}}/1-08/check-the-result
+    ?problem=Farem çalışmıyor.
+    &maxOutputTokens=60
 
-### 3. The answer fits the type but breaks our rule: 422
-GET {{host}}/1-08/check-the-result?problem=I%20must%20copy%202%20TB%20to%20a%20new%20disk.%20The%20copy%20takes%20300%20minutes.
+### 3. Cevap türe uyar ama kuralımızı bozar: 422
+GET {{host}}/1-08/check-the-result
+    ?problem=Yeni bir diske 2 TB kopyalamam gerekiyor. Kopyalama 300 dakika sürüyor.
 
-### 4. Stream the steps: one event per finished step
-GET {{host}}/1-08/stream-the-steps?problem=I%20got%20a%20new%20laptop.%20Help%20me%20set%20it%20up%20for%20work%2C%20from%20unpacking%20to%20the%20first%20backup.
+### 4. Adımları akış olarak al: biten her adım için bir olay
+GET {{host}}/1-08/stream-the-steps
+    ?problem=Yeni bir dizüstü bilgisayar aldım. Kutudan çıkarmaktan ilk yedeklemeye kadar işe hazırlamama yardım et.
 
-### 4. The stream is cut off: some steps, then an error event
-GET {{host}}/1-08/stream-the-steps?problem=I%20got%20a%20new%20laptop.%20Help%20me%20set%20it%20up%20for%20work%2C%20from%20unpacking%20to%20the%20first%20backup.&maxOutputTokens=150
+### 4. Akış yarıda kesilir: birkaç adım, ardından bir hata olayı
+GET {{host}}/1-08/stream-the-steps
+    ?problem=Yeni bir dizüstü bilgisayar aldım. Kutudan çıkarmaktan ilk yedeklemeye kadar işe hazırlamama yardım et.
+    &maxOutputTokens=150
 
-### Error case: no message, so 400 and no model call
+### Hata durumu: mesaj yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/1-08/classify-message

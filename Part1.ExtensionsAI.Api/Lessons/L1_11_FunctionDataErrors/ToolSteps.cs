@@ -5,7 +5,7 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_11_FunctionDataErrors;
 
 public static class ToolSteps
 {
-    // Lists what the model asked for and what it got back, in order.
+    // Modelin ne istediğini ve karşılığında ne aldığını sırayla listeler.
     public static string[] Read(ChatResponse response)
     {
         IEnumerable<string?> steps =
@@ -13,8 +13,8 @@ public static class ToolSteps
             from content in message.Contents
             select content switch
             {
-                FunctionCallContent call => $"Model calls {call.Name} {JsonSerializer.Serialize(call.Arguments)}",
-                FunctionResultContent result => $"Model sees: {result.Result as string ?? JsonSerializer.Serialize(result.Result)}",
+                FunctionCallContent call => $"Model {call.Name} çağırıyor: {JsonSerializer.Serialize(call.Arguments)}",
+                FunctionResultContent result => $"Model şunu görüyor: {result.Result as string ?? JsonSerializer.Serialize(result.Result)}",
                 _ => null
             };
 

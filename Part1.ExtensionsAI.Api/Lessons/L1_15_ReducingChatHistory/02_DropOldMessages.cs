@@ -9,16 +9,16 @@ public static class DropOldMessages
         lesson.MapGet("/drop-old-messages", AskAsync);
     }
 
-    private static async Task<DropOldMessagesResponse> AskAsync(
+    private async static Task<DropOldMessagesResponse> AskAsync(
         string question, [FromKeyedServices(ChatReducers.DroppingClient)] IChatClient chatClient, CancellationToken cancellationToken)
     {
         List<ChatMessage> history = SampleConversation.Create();
         history.Add(new ChatMessage(ChatRole.User, question));
 
-        // The same call as before. The reducer in this client drops the old messages on the way to the model.
+        // Öncekiyle aynı çağrı. Bu istemcideki reducer, modele giderken eski mesajları atar.
         ChatResponse response = await chatClient.GetResponseAsync(history, cancellationToken: cancellationToken);
 
-        // The reducer does not change the list, so it still has every message.
+        // Reducer listeyi değiştirmez, bu yüzden listede hâlâ her mesaj vardır.
         return new DropOldMessagesResponse(response.Text, history.Count, response.Usage?.InputTokenCount);
     }
 }

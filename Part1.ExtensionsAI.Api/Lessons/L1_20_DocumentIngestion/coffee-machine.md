@@ -1,27 +1,27 @@
-# Aroma 300 coffee machine
+# Aroma 300 kahve makinesi
 
-The Aroma 300 is the coffee machine in our office kitchen. This guide explains how to clean it and what to do when it stops.
+Aroma 300, ofis mutfağımızdaki kahve makinesidir. Bu rehber, makinenin nasıl temizleneceğini ve durduğunda ne yapılacağını açıklar.
 
-## Cleaning
+## Temizlik
 
-### Milk system
+### Süt sistemi
 
-Clean the milk system every evening. Fill the small jug with warm water and one spoon of cleaning powder. Press the milk button and wait until the jug is empty. Then do the same with fresh water.
+Süt sistemini her akşam temizleyin. Küçük sürahiyi ılık su ve bir kaşık temizleme tozuyla doldurun. Süt düğmesine basın ve sürahi boşalana kadar bekleyin. Sonra aynısını temiz suyla yapın.
 
-### Water system
+### Su sistemi
 
-Remove lime from the water system every two months. Mix one bag of lime remover with one litre of water and pour it into the tank. Hold the hot water button for five seconds to start the program. It takes 25 minutes, and you cannot make coffee during this time. When the light turns green, rinse the tank and run the program again with fresh water.
+Su sistemindeki kireci iki ayda bir temizleyin. Bir paket kireç çözücüyü bir litre suyla karıştırın ve hazneye dökün. Programı başlatmak için sıcak su düğmesini beş saniye basılı tutun. Program 25 dakika sürer ve bu sırada kahve yapamazsınız. Işık yeşile döndüğünde hazneyi durulayın ve programı temiz suyla yeniden çalıştırın.
 
-## Problems
+## Sorunlar
 
-### Red light
+### Kırmızı ışık
 
-A red light means that the coffee grounds box is full or not in its place. Empty the box and push it back until you hear a click. If the light stays red, switch the machine off and wait ten seconds.
+Kırmızı ışık, kahve telvesi kutusunun dolu olduğu ya da yerinde olmadığı anlamına gelir. Kutuyu boşaltın ve tık sesi duyana kadar yerine itin. Işık kırmızı kalırsa makineyi kapatın ve on saniye bekleyin.
 
-### No hot water
+### Sıcak su gelmiyor
 
-Check the tank first. If the tank is full, the filter is probably blocked. Replace the filter and press the hot water button once. New filters are in the cupboard under the sink.
+Önce hazneyi kontrol edin. Hazne doluysa büyük olasılıkla filtre tıkanmıştır. Filtreyi değiştirin ve sıcak su düğmesine bir kez basın. Yeni filtreler lavabonun altındaki dolaptadır.
 
-## Repairs
+## Onarım
 
-Never open the machine yourself. Write to kitchen@example.com and add a photo of the display. A technician comes within three working days.
+Makineyi asla kendiniz açmayın. kitchen@example.com adresine yazın ve ekranın bir fotoğrafını ekleyin. Teknisyen üç iş günü içinde gelir.

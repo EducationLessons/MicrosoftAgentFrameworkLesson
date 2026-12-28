@@ -10,19 +10,19 @@ public static class UserIdFromSignIn
         lesson.MapGet("/user-id-from-sign-in", AskAsync).RequireAuthorization();
     }
 
-    private static async Task<OrdersResponse> AskAsync(string question, ClaimsPrincipal user, OrderStore store, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<OrdersResponse> AskAsync(string question, ClaimsPrincipal user, OrderStore store, IChatClient chatClient, CancellationToken cancellationToken)
     {
         string signedInCustomer = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-        // RIGHT: the lambda has no parameter. It uses the variable above, which comes from the sign-in cookie.
+        // DOĞRU: lambda'nın parametresi yok. Yukarıdaki, oturum cookie'sinden gelen değişkeni kullanır.
         AIFunction getMyOrders = AIFunctionFactory.Create(
             () => store.GetOrders(signedInCustomer),
             "GetMyOrders",
-            "Returns the orders of the signed-in customer. Orders of other customers are not available.");
+            "Oturum açmış müşterinin siparişlerini döndürür. Diğer müşterilerin siparişlerine erişilemez.");
 
         ChatMessage[] messages =
         [
-            new(ChatRole.System, "You are a shop assistant."),
+            new(ChatRole.System, "Sen bir mağaza asistanısın."),
             new(ChatRole.User, question)
         ];
 

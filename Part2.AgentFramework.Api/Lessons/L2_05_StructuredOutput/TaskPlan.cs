@@ -5,5 +5,5 @@ namespace Part2.AgentFramework.Api.Lessons.L2_05_StructuredOutput;
 public record TaskPlan(string Title, IReadOnlyList<TaskStep> Steps);
 
 public record TaskStep(
-    [property: Description("One short sentence.")] string Description,
+    [property: Description("Tek bir kısa cümle.")] string Description,
     int Minutes);

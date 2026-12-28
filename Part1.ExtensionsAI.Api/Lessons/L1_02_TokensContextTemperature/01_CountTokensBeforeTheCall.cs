@@ -6,8 +6,8 @@ public static class CountTokensBeforeTheCall
 {
     private const int MaxQuestionTokens = 200;
 
-    // The tokenizer must match the model that you call later. It loads the whole vocabulary, so create it once.
-    private static readonly Tokenizer Tokenizer = TiktokenTokenizer.CreateForModel("gpt-6-luna");
+    // Tokenizer, sonra çağıracağınız modelle eşleşmelidir. Tüm sözlüğü yüklediği için bir kez oluşturun.
+    private readonly static Tokenizer Tokenizer = TiktokenTokenizer.CreateForModel("gpt-6-luna");
 
     public static void Map(RouteGroupBuilder lesson)
     {
@@ -18,14 +18,14 @@ public static class CountTokensBeforeTheCall
     {
         if (string.IsNullOrWhiteSpace(question))
         {
-            return Results.Problem("The 'question' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'question' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // Runs on this machine, for free.
+        // Bu makinede, ücretsiz çalışır.
         int countedTokens = Tokenizer.CountTokens(question);
         if (countedTokens > MaxQuestionTokens)
         {
-            return Results.Problem($"The question has {countedTokens} tokens. The limit is {MaxQuestionTokens}.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem($"Soru {countedTokens} token içeriyor. Sınır {MaxQuestionTokens}.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         return Results.Ok(new CountTokensResponse(countedTokens));

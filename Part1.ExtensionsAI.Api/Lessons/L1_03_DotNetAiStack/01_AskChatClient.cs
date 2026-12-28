@@ -11,11 +11,11 @@ public static class AskChatClient
 
     private async static Task<ChatClientResponse> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // Your code builds the full list of messages, and it must do so for every call.
+        // Mesajların tam listesini sizin kodunuz oluşturur ve bunu her çağrıda yapmak zorundadır.
         ChatMessage[] messages =
         [
-            new ChatMessage(ChatRole.System, "You are an IT help desk assistant. Answer in at most three short sentences."),
-            new ChatMessage(ChatRole.User, question)
+            new(ChatRole.System, "Sen bir BT yardım masası asistanısın. En fazla üç kısa cümleyle cevap ver."),
+            new(ChatRole.User, question)
         ];
 
         ChatResponse response = await chatClient.GetResponseAsync(messages, cancellationToken: cancellationToken);

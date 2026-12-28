@@ -13,14 +13,14 @@ public static class AskYesOrNo
     {
         if (string.IsNullOrWhiteSpace(ticket))
         {
-            return Results.Problem("The 'ticket' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'ticket' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        var question = new BinaryDecisionQuestion("refund", "Is the customer asking for a refund?");
+        var question = new BinaryDecisionQuestion("refund", "Müşteri para iadesi mi istiyor?");
 
         DecisionResponse response = await decisionClient.GetDecisionAsync(ticket, [question], cancellationToken: cancellationToken);
 
-        // The answer is a number from 0 (no) to 1 (yes). It is null when the model did not answer.
+        // Cevap 0 (hayır) ile 1 (evet) arasında bir sayıdır. Model cevap vermediyse null olur.
         double? probability = (response.GetAnswer("refund") as BinaryDecisionAnswer)?.TrueProbability;
 
         return Results.Ok(new AskYesOrNoResponse(probability, response.Usage?.InputTokenCount));

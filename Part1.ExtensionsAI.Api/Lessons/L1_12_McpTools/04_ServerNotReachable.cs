@@ -4,15 +4,15 @@ namespace Part1.ExtensionsAI.Api.Lessons.L1_12_McpTools;
 
 public static class ServerNotReachable
 {
-    // Nothing listens on this port, so the connection fails as it does when a server is down.
-    private static readonly Uri WrongAddress = new("http://localhost:5999/mcp");
+    // Bu portu dinleyen bir şey yok; bağlantı, sunucu kapalıyken olduğu gibi başarısız olur.
+    private readonly static Uri WrongAddress = new("http://localhost:5999/mcp");
 
     public static void Map(RouteGroupBuilder lesson)
     {
         lesson.MapGet("/server-not-reachable", ListAsync);
     }
 
-    private static async Task<IResult> ListAsync(CancellationToken cancellationToken)
+    private async static Task<IResult> ListAsync(CancellationToken cancellationToken)
     {
         try
         {
@@ -23,8 +23,8 @@ public static class ServerNotReachable
         }
         catch (Exception exception) when (exception is HttpRequestException or TimeoutException)
         {
-            // HttpRequestException: no connection, or an error status. TimeoutException: no answer in time.
-            return Results.Problem("The documentation server is not reachable. Please try again later.", statusCode: StatusCodes.Status503ServiceUnavailable);
+            // HttpRequestException: bağlantı yok ya da hata durum kodu. TimeoutException: zamanında cevap gelmedi.
+            return Results.Problem("Dokümantasyon sunucusuna ulaşılamıyor. Lütfen daha sonra yeniden deneyin.", statusCode: StatusCodes.Status503ServiceUnavailable);
         }
     }
 }

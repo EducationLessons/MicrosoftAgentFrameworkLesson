@@ -9,18 +9,18 @@ public static class HybridSearch
         lesson.MapGet("/hybrid-search", SearchAsync);
     }
 
-    private static async Task<IResult> SearchAsync(string? question, SupportContext support, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
+    private async static Task<IResult> SearchAsync(string? question, SupportContext support, [FromKeyedServices("embeddings")] IEmbeddingGenerator<string, Embedding<float>> generator, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(question))
         {
-            return Results.Problem("The 'question' parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'question' parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // Ask each search for more results than you return. One DbContext runs one query at a time.
+        // Her aramadan, döndüreceğinizden daha fazla sonuç isteyin. Bir DbContext aynı anda tek sorgu çalıştırır.
         List<FullTextHit> fullTextHits = await FullTextSearch.FindAsync(support, question, top: 5, cancellationToken);
         List<VectorHit> vectorHits = await VectorSearch.FindAsync(support, generator, question, top: 5, cancellationToken);
 
-        // Only the position in each list counts. An article that is in both lists gets both scores.
+        // Yalnızca her listedeki sıra önemlidir. İki listede de bulunan makale iki puanı da alır.
         IEnumerable<HybridHit> hits = fullTextHits.Select((hit, index) => new HybridHit(hit.Id, hit.Title, Score(index)))
             .Concat(vectorHits.Select((hit, index) => new HybridHit(hit.Id, hit.Title, Score(index))))
             .GroupBy(hit => hit.Id)
@@ -31,7 +31,7 @@ public static class HybridSearch
         return Results.Ok(hits);
     }
 
-    // Reciprocal Rank Fusion (RRF): 1 / (60 + position). The first position is 1, but the first index is 0.
+    // Reciprocal Rank Fusion (RRF): 1 / (60 + sıra). İlk sıra 1'dir ama ilk index 0'dır.
     private static double Score(int index) => 1.0 / (60 + index + 1);
 }
 

@@ -10,18 +10,18 @@ public static class ClassifyMessage
         lesson.MapGet("/classify-message", ClassifyAsync);
     }
 
-    private static async Task<IResult> ClassifyAsync(string? message, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<IResult> ClassifyAsync(string? message, IChatClient chatClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(message))
         {
-            return Results.Problem("The 'message' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'message' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        // The type argument tells the model which answers are allowed.
+        // Tür argümanı, modele hangi cevaplara izin verildiğini söyler.
         ChatResponse<TicketCategory> response = await chatClient.GetResponseAsync<TicketCategory>(
-            $"Which IT area does this message belong to? {message}", cancellationToken: cancellationToken);
+            $"Bu mesaj hangi BT alanına ait? {message}", cancellationToken: cancellationToken);
 
-        // Text is the JSON that the model wrote. Result is the same answer as a C# value.
+        // Text, modelin yazdığı JSON'dur. Result, aynı cevabın C# değeri hâlidir.
         return Results.Ok(new ClassifyMessageResponse(response.Result, response.Text));
     }
 }

@@ -11,7 +11,7 @@ public static class AddDevUi
             return;
         }
 
-        // DevUI talks to the agents through these two OpenAI-compatible APIs.
+        // DevUI, agent'larla OpenAI uyumlu bu iki API üzerinden konuşur.
         builder.Services.AddOpenAIResponses();
         builder.Services.AddOpenAIConversations();
         builder.Services.AddDevUI();
@@ -19,7 +19,7 @@ public static class AddDevUi
 
     public static void Map(WebApplication app)
     {
-        // Outside development none of these addresses exist.
+        // Development ortamı dışında bu adreslerin hiçbiri yoktur.
         if (!app.Environment.IsDevelopment())
         {
             return;

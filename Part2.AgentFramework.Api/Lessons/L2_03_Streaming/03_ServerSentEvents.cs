@@ -15,36 +15,36 @@ public static class ServerSentEvents
 
     private static IResult Stream(string? task, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // Check the input here: after the first event, the status 200 is already sent.
+        // Girdiyi burada kontrol edin: ilk olaydan sonra 200 durum kodu çoktan gönderilmiştir.
         if (string.IsNullOrWhiteSpace(task))
         {
-            return Results.Problem("The 'task' query parameter is required.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("'task' sorgu parametresi zorunludur.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "TaskPlanner",
-                instructions: "Write a detailed plan with numbered steps for the user's task. Explain each step in a full paragraph.")
+                instructions: "Kullanıcının görevi için numaralı adımlardan oluşan ayrıntılı bir plan yaz. Her adımı tam bir paragrafla açıkla.")
             .WithTelemetry();
 
         return Results.ServerSentEvents(StreamRunAsync(agent, task, cancellationToken));
     }
 
-    private static async IAsyncEnumerable<SseItem<AgentEvent>> StreamRunAsync(
+    private async static IAsyncEnumerable<SseItem<AgentEvent>> StreamRunAsync(
         AIAgent agent,
         string task,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         await foreach (AgentResponseUpdate update in agent.RunStreamingAsync(task, cancellationToken: cancellationToken))
         {
-            // Send your own small type, not the update itself.
+            // Güncellemenin kendisini değil, kendi küçük türünüzü gönderin.
             if (update.Text.Length > 0)
             {
                 yield return new SseItem<AgentEvent>(new AgentEvent(update.AuthorName, update.Text), "text");
             }
         }
 
-        // Tells the caller that the run ended normally.
+        // Çağırana, çalıştırmanın normal bittiğini söyler.
         yield return new SseItem<AgentEvent>(new AgentEvent(agent.Name, ""), "done");
     }
 }

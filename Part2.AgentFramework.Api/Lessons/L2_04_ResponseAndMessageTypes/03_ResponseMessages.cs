@@ -11,19 +11,19 @@ public static class ResponseMessages
         lesson.MapGet("/response-messages", RunAsync);
     }
 
-    private static async Task<ResponseMessagesResult> RunAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<ResponseMessagesResult> RunAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        // The agent gets one tool, so that the run has more than one step.
+        // Çalıştırmada birden fazla adım olsun diye agent'a bir tool verilir.
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "ShopAssistant",
-                instructions: "Answer in one short sentence. Use the tool to look up opening hours.",
+                instructions: "Tek bir kısa cümleyle cevap ver. Çalışma saatlerini öğrenmek için tool'u kullan.",
                 tools: [AIFunctionFactory.Create(GetOpeningHours)])
             .WithTelemetry();
 
         AgentResponse response = await agent.RunAsync(question, cancellationToken: cancellationToken);
 
-        // Messages holds every step of the run. Text joins only the text parts.
+        // Messages, çalıştırmanın her adımını tutar. Text yalnızca metin parçalarını birleştirir.
         ResponseStep[] steps =
         [
             .. from message in response.Messages
@@ -36,7 +36,7 @@ public static class ResponseMessages
 
     private static string GetOpeningHours(DayOfWeek day)
     {
-        return day == DayOfWeek.Sunday ? "closed" : "09:00-18:00";
+        return day == DayOfWeek.Sunday ? "kapalı" : "09:00-18:00";
     }
 
     private static string? Describe(AIContent content)

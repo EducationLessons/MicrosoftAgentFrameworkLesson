@@ -1,12 +1,12 @@
 namespace Part2.AgentFramework.Api.Lessons.L2_09_ToolApproval;
 
-// Stands in for a real login, so that the sample runs without one. Never keep real keys in code.
+// Örnek, oturum açmadan çalışsın diye gerçek bir girişin yerini tutar. Gerçek anahtarları asla kodda tutmayın.
 internal static class DemoUsers
 {
-    private static readonly Dictionary<string, DemoUser> UsersByKey = new()
+    private readonly static Dictionary<string, DemoUser> UsersByKey = new()
     {
-        ["demo-key-employee"] = new DemoUser("Employee", CanApprove: false),
-        ["demo-key-manager"] = new DemoUser("Manager", CanApprove: true)
+        ["demo-key-employee"] = new DemoUser("Çalışan", CanApprove: false),
+        ["demo-key-manager"] = new DemoUser("Yönetici", CanApprove: true)
     };
 
     public static DemoUser? Find(string? key)

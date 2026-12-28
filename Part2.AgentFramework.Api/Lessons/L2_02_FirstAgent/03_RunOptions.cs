@@ -11,23 +11,23 @@ public static class RunOptions
         lesson.MapGet("/run-options", RunWithOptionsAsync);
     }
 
-    private static async Task<RunOptionsResponse> RunWithOptionsAsync(string task, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<RunOptionsResponse> RunWithOptionsAsync(string task, IChatClient chatClient, CancellationToken cancellationToken)
     {
         AIAgent agent = chatClient
             .AsAIAgent(
                 name: "TaskOrganizer",
-                instructions: "Break the user's task into at most five short, numbered steps. Return only the steps.")
+                instructions: "Kullanıcının görevini en fazla beş kısa, numaralı adıma böl. Yalnızca adımları döndür.")
             .WithTelemetry();
 
-        // These options are valid for one run. The instructions are added to the agent's own instructions.
+        // Bu seçenekler tek çalıştırma için geçerlidir. Talimatlar, agent'ın kendi talimatlarına eklenir.
         var options = new ChatClientAgentRunOptions(new ChatOptions
         {
-            Instructions = "Write the steps in Spanish."
+            Instructions = "Adımları İspanyolca yaz."
         });
 
         AgentResponse spanish = await agent.RunAsync(task, options: options, cancellationToken: cancellationToken);
 
-        // The next run has no options, so the agent works as before.
+        // Sonraki çalıştırmada seçenek yoktur, bu yüzden agent önceki gibi çalışır.
         AgentResponse normal = await agent.RunAsync(task, cancellationToken: cancellationToken);
 
         return new RunOptionsResponse(spanish.Text, normal.Text);
