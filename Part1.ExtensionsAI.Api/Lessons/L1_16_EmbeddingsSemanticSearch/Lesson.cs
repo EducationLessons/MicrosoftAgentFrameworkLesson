@@ -1,18 +1,10 @@
-using Microsoft.Extensions.AI;
-using OpenAI;
-
 namespace Part1.ExtensionsAI.Api.Lessons.L1_16_EmbeddingsSemanticSearch;
 
 public static class Lesson
 {
     public static void AddLesson116(this WebApplicationBuilder builder)
     {
-        // The normal generator of this lesson. The cache and the token counter are layers around it.
-        builder.Services.AddKeyedEmbeddingGenerator("embeddings", provider => provider.GetRequiredService<OpenAIClient>()
-                .GetEmbeddingClient("openai/text-embedding-3-small")
-                .AsIEmbeddingGenerator())
-            .UseOpenTelemetry(sourceName: builder.Environment.ApplicationName);
-
+        // The normal generator, "embeddings", is in Shared. The cache and the token counter are layers around it.
         CacheEmbeddings.AddGenerator(builder.Services);
         CountTokens.AddGenerator(builder.Services);
 
