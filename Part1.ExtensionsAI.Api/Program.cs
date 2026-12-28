@@ -1,3 +1,5 @@
+using Part1.ExtensionsAI.Api.Lessons.L1_01_WhatGenerativeAiIs;
+using Part1.ExtensionsAI.Api.Lessons.L1_02_TokensContextTemperature;
 using Part1.ExtensionsAI.Api.Lessons.L1_03_DotNetAiStack;
 using Part1.ExtensionsAI.Api.Lessons.L1_04_GettingAResponse;
 using Part1.ExtensionsAI.Api.Lessons.L1_07_SwitchingModelsAndProviders;
@@ -8,9 +10,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.AddOpenRouterChatClient();
 
+builder.AddLesson104();
+
 var app = builder.Build();
 app.MapDefaultEndpoints();
 
+app.MapLesson101();
+app.MapLesson102();
 app.MapLesson103();
 app.MapLesson104();
 app.MapLesson107();

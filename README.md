@@ -19,10 +19,12 @@ the `OPENROUTER_API_KEY` environment variable.
 
 Project `Part1.ExtensionsAI.Api`, http://localhost:5101
 
-| Lesson | Folder | Routes | Articles |
+| Lesson | Folder | Routes | Articles (and their files) |
 |---|---|---|---|
+| 1.1 | [L1_01_WhatGenerativeAiIs](Part1.ExtensionsAI.Api/Lessons/L1_01_WhatGenerativeAiIs) | `/1-01/...` | What Is Generative AI (01, 02); How LLMs Work: From Raw Text to Predictive Generation & Training (03, 04) |
+| 1.2 | [L1_02_TokensContextTemperature](Part1.ExtensionsAI.Api/Lessons/L1_02_TokensContextTemperature) | `/1-02/...` | Understanding Tokens in LLMs (01, 02); Context Window: The LLM's Working Memory (03 to 05); Temperature – What Is It? (06) |
 | 1.3 | [L1_03_DotNetAiStack](Part1.ExtensionsAI.Api/Lessons/L1_03_DotNetAiStack) | `/1-03/...` | The .NET AI Stack: Where Extensions.AI and Agent Framework Fit |
-| 1.4 | [L1_04_GettingAResponse](Part1.ExtensionsAI.Api/Lessons/L1_04_GettingAResponse) | `/1-04/...` | IChatClient: GetResponseAsync |
+| 1.4 | [L1_04_GettingAResponse](Part1.ExtensionsAI.Api/Lessons/L1_04_GettingAResponse) | `/1-04/...` | IChatClient: GetResponseAsync (01 to 03); Text Completions and Chat Conversations with Microsoft.Extensions.AI (04, 05) |
 | 1.7 | [L1_07_SwitchingModelsAndProviders](Part1.ExtensionsAI.Api/Lessons/L1_07_SwitchingModelsAndProviders) | `/1-07/...` | Switching Models and Providers with IChatClient |
 
 ### Part 2: Microsoft Agent Framework

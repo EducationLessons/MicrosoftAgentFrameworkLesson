@@ -1,0 +1,28 @@
+@host = http://localhost:5101
+
+### 1. The rule finds the word "refund"
+GET {{host}}/1-01/refund-by-rule?message=I%20want%20a%20refund%20for%20order%201042.
+
+### 1. A refund request without the word: the rule says No
+GET {{host}}/1-01/refund-by-rule?message=The%20shoes%20are%20too%20small.%20I%20want%20my%20money%20back.
+
+### 1. The word without a request: the rule says Yes
+GET {{host}}/1-01/refund-by-rule?message=Thanks%20for%20the%20quick%20refund!
+
+### 2. The same three messages, answered by a model
+GET {{host}}/1-01/refund-by-model?message=I%20want%20a%20refund%20for%20order%201042.
+
+###
+GET {{host}}/1-01/refund-by-model?message=The%20shoes%20are%20too%20small.%20I%20want%20my%20money%20back.
+
+###
+GET {{host}}/1-01/refund-by-model?message=Thanks%20for%20the%20quick%20refund!
+
+### 3. Split a text into tokens, without a model call
+GET {{host}}/1-01/split-into-tokens?text=Unbelievable!%20The%20cat%20sat%20on%20the%20mat.
+
+### 4. See the likely candidates for each token the model writes
+GET {{host}}/1-01/predict-next-token?text=My%20grandmother%20opened%20the%20old%20box%20and%20found
+
+### Error case: no message, so 400
+GET {{host}}/1-01/refund-by-rule

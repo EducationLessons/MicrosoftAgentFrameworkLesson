@@ -1,0 +1,62 @@
+@host = http://localhost:5101
+
+### 1. Count the tokens of a question, without a model call
+GET {{host}}/1-02/count-tokens-before-the-call?question=Why%20do%20I%20pay%20more%20when%20my%20question%20is%20longer%3F%20Answer%20in%20one%20sentence.
+
+### 1. The same question in Turkish needs more tokens
+GET {{host}}/1-02/count-tokens-before-the-call?question=Sorum%20daha%20uzun%20oldu%C4%9Funda%20neden%20daha%20fazla%20%C3%B6d%C3%BCyorum%3F%20Tek%20c%C3%BCmleyle%20cevap%20ver.
+
+### 1. Too long: 400, and no model call
+GET {{host}}/1-02/count-tokens-before-the-call?question=Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20Tell%20me%20a%20story.%20
+
+### 2. The real usage and the cost of the call
+GET {{host}}/1-02/usage-and-cost?question=Why%20do%20I%20pay%20more%20when%20my%20question%20is%20longer%3F%20Answer%20in%20one%20sentence.
+
+### 2. The Turkish question
+GET {{host}}/1-02/usage-and-cost?question=Sorum%20daha%20uzun%20oldu%C4%9Funda%20neden%20daha%20fazla%20%C3%B6d%C3%BCyorum%3F%20Tek%20c%C3%BCmleyle%20cevap%20ver.
+
+### 3. Without the history, the model does not know the room
+POST {{host}}/1-02/send-the-history
+Content-Type: application/json
+
+{
+  "messages": [
+    { "role": "user", "content": "Which room did I book?" }
+  ]
+}
+
+### 3. With the history, it does
+POST {{host}}/1-02/send-the-history
+Content-Type: application/json
+
+{
+  "messages": [
+    { "role": "user", "content": "Hello, I am Ada. I booked room 412 for two nights." },
+    { "role": "assistant", "content": "Welcome, Ada! How can I help with your two-night stay in room 412?" },
+    { "role": "user", "content": "Which room did I book?" }
+  ]
+}
+
+### 4. Send more than the window can hold: 400 from the provider
+POST {{host}}/1-02/fill-the-window
+
+### 5. Too few output tokens: an empty answer with the finish reason Length
+GET {{host}}/1-02/output-limit?maxOutputTokens=20&question=What%20can%20I%20do%20in%20Istanbul%20in%20one%20day%3F
+
+### 6. Five answers with temperature 0
+GET {{host}}/1-02/repeat-with-temperature?temperature=0&prompt=Write%20a%20slogan%20for%20a%20small%20coffee%20shop.%20At%20most%20six%20words.%20Answer%20with%20the%20slogan%20only.
+
+### 6. Five answers with temperature 0.7
+GET {{host}}/1-02/repeat-with-temperature?temperature=0.7&prompt=Write%20a%20slogan%20for%20a%20small%20coffee%20shop.%20At%20most%20six%20words.%20Answer%20with%20the%20slogan%20only.
+
+### 6. Five answers with temperature 1.5
+GET {{host}}/1-02/repeat-with-temperature?temperature=1.5&prompt=Write%20a%20slogan%20for%20a%20small%20coffee%20shop.%20At%20most%20six%20words.%20Answer%20with%20the%20slogan%20only.
+
+### 6. One good answer, so even temperature 1.5 changes little
+GET {{host}}/1-02/repeat-with-temperature?temperature=1.5&prompt=What%20is%20the%20capital%20of%20Australia%3F%20Answer%20with%20one%20word.
+
+### 6. A model that ignores the temperature
+GET {{host}}/1-02/repeat-with-temperature?temperature=0&model=openai/gpt-6-luna&prompt=Write%20a%20slogan%20for%20a%20small%20coffee%20shop.%20At%20most%20six%20words.%20Answer%20with%20the%20slogan%20only.
+
+### Error case: no question, so 400 and no model call
+GET {{host}}/1-02/count-tokens-before-the-call
