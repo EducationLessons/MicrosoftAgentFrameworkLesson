@@ -1,0 +1,28 @@
+@host = http://localhost:5101
+
+# Before you start: requests 4 and 5 need Qdrant. Start Docker, then start the resource "qdrant" in the Aspire dashboard.
+# Requests 1 to 3 need no database and no model.
+
+### 1. Read the Markdown file as headers and paragraphs
+GET {{host}}/1-20/read-document
+
+### 2. Small chunks without overlap
+GET {{host}}/1-20/split-by-size?size=60&overlap=0
+
+### 2. The same size with an overlap of 15 tokens
+GET {{host}}/1-20/split-by-size?size=60&overlap=15
+
+### 2. Large chunks
+GET {{host}}/1-20/split-by-size?size=200&overlap=0
+
+### 3. One chunk per section, with its headers
+GET {{host}}/1-20/split-by-headers
+
+### 4. Read, split, add keywords and save. Send it twice: the new chunks replace the old ones
+POST {{host}}/1-20/ingest-document
+
+### 5. Search in the saved chunks
+GET {{host}}/1-20/search-chunks?query=How%20often%20do%20I%20have%20to%20remove%20lime%3F
+
+### Error case: no query, so 400 and no model call
+GET {{host}}/1-20/search-chunks
