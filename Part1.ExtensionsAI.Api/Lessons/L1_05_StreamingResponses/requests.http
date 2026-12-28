@@ -1,0 +1,13 @@
+@host = http://localhost:5101
+
+### 1. Stream the answer: one "text" event for each piece
+GET {{host}}/1-05/stream-text?question=Write%20a%20detailed%20guide%20to%20fixing%20Wi-Fi%20problems%20on%20a%20laptop.
+
+### 2. The same stream, then a "done" event with the full answer and its token usage
+GET {{host}}/1-05/full-response?question=Write%20a%20detailed%20guide%20to%20fixing%20Wi-Fi%20problems%20on%20a%20laptop.
+
+### 3. Stop the model after 5 seconds: a partial answer and no token usage
+GET {{host}}/1-05/stop-early?seconds=5&question=Write%20a%20detailed%20guide%20to%20fixing%20Wi-Fi%20problems%20on%20a%20laptop.
+
+### Error case: no question, so 400 and no model call
+GET {{host}}/1-05/stream-text
