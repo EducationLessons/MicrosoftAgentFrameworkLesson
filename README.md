@@ -39,6 +39,7 @@ Project `Part1.ExtensionsAI.Api`, http://localhost:5101
 | 1.16 | [L1_16_EmbeddingsSemanticSearch](Part1.ExtensionsAI.Api/Lessons/L1_16_EmbeddingsSemanticSearch) | `/1-16/...` | IEmbeddingGenerator: Basic Embedding Generation (01, 02); IEmbeddingGenerator: Semantic Similarity Search (03); IEmbeddingGenerator: Caching Pipeline (04); IEmbeddingGenerator: Custom Middleware (05); Embeddings and Semantic Search with Microsoft.Extensions.AI (06 to 08) |
 | 1.19 | [L1_19_DocumentExtraction](Part1.ExtensionsAI.Api/Lessons/L1_19_DocumentExtraction) | `/1-19/...` | Extracting Content from PDFs and Scans |
 | 1.22 | [L1_22_EvaluatingResponses](Part1.ExtensionsAI.Api/Lessons/L1_22_EvaluatingResponses) | `/1-22/...` | Evaluating AI Responses with Microsoft.Extensions.AI.Evaluation |
+| 1.23 | [L1_23_DecisionModels](Part1.ExtensionsAI.Api/Lessons/L1_23_DecisionModels) | `/1-23/...` | IDecisionClient in .NET: Probability-Scored Ticket Triage You Can Unit Test. The tests are in [L1_23_DecisionModels.Tests](L1_23_DecisionModels.Tests): `dotnet test L1_23_DecisionModels.Tests` |
 
 ### Part 2: Microsoft Agent Framework
 

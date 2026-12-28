@@ -1,0 +1,33 @@
+using System.Net.Http.Headers;
+using Microsoft.Extensions.AI;
+
+namespace Part1.ExtensionsAI.Api.Lessons.L1_23_DecisionModels;
+
+public static class Lesson
+{
+    private const string Model = "openai/gpt-6-luna-decisions";
+
+    public static void AddLesson123(this WebApplicationBuilder builder)
+    {
+        string? apiKey = builder.Configuration["OpenRouter:ApiKey"];
+
+        builder.Services
+            .AddHttpClient<IDecisionClient, OpenRouterDecisionClient>(httpClient => new OpenRouterDecisionClient(httpClient, Model))
+            .ConfigureHttpClient(httpClient =>
+            {
+                httpClient.BaseAddress = new Uri("https://openrouter.ai/api/v1/");
+                httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+            });
+
+        builder.Services.AddTransient<TicketRouter>();
+    }
+
+    public static void MapLesson123(this WebApplication app)
+    {
+        RouteGroupBuilder lesson = app.MapGroup("/1-23");
+
+        AskYesOrNo.Map(lesson);
+        SeveralQuestions.Map(lesson);
+        RouteTicket.Map(lesson);
+    }
+}

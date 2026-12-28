@@ -1,0 +1,28 @@
+@host = http://localhost:5101
+
+### 1. One yes/no question. The answer is a probability
+GET {{host}}/1-23/ask-yes-or-no?ticket=I%20was%20charged%20twice%20for%20my%20annual%20plan.%20I%20want%20my%20money%20back.
+
+### 1. The customer complains about a charge, but does not ask for the money
+GET {{host}}/1-23/ask-yes-or-no?ticket=I%20was%20charged%20twice%20for%20my%20annual%20plan.%20Can%20you%20check%20what%20happened%3F
+
+### 2. Three questions in one request
+GET {{host}}/1-23/several-questions?ticket=I%20cannot%20sign%20in%20after%20resetting%20my%20password%2C%20and%20my%20team%20is%20blocked.
+
+### 3. A clear ticket goes to a queue
+GET {{host}}/1-23/route-ticket?ticket=I%20cannot%20sign%20in%20after%20resetting%20my%20password%2C%20and%20my%20team%20is%20blocked.
+
+### 3. A refund goes to the refund team
+GET {{host}}/1-23/route-ticket?ticket=I%20was%20charged%20twice%20for%20my%20annual%20plan.%20I%20want%20my%20money%20back.
+
+### 3. Billing or technical? The model is not sure enough, so a person decides
+GET {{host}}/1-23/route-ticket?ticket=The%20payment%20page%20shows%20an%20error%20when%20I%20enter%20my%20card.
+
+### 3. An empty ticket: the model does not answer, so a person decides
+GET {{host}}/1-23/route-ticket?ticket=%20
+
+### 3. A ticket without any meaning. The model still picks a category, but with a low probability
+GET {{host}}/1-23/route-ticket?ticket=asdf%20qwer
+
+### Error case: no ticket, so 400 and no model call
+GET {{host}}/1-23/ask-yes-or-no

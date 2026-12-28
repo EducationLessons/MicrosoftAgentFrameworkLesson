@@ -16,6 +16,7 @@ using Part1.ExtensionsAI.Api.Lessons.L1_15_ReducingChatHistory;
 using Part1.ExtensionsAI.Api.Lessons.L1_16_EmbeddingsSemanticSearch;
 using Part1.ExtensionsAI.Api.Lessons.L1_19_DocumentExtraction;
 using Part1.ExtensionsAI.Api.Lessons.L1_22_EvaluatingResponses;
+using Part1.ExtensionsAI.Api.Lessons.L1_23_DecisionModels;
 using Part1.ExtensionsAI.Api.Shared;
 using ServiceDefaults;
 
@@ -39,6 +40,7 @@ builder.AddLesson115();
 builder.AddLesson116();
 builder.AddLesson119();
 builder.AddLesson122();
+builder.AddLesson123();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -62,5 +64,6 @@ app.MapLesson115();
 app.MapLesson116();
 app.MapLesson119();
 app.MapLesson122();
+app.MapLesson123();
 
 app.Run();
