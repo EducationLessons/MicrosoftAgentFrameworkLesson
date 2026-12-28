@@ -15,6 +15,16 @@ GET {{host}}/1-02/usage-and-cost?question=Why%20do%20I%20pay%20more%20when%20my%
 ### 2. The Turkish question
 GET {{host}}/1-02/usage-and-cost?question=Sorum%20daha%20uzun%20oldu%C4%9Funda%20neden%20daha%20fazla%20%C3%B6d%C3%BCyorum%3F%20Tek%20c%C3%BCmleyle%20cevap%20ver.
 
+### 3. Introduce yourself
+POST {{host}}/1-02/send-the-history
+Content-Type: application/json
+
+{
+  "messages": [
+    { "role": "user", "content": "Hello, I am Ada. I booked room 412 for two nights." }
+  ]
+}
+
 ### 3. Without the history, the model does not know the room
 POST {{host}}/1-02/send-the-history
 Content-Type: application/json
