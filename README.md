@@ -29,6 +29,7 @@ Project `Part1.ExtensionsAI.Api`, http://localhost:5101
 | 1.6 | [L1_06_ChatOptions](Part1.ExtensionsAI.Api/Lessons/L1_06_ChatOptions) | `/1-06/...` | IChatClient: ChatOptions |
 | 1.7 | [L1_07_SwitchingModelsAndProviders](Part1.ExtensionsAI.Api/Lessons/L1_07_SwitchingModelsAndProviders) | `/1-07/...` | Switching Models and Providers with IChatClient |
 | 1.8 | [L1_08_StructuredOutput](Part1.ExtensionsAI.Api/Lessons/L1_08_StructuredOutput) | `/1-08/...` | Getting Structured Output from a Chat Model; Streaming and Structured Output with Microsoft.Extensions.AI |
+| 1.9 | [L1_09_VisionAndDocuments](Part1.ExtensionsAI.Api/Lessons/L1_09_VisionAndDocuments) | `/1-09/...` | Vision and Document Understanding |
 
 ### Part 2: Microsoft Agent Framework
 
