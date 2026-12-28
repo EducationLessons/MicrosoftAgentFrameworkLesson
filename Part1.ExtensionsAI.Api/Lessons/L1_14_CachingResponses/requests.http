@@ -1,0 +1,36 @@
+@host = http://localhost:5101
+
+# Before you start: this lesson needs Redis. Start Docker, then start the resource "cache" in the Aspire dashboard.
+
+### 1. Send this twice. The first call is a miss, the second one is a hit
+GET {{host}}/1-14/miss-and-hit?question=What%20is%20the%20default%20port%20for%20HTTPS%3F%20Answer%20in%20one%20sentence.
+
+### 2. Cache key: send this twice, so that the answer is in the cache
+GET {{host}}/1-14/cache-key?question=What%20is%20the%20default%20port%20for%20HTTPS%3F%20Answer%20in%20one%20sentence.
+
+### 2. The same question with a small first letter: a miss
+GET {{host}}/1-14/cache-key?question=what%20is%20the%20default%20port%20for%20HTTPS%3F%20Answer%20in%20one%20sentence.
+
+### 2. Other instructions: a miss
+GET {{host}}/1-14/cache-key?question=What%20is%20the%20default%20port%20for%20HTTPS%3F%20Answer%20in%20one%20sentence.&instructions=Answer%20like%20a%20pirate.
+
+### 2. Another model: a miss
+GET {{host}}/1-14/cache-key?question=What%20is%20the%20default%20port%20for%20HTTPS%3F%20Answer%20in%20one%20sentence.&model=mistralai/mistral-5-flash
+
+### 3. Expiry: send this twice, wait 30 seconds, and send it again
+GET {{host}}/1-14/expiry?question=What%20is%20the%20default%20port%20for%20HTTPS%3F%20Answer%20in%20one%20sentence.
+
+### 4. Cache outside the tools: Anna has 12 days
+GET {{host}}/1-14/cache-outside-tools?user=anna
+
+### 4. Tom has 3 days, but he gets Anna's answer
+GET {{host}}/1-14/cache-outside-tools?user=tom
+
+### 4. Cache inside the tools: Anna has 12 days
+GET {{host}}/1-14/cache-inside-tools?user=anna
+
+### 4. Tom gets his own answer
+GET {{host}}/1-14/cache-inside-tools?user=tom
+
+### Error case: no question, so 400 and no model call
+GET {{host}}/1-14/miss-and-hit
