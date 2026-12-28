@@ -6,9 +6,21 @@ var openRouterKey = builder.AddParameterFromConfiguration("openrouter-api-key", 
 var cache = builder.AddRedis("cache")
     .WithExplicitStart();
 
+// Lesson 1.17 and later. The two databases also need Docker, and they start in the dashboard in the same way.
+var qdrant = builder.AddQdrant("qdrant")
+    .WithExplicitStart();
+
+// The vector type needs SQL Server 2025. Aspire uses the 2022 image by default.
+var sqlServer = builder.AddSqlServer("sql-server")
+    .WithImageTag("2025-latest")
+    .WithExplicitStart();
+var library = sqlServer.AddDatabase("library");
+
 builder.AddDotnetProject("part1-extensions-ai", "../Part1.ExtensionsAI.Api/Part1.ExtensionsAI.Api.csproj")
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
     .WithReference(cache)
+    .WithReference(qdrant)
+    .WithReference(library)
     .WithHttpHealthCheck("/health");
 
 builder.AddDotnetProject("part2-agent-framework", "../Part2.AgentFramework.Api/Part2.AgentFramework.Api.csproj")
