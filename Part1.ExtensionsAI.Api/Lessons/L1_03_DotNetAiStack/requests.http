@@ -1,0 +1,10 @@
+@host = http://localhost:5101
+
+### 1. Ask through IChatClient
+GET {{host}}/1-03/ask-chat-client?question=My%20laptop%20cannot%20connect%20to%20the%20office%20Wi-Fi.%20What%20should%20I%20try%20first%3F
+
+### 2. The same question through an agent: compare the two traces in the dashboard
+GET {{host}}/1-03/ask-agent?question=My%20laptop%20cannot%20connect%20to%20the%20office%20Wi-Fi.%20What%20should%20I%20try%20first%3F
+
+### Error case: no question, so 400 and no model call
+GET {{host}}/1-03/ask-agent
