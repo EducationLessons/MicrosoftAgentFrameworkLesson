@@ -1,0 +1,46 @@
+@host = http://localhost:5101
+
+### 1. Turn one text into an embedding
+GET {{host}}/1-16/create-embedding?text=I%20forgot%20my%20password.
+
+### 2. Different words, similar meaning
+GET {{host}}/1-16/compare-two-texts?first=I%20forgot%20my%20password.&second=How%20do%20I%20reset%20my%20login%3F
+
+### 2. Nothing in common
+GET {{host}}/1-16/compare-two-texts?first=I%20forgot%20my%20password.&second=The%20pizza%20was%20cold.
+
+### 2. The opposite meaning, but a high number
+GET {{host}}/1-16/compare-two-texts?first=The%20invoice%20is%20paid.&second=The%20invoice%20is%20not%20paid.
+
+### 3. The closest messages in a small list
+GET {{host}}/1-16/find-closest-texts?query=My%20delivery%20took%20too%20long
+
+### 4. Send this twice: the second answer comes from the cache
+GET {{host}}/1-16/cache-embeddings?text=How%20long%20is%20the%20warranty%3F
+
+### 4. One small letter is different, so the model is called again
+GET {{host}}/1-16/cache-embeddings?text=how%20long%20is%20the%20warranty%3F
+
+### 5. Send this twice: the counter grows
+GET {{host}}/1-16/count-tokens?text=How%20long%20is%20the%20warranty%3F
+
+### 6. Create the vectors of the help articles once. The next requests need them
+POST {{host}}/1-16/index-articles
+
+### 7. Search by meaning
+GET {{host}}/1-16/search-articles?query=My%20computer%20is%20old%20and%20slow%2C%20can%20I%20get%20another%20one%3F
+
+### 7. No article fits, but the search still finds three
+GET {{host}}/1-16/search-articles?query=What%20is%20on%20the%20lunch%20menu%20today%3F
+
+### 7. The same question with a minimum score
+GET {{host}}/1-16/search-articles?query=What%20is%20on%20the%20lunch%20menu%20today%3F&minimumScore=0.25
+
+### 8. An error code: only the exact text search is right
+GET {{host}}/1-16/compare-with-exact-text?query=E-4012
+
+### 8. A question in other words: only the search by meaning finds the article
+GET {{host}}/1-16/compare-with-exact-text?query=let%20my%20teammate%20see%20my%20meetings
+
+### Error case: no text, so 400 and no model call
+GET {{host}}/1-16/create-embedding
