@@ -38,4 +38,4 @@ builder.AddDotnetProject("part3-publish", "../Part3.Publish.Api/Part3.Publish.Ap
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
     .WithHttpHealthCheck("/health");
 
-builder.Build().Run();
+await builder.Build().RunAsync();

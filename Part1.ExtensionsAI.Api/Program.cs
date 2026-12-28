@@ -78,4 +78,4 @@ app.MapLesson121();
 app.MapLesson122();
 app.MapLesson123();
 
-app.Run();
+await app.RunAsync();

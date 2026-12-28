@@ -6,7 +6,7 @@ POST {{host}}/2-09/ask-the-agent?task=Which%20meeting%20rooms%20are%20free%3F
 ### 1b. A tool that needs a yes: you get an approval ID, and Blue is still free
 POST {{host}}/2-09/ask-the-agent?task=Book%20the%20Blue%20room.
 
-> {% client.global.set("approvalId", response.body.approvalId); %}
+> {% client.global.set("approvalId", response.body["approvalId"]); %}
 
 ### 2a. Error case: an employee may not approve, so 403. Run 1b first. The request stays open
 POST {{host}}/2-09/approve-or-reject
@@ -32,7 +32,7 @@ X-Api-Key: demo-key-manager
 ### 2d. Ask for another room, to reject it in the next request
 POST {{host}}/2-09/ask-the-agent?task=Book%20the%20Green%20room.
 
-> {% client.global.set("approvalId", response.body.approvalId); %}
+> {% client.global.set("approvalId", response.body["approvalId"]); %}
 
 ### 2e. The manager rejects: the agent explains it, and Green is still free
 POST {{host}}/2-09/approve-or-reject

@@ -13,6 +13,8 @@ the `OPENROUTER_API_KEY` environment variable.
 3. Send the request with the same number in the lesson's `requests.http`.
 4. Open **Traces** in the Aspire dashboard to see the model call. The route starts with the lesson number.
 
+`.idea/.../inspectionProfiles/Project_Default.xml` is in Git because it turns off false Rider warnings that `.editorconfig` cannot turn off.
+
 ## Lessons
 
 ### Part 1: Microsoft.Extensions.AI

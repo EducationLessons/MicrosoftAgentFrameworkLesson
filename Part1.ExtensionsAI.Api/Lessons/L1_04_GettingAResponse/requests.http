@@ -12,7 +12,7 @@ GET {{host}}/1-04/token-usage?question=My%20laptop%20cannot%20connect%20to%20the
 ### 4. Start a conversation. The script keeps its ID for the next requests
 POST {{host}}/1-04/conversations
 
-> {% client.global.set("conversationId", response.body.conversationId); %}
+> {% client.global.set("conversationId", response.body["conversationId"]); %}
 
 ### 5. First message of the conversation
 POST {{host}}/1-04/conversations/{{conversationId}}/messages

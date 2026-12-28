@@ -13,4 +13,4 @@ var app = builder.Build();
 app.UseStatusCodePages();
 app.MapDefaultEndpoints();
 
-app.Run();
+await app.RunAsync();

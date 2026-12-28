@@ -1,0 +1,42 @@
+root = true
+
+[*.cs]
+# Style choice of the course: var or the type name, new() or new Type(), whichever reads better in the lesson.
+resharper_suggest_var_or_type_built_in_types_highlighting = none
+resharper_suggest_var_or_type_simple_types_highlighting = none
+resharper_suggest_var_or_type_elsewhere_highlighting = none
+resharper_arrange_object_creation_when_type_not_evident_highlighting = none
+# Style choices of the course: early returns, helper functions next to their use, classic extension methods.
+resharper_convert_if_statement_to_return_statement_highlighting = none
+resharper_invert_if_highlighting = none
+resharper_move_local_function_after_jump_statement_highlighting = none
+resharper_convert_to_extension_block_highlighting = none
+
+# The owner chose lesson names with an underscore, like L1_04_GettingAResponse.
+[{**/Lessons,L1_23_DecisionModels.Tests}/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+
+[**/Lessons/**.cs]
+# The JSON serializer reads the properties of the response records.
+resharper_not_accessed_positional_property_global_highlighting = none
+# ASP.NET Core creates the request records from JSON, and AI libraries create the model answers.
+resharper_class_never_instantiated_global_highlighting = none
+
+# The vector store and EF Core create these objects, set their properties, and read the vector property.
+[**/Lessons/**/{BookRecord,GymDocument,GuideChunk,LibraryContext}.cs]
+resharper_unused_member_global_highlighting = none
+resharper_unused_auto_property_accessor_global_highlighting = none
+resharper_property_can_be_made_init_only_global_highlighting = none
+resharper_auto_property_can_be_made_get_only_global_highlighting = none
+
+# The model chooses these enum values. The code never writes them itself.
+[**/Lessons/{L1_08_StructuredOutput/{01_ClassifyMessage,02_ExtractTicket},L1_23_DecisionModels/TicketDecision}.cs]
+resharper_unused_member_global_highlighting = none
+
+# A builder method returns the builder, so that the caller can add more steps.
+[**/Lessons/L1_13_MiddlewarePipelines/05_RemovePrivateData.cs]
+resharper_unused_method_return_value_global_highlighting = none
+
+# RoomBookings stands for a real service with a database, so its method is not static.
+[**/Lessons/L2_08_FunctionTools/RoomBookings.cs]
+resharper_member_can_be_made_static_global_highlighting = none
