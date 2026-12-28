@@ -4,6 +4,7 @@ using Part2.AgentFramework.Api.Lessons.L2_03_Streaming;
 using Part2.AgentFramework.Api.Lessons.L2_04_ResponseAndMessageTypes;
 using Part2.AgentFramework.Api.Lessons.L2_05_StructuredOutput;
 using Part2.AgentFramework.Api.Lessons.L2_06_MultiModels;
+using Part2.AgentFramework.Api.Lessons.L2_07_DevUI;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -15,6 +16,8 @@ builder.AddOpenRouterChatClient();
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 builder.Services.AddProblemDetails();
 
+builder.AddLesson207();
+
 var app = builder.Build();
 app.UseStatusCodePages();
 app.MapDefaultEndpoints();
@@ -25,5 +28,6 @@ app.MapLesson203();
 app.MapLesson204();
 app.MapLesson205();
 app.MapLesson206();
+app.MapLesson207();
 
 app.Run();

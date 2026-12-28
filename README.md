@@ -53,6 +53,7 @@ Project `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.4 | [L2_04_ResponseAndMessageTypes](Part2.AgentFramework.Api/Lessons/L2_04_ResponseAndMessageTypes) | `/2-04/...` | Response Types in the Microsoft Agent Framework (01 to 03); Message Types in the Microsoft Agent Framework (04 to 06) |
 | 2.5 | [L2_05_StructuredOutput](Part2.AgentFramework.Api/Lessons/L2_05_StructuredOutput) | `/2-05/...` | Producing Structured Output with Agents |
 | 2.6 | [L2_06_MultiModels](Part2.AgentFramework.Api/Lessons/L2_06_MultiModels) | `/2-06/...` | MultiModels with Agents |
+| 2.7 | [L2_07_DevUI](Part2.AgentFramework.Api/Lessons/L2_07_DevUI) | `/2-07/...` and `/devui` | Testing Agents with DevUI in Microsoft Agent Framework. DevUI is at `/devui` and lists every agent registered in the container |
 
 ### Part 3: Publish
 
