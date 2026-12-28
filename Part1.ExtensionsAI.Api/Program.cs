@@ -4,6 +4,7 @@ using Part1.ExtensionsAI.Api.Lessons.L1_03_DotNetAiStack;
 using Part1.ExtensionsAI.Api.Lessons.L1_04_GettingAResponse;
 using Part1.ExtensionsAI.Api.Lessons.L1_05_StreamingResponses;
 using Part1.ExtensionsAI.Api.Lessons.L1_07_SwitchingModelsAndProviders;
+using Part1.ExtensionsAI.Api.Lessons.L1_08_StructuredOutput;
 using Part1.ExtensionsAI.Api.Shared;
 using ServiceDefaults;
 
@@ -22,5 +23,6 @@ app.MapLesson103();
 app.MapLesson104();
 app.MapLesson105();
 app.MapLesson107();
+app.MapLesson108();
 
 app.Run();
