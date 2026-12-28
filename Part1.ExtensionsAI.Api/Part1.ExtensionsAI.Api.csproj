@@ -34,8 +34,4 @@
     <ProjectReference Include="..\ServiceDefaults\ServiceDefaults.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <EditorConfigFiles Include="Lessons\L1_15_ReducingChatHistory\L1_23_DecisionModels\.editorconfig" />
-  </ItemGroup>
-
 </Project>

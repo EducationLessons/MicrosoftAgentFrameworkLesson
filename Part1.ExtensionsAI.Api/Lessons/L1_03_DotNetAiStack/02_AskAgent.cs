@@ -10,7 +10,7 @@ public static class AskAgent
         lesson.MapGet("/ask-agent", AskAsync);
     }
 
-    private static async Task<AgentAnswer> AskAsync(string question, IChatClient chatClient, IHostEnvironment environment, CancellationToken cancellationToken)
+    private async static Task<AgentAnswer> AskAsync(string question, IChatClient chatClient, IHostEnvironment environment, CancellationToken cancellationToken)
     {
         // The agent is built on top of the same IChatClient and carries its own instructions.
         AIAgent agent = chatClient

@@ -9,13 +9,13 @@ public static class AskChatClient
         lesson.MapGet("/ask-chat-client", AskAsync);
     }
 
-    private static async Task<ChatClientResponse> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
+    private async static Task<ChatClientResponse> AskAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
     {
         // Your code builds the full list of messages, and it must do so for every call.
         ChatMessage[] messages =
         [
-            new(ChatRole.System, "You are an IT help desk assistant. Answer in at most three short sentences."),
-            new(ChatRole.User, question)
+            new ChatMessage(ChatRole.System, "You are an IT help desk assistant. Answer in at most three short sentences."),
+            new ChatMessage(ChatRole.User, question)
         ];
 
         ChatResponse response = await chatClient.GetResponseAsync(messages, cancellationToken: cancellationToken);
