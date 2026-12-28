@@ -12,7 +12,7 @@ public static class ReadPdfText
     }
 
     // The request body is the PDF file itself.
-    private static async Task<IResult> ReadAsync(
+    private async static Task<IResult> ReadAsync(
         HttpRequest request, [FromKeyedServices("pdf-text")] DocumentExtractionClient extractor, CancellationToken cancellationToken)
     {
         if (request.ContentType is not "application/pdf")

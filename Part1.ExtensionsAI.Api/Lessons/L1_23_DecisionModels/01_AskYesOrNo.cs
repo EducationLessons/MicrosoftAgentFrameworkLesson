@@ -9,7 +9,7 @@ public static class AskYesOrNo
         lesson.MapGet("/ask-yes-or-no", AskAsync);
     }
 
-    private static async Task<IResult> AskAsync(string? ticket, IDecisionClient decisionClient, CancellationToken cancellationToken)
+    private async static Task<IResult> AskAsync(string? ticket, IDecisionClient decisionClient, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(ticket))
         {

@@ -11,7 +11,7 @@ public static class ScanStructure
         lesson.MapPost("/scan-structure", ReadAsync);
     }
 
-    private static async Task<IResult> ReadAsync(
+    private async static Task<IResult> ReadAsync(
         HttpRequest request, [FromKeyedServices("scan-structure")] DocumentExtractionClient extractor, CancellationToken cancellationToken)
     {
         if (request.ContentType is not ("application/pdf" or "image/png" or "image/jpeg"))

@@ -11,7 +11,7 @@ public static class ReadAScan
         lesson.MapPost("/read-a-scan", ReadAsync);
     }
 
-    private static async Task<IResult> ReadAsync(
+    private async static Task<IResult> ReadAsync(
         HttpRequest request, [FromKeyedServices("scan-text")] DocumentExtractionClient extractor, CancellationToken cancellationToken)
     {
         if (request.ContentType is not ("application/pdf" or "image/png" or "image/jpeg"))

@@ -9,7 +9,7 @@ public static class SeveralQuestions
         lesson.MapGet("/several-questions", AskAsync);
     }
 
-    private static async Task<SeveralQuestionsResponse> AskAsync(
+    private async static Task<SeveralQuestionsResponse> AskAsync(
         string ticket, IDecisionClient decisionClient, CancellationToken cancellationToken)
     {
         // Sends all three questions in one request and fills a TicketDecision with the answers.
