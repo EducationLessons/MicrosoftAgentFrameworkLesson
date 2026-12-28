@@ -6,6 +6,7 @@ using Part1.ExtensionsAI.Api.Lessons.L1_05_StreamingResponses;
 using Part1.ExtensionsAI.Api.Lessons.L1_06_ChatOptions;
 using Part1.ExtensionsAI.Api.Lessons.L1_07_SwitchingModelsAndProviders;
 using Part1.ExtensionsAI.Api.Lessons.L1_08_StructuredOutput;
+using Part1.ExtensionsAI.Api.Lessons.L1_09_VisionAndDocuments;
 using Part1.ExtensionsAI.Api.Shared;
 using ServiceDefaults;
 
@@ -27,5 +28,6 @@ app.MapLesson105();
 app.MapLesson106();
 app.MapLesson107();
 app.MapLesson108();
+app.MapLesson109();
 
 app.Run();
