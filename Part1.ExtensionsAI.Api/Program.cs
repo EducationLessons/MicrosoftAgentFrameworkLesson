@@ -10,6 +10,7 @@ using Part1.ExtensionsAI.Api.Lessons.L1_09_VisionAndDocuments;
 using Part1.ExtensionsAI.Api.Lessons.L1_10_FunctionCalling;
 using Part1.ExtensionsAI.Api.Lessons.L1_11_FunctionDataErrors;
 using Part1.ExtensionsAI.Api.Lessons.L1_12_McpTools;
+using Part1.ExtensionsAI.Api.Lessons.L1_13_MiddlewarePipelines;
 using Part1.ExtensionsAI.Api.Shared;
 using ServiceDefaults;
 
@@ -26,6 +27,7 @@ builder.AddLesson106();
 builder.AddLesson110();
 builder.AddLesson111();
 builder.AddLesson112();
+builder.AddLesson113();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -43,5 +45,6 @@ app.MapLesson109();
 app.MapLesson110();
 app.MapLesson111();
 app.MapLesson112();
+app.MapLesson113();
 
 app.Run();
