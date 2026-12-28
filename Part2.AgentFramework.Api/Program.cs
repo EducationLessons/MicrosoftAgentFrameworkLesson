@@ -3,6 +3,7 @@ using Part2.AgentFramework.Api.Lessons.L2_02_FirstAgent;
 using Part2.AgentFramework.Api.Lessons.L2_03_Streaming;
 using Part2.AgentFramework.Api.Lessons.L2_04_ResponseAndMessageTypes;
 using Part2.AgentFramework.Api.Lessons.L2_05_StructuredOutput;
+using Part2.AgentFramework.Api.Lessons.L2_06_MultiModels;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -23,5 +24,6 @@ app.MapLesson202();
 app.MapLesson203();
 app.MapLesson204();
 app.MapLesson205();
+app.MapLesson206();
 
 app.Run();
