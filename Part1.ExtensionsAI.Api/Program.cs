@@ -3,6 +3,7 @@ using Part1.ExtensionsAI.Api.Lessons.L1_02_TokensContextTemperature;
 using Part1.ExtensionsAI.Api.Lessons.L1_03_DotNetAiStack;
 using Part1.ExtensionsAI.Api.Lessons.L1_04_GettingAResponse;
 using Part1.ExtensionsAI.Api.Lessons.L1_05_StreamingResponses;
+using Part1.ExtensionsAI.Api.Lessons.L1_06_ChatOptions;
 using Part1.ExtensionsAI.Api.Lessons.L1_07_SwitchingModelsAndProviders;
 using Part1.ExtensionsAI.Api.Lessons.L1_08_StructuredOutput;
 using Part1.ExtensionsAI.Api.Shared;
@@ -13,6 +14,7 @@ builder.AddServiceDefaults();
 builder.AddOpenRouterChatClient();
 
 builder.AddLesson104();
+builder.AddLesson106();
 
 var app = builder.Build();
 app.MapDefaultEndpoints();
@@ -22,6 +24,7 @@ app.MapLesson102();
 app.MapLesson103();
 app.MapLesson104();
 app.MapLesson105();
+app.MapLesson106();
 app.MapLesson107();
 app.MapLesson108();
 

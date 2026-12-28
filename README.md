@@ -26,6 +26,7 @@ Project `Part1.ExtensionsAI.Api`, http://localhost:5101
 | 1.3 | [L1_03_DotNetAiStack](Part1.ExtensionsAI.Api/Lessons/L1_03_DotNetAiStack) | `/1-03/...` | The .NET AI Stack: Where Extensions.AI and Agent Framework Fit |
 | 1.4 | [L1_04_GettingAResponse](Part1.ExtensionsAI.Api/Lessons/L1_04_GettingAResponse) | `/1-04/...` | IChatClient: GetResponseAsync (01 to 03); Text Completions and Chat Conversations with Microsoft.Extensions.AI (04, 05) |
 | 1.5 | [L1_05_StreamingResponses](Part1.ExtensionsAI.Api/Lessons/L1_05_StreamingResponses) | `/1-05/...` | IChatClient: GetStreamingResponseAsync |
+| 1.6 | [L1_06_ChatOptions](Part1.ExtensionsAI.Api/Lessons/L1_06_ChatOptions) | `/1-06/...` | IChatClient: ChatOptions |
 | 1.7 | [L1_07_SwitchingModelsAndProviders](Part1.ExtensionsAI.Api/Lessons/L1_07_SwitchingModelsAndProviders) | `/1-07/...` | Switching Models and Providers with IChatClient |
 | 1.8 | [L1_08_StructuredOutput](Part1.ExtensionsAI.Api/Lessons/L1_08_StructuredOutput) | `/1-08/...` | Getting Structured Output from a Chat Model; Streaming and Structured Output with Microsoft.Extensions.AI |
 
