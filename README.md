@@ -34,6 +34,7 @@ Project `Part1.ExtensionsAI.Api`, http://localhost:5101
 | 1.11 | [L1_11_FunctionDataErrors](Part1.ExtensionsAI.Api/Lessons/L1_11_FunctionDataErrors) | `/1-11/...` | Accessing Data in AI Functions (01 to 04); Handle Invalid Tool Input from AI Models (05 to 08) |
 | 1.12 | [L1_12_McpTools](Part1.ExtensionsAI.Api/Lessons/L1_12_McpTools) | `/1-12/...` | Calling Tools with MCP (Model Context Protocol) |
 | 1.13 | [L1_13_MiddlewarePipelines](Part1.ExtensionsAI.Api/Lessons/L1_13_MiddlewarePipelines) | `/1-13/...` | IChatClient: Functionality Pipelines (01, 02); IChatClient: Custom Middleware (03, 04); Middleware Pipelines with Microsoft.Extensions.AI (05, 06) |
+| 1.15 | [L1_15_ReducingChatHistory](Part1.ExtensionsAI.Api/Lessons/L1_15_ReducingChatHistory) | `/1-15/...` | Reducing Chat History with UseChatReducer |
 
 ### Part 2: Microsoft Agent Framework
 

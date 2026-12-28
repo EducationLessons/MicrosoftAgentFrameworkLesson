@@ -1,0 +1,44 @@
+@host = http://localhost:5101
+
+### 1. The full history: 14 messages. The model remembers what it promised
+GET {{host}}/1-15/full-history?question=What%20did%20you%20promise%20me%20about%20your%20suggestions%3F
+
+### 2. Drop old messages: fewer input tokens, but the promise is gone
+GET {{host}}/1-15/drop-old-messages?question=What%20did%20you%20promise%20me%20about%20your%20suggestions%3F
+
+### 2. Drop old messages: the model no longer knows that the child is afraid of spiders
+GET {{host}}/1-15/drop-old-messages?question=Would%20Charlotte%27s%20Web%20be%20a%20good%20next%20book%20for%20her%3F
+
+### 3. Summarize old messages. Send it a few times and compare the summaries in sentMessages
+GET {{host}}/1-15/summarize-old-messages?question=What%20did%20you%20promise%20me%20about%20your%20suggestions%3F
+
+### 4. Four turns with the full history
+POST {{host}}/1-15/several-turns
+Content-Type: application/json
+
+{
+  "summarize": false,
+  "questions": [
+    "Would Charlotte's Web be a good next book for her?",
+    "Which day is the reading hour?",
+    "What is my library card number?",
+    "Until when do you hold our book?"
+  ]
+}
+
+### 4. The same four turns with a summary. The trace also shows the calls that write the summaries
+POST {{host}}/1-15/several-turns
+Content-Type: application/json
+
+{
+  "summarize": true,
+  "questions": [
+    "Would Charlotte's Web be a good next book for her?",
+    "Which day is the reading hour?",
+    "What is my library card number?",
+    "Until when do you hold our book?"
+  ]
+}
+
+### Error case: no question, so 400 and no model call
+GET {{host}}/1-15/full-history
