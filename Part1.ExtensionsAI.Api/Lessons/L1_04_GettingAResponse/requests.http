@@ -1,0 +1,13 @@
+@host = http://localhost:5101
+
+### 1. Ask one question
+GET {{host}}/1-04/ask-one-question?question=My%20laptop%20cannot%20connect%20to%20the%20office%20Wi-Fi.%20What%20should%20I%20try%20first%3F
+
+### 2. The same question with a system message: a short help desk answer
+GET {{host}}/1-04/system-message?question=My%20laptop%20cannot%20connect%20to%20the%20office%20Wi-Fi.%20What%20should%20I%20try%20first%3F
+
+### 3. The answer with its token usage
+GET {{host}}/1-04/token-usage?question=My%20laptop%20cannot%20connect%20to%20the%20office%20Wi-Fi.%20What%20should%20I%20try%20first%3F
+
+### Error case: no question, so 400 and no model call
+GET {{host}}/1-04/ask-one-question

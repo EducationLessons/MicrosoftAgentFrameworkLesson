@@ -1,54 +1,32 @@
-## Branches
+# .NET AI course
 
-- RealLessons/1
-- agents/1-lessons-entry
-- agents/2-streaming-non-streaming
-- agents/3-response-types
-- agents/4-1-message-types-multimodel
-- agents/4-message-types
-- agents/6-opentelemetry
-- dab
-- efcore/vector
-- generative-ai/lesson-2
-- generative-ai/lesson-3
-- lessons/Structured-Output
-- lessons/background-service
-- lessons/converstation/context-provilder
-- lessons/converstation/local-session-state
-- lessons/converstation/session
-- lessons/extensions-ai/empeding-generator
-- lessons/extensions-ai/ichat-client
-- lessons/extensions-ai/local-fuction-calling
-- lessons/extensions-ai/text-to-image
-- lessons/extensions-ai/tokinezer
-- lessons/governance
-- lessons/message-types
-- lessons/middeware/overview
-- lessons/middleware/chat-level-middleware
-- lessons/middleware/result-override
-- lessons/middleware/shared-resource
-- lessons/multi-model
-- lessons/opentelemetry
-- lessons/tool/approval
-- lessons/tool/function-tool
-- lessons/tool/web-search
-- lessons/tools/hosted-mcp
-- lessons/workflow/Human-in-the-Loop-Workflows
-- lessons/workflow/WorkflowBuilder&Execution
-- lessons/workflow/agent
-- lessons/workflow/agent-handoff
-- lessons/workflow/edge
-- lessons/workflow/events
-- lessons/workflow/executers
-- lessons/workflow/overview
-- lessons/2-streaming-non-streaming
-- lessons/3-response-types
-- lessons-1-entry
-- master
-- mcp
-- middleware/agent-runscope
-- middleware/termination-guardrails
-- skill
-- tutorial/1/generative-ai
-- tutorial/2/concept
-- workflow/agent-durable
+The code of every lesson. Each part of the course is one API project, each lesson is one folder in it, and each subtopic
+is one short `.cs` file that you can read from top to bottom.
+
+## Show one lesson
+
+You need the .NET 11 SDK, the [Aspire CLI](https://aspire.dev) 17, and an [OpenRouter](https://openrouter.ai) API key in
+the `OPENROUTER_API_KEY` environment variable.
+
+1. Start the AppHost from the root folder with `aspire run`, or run the `AppHost` project in your IDE.
+2. Open the lesson's folder and its files `01_...`, `02_...` in order.
+3. Send the request with the same number in the lesson's `requests.http`.
+4. Open **Traces** in the Aspire dashboard to see the model call. The route starts with the lesson number.
+
+## Lessons
+
+### Part 1: Microsoft.Extensions.AI
+
+Project `Part1.ExtensionsAI.Api`, http://localhost:5101
+
+| Lesson | Folder | Routes | Articles |
+|---|---|---|---|
+| 1.4 | [L1_04_GettingAResponse](Part1.ExtensionsAI.Api/Lessons/L1_04_GettingAResponse) | `/1-04/...` | IChatClient: GetResponseAsync |
+
+### Part 2: Microsoft Agent Framework
+
+Project `Part2.AgentFramework.Api`, http://localhost:5201. No lessons yet.
+
+### Part 3: Publish
+
+Project `Part3.Publish.Api`, http://localhost:5301. No lessons yet.

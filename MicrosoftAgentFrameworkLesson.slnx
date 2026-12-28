@@ -1,3 +1,12 @@
 <Solution>
-  <Project Path="MicrosoftAgentFrameworkLesson.ConsoleApp/MicrosoftAgentFrameworkLesson.ConsoleApp.csproj" />
+  <Folder Name="/Solution Items/">
+    <File Path="aspire.config.json" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="AppHost/AppHost.csproj" />
+  <Project Path="Part1.ExtensionsAI.Api/Part1.ExtensionsAI.Api.csproj" />
+  <Project Path="Part2.AgentFramework.Api/Part2.AgentFramework.Api.csproj" />
+  <Project Path="Part3.Publish.Api/Part3.Publish.Api.csproj" />
+  <Project Path="ServiceDefaults/ServiceDefaults.csproj" />
 </Solution>
