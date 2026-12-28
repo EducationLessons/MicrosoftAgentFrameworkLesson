@@ -5,6 +5,7 @@ using Part2.AgentFramework.Api.Lessons.L2_04_ResponseAndMessageTypes;
 using Part2.AgentFramework.Api.Lessons.L2_05_StructuredOutput;
 using Part2.AgentFramework.Api.Lessons.L2_06_MultiModels;
 using Part2.AgentFramework.Api.Lessons.L2_07_DevUI;
+using Part2.AgentFramework.Api.Lessons.L2_08_FunctionTools;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -17,6 +18,7 @@ builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadReq
 builder.Services.AddProblemDetails();
 
 builder.AddLesson207();
+builder.AddLesson208();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -29,5 +31,6 @@ app.MapLesson204();
 app.MapLesson205();
 app.MapLesson206();
 app.MapLesson207();
+app.MapLesson208();
 
 app.Run();

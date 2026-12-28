@@ -1,0 +1,13 @@
+@host = http://localhost:5201
+
+### 1. The agent's own tool in both runs, the Wi-Fi tool only in the first one
+GET {{host}}/2-08/agent-or-run-tools?question=On%20which%20floor%20is%20the%20Forest%20room%2C%20and%20what%20is%20the%20guest%20Wi-Fi%20code%3F
+
+### 2. Tools from a class that gets its data through dependency injection
+GET {{host}}/2-08/tools-from-a-class?question=Which%20rooms%20are%20free%20at%2010%3A00%20for%206%20people%3F
+
+### 3. Two agents with the same tools: the instructions change which tools they use
+GET {{host}}/2-08/choose-tools?question=Find%20me%20a%20room%20for%206%20people%20at%2014%3A00.
+
+### Error case: no question, so 400 and no model call
+GET {{host}}/2-08/agent-or-run-tools
