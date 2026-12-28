@@ -16,6 +16,7 @@ using Part1.ExtensionsAI.Api.Lessons.L1_15_ReducingChatHistory;
 using Part1.ExtensionsAI.Api.Lessons.L1_16_EmbeddingsSemanticSearch;
 using Part1.ExtensionsAI.Api.Lessons.L1_17_VectorDatabases;
 using Part1.ExtensionsAI.Api.Lessons.L1_19_DocumentExtraction;
+using Part1.ExtensionsAI.Api.Lessons.L1_21_RagApplication;
 using Part1.ExtensionsAI.Api.Lessons.L1_22_EvaluatingResponses;
 using Part1.ExtensionsAI.Api.Lessons.L1_23_DecisionModels;
 using Part1.ExtensionsAI.Api.Shared;
@@ -41,6 +42,7 @@ builder.AddLesson115();
 builder.AddLesson116();
 builder.AddLesson117();
 builder.AddLesson119();
+builder.AddLesson121();
 builder.AddLesson122();
 builder.AddLesson123();
 
@@ -66,6 +68,7 @@ app.MapLesson115();
 app.MapLesson116();
 app.MapLesson117();
 app.MapLesson119();
+app.MapLesson121();
 app.MapLesson122();
 app.MapLesson123();
 
