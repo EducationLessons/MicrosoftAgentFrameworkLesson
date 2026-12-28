@@ -1,0 +1,5 @@
+[*.cs]
+# This lesson uses the experimental document extraction packages on purpose. Their API can still change.
+dotnet_diagnostic.MEDE0001.severity = none
+dotnet_diagnostic.EXTEXP0019.severity = none
+dotnet_diagnostic.CTDE0001.severity = none

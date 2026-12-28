@@ -1,0 +1,37 @@
+@host = http://localhost:5101
+
+### 1. Read the text of a PDF: fast and free, but the table becomes plain lines
+POST {{host}}/1-19/read-pdf-text
+Content-Type: application/pdf
+
+< ./guide.pdf
+
+### 2. Headings and paragraphs of the same PDF: "tables" is still 0
+POST {{host}}/1-19/pdf-structure
+Content-Type: application/pdf
+
+< ./guide.pdf
+
+### 3a. Read a scan with a vision model
+POST {{host}}/1-19/read-a-scan
+Content-Type: application/pdf
+
+< ./guide-scan.pdf
+
+### 3b. The same scan at half the size: compare the row "Replace door seal" with guide.png
+POST {{host}}/1-19/read-a-scan
+Content-Type: image/png
+
+< ./guide-scan-small.png
+
+### 4. The table of the scan, cell by cell
+POST {{host}}/1-19/scan-structure
+Content-Type: application/pdf
+
+< ./guide-scan.pdf
+
+### Error case: a scan has no text to read, so 422
+POST {{host}}/1-19/read-pdf-text
+Content-Type: application/pdf
+
+< ./guide-scan.pdf

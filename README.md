@@ -37,6 +37,7 @@ Project `Part1.ExtensionsAI.Api`, http://localhost:5101
 | 1.14 | [L1_14_CachingResponses](Part1.ExtensionsAI.Api/Lessons/L1_14_CachingResponses) | `/1-14/...` | IChatClient: Cache Responses. Needs Docker: start the `cache` resource (Redis) in the dashboard first |
 | 1.15 | [L1_15_ReducingChatHistory](Part1.ExtensionsAI.Api/Lessons/L1_15_ReducingChatHistory) | `/1-15/...` | Reducing Chat History with UseChatReducer |
 | 1.16 | [L1_16_EmbeddingsSemanticSearch](Part1.ExtensionsAI.Api/Lessons/L1_16_EmbeddingsSemanticSearch) | `/1-16/...` | IEmbeddingGenerator: Basic Embedding Generation (01, 02); IEmbeddingGenerator: Semantic Similarity Search (03); IEmbeddingGenerator: Caching Pipeline (04); IEmbeddingGenerator: Custom Middleware (05); Embeddings and Semantic Search with Microsoft.Extensions.AI (06 to 08) |
+| 1.19 | [L1_19_DocumentExtraction](Part1.ExtensionsAI.Api/Lessons/L1_19_DocumentExtraction) | `/1-19/...` | Extracting Content from PDFs and Scans |
 
 ### Part 2: Microsoft Agent Framework
 
