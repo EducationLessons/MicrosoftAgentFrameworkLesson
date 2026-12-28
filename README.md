@@ -49,6 +49,10 @@ Project `Part2.AgentFramework.Api`, http://localhost:5201
 |---|---|---|---|
 | 2.1 | [L2_01_WhatAgentsAre](Part2.AgentFramework.Api/Lessons/L2_01_WhatAgentsAre) | `/2-01/...` | What Are AI Agents? Reasoning, Tools, and Context |
 | 2.2 | [L2_02_FirstAgent](Part2.AgentFramework.Api/Lessons/L2_02_FirstAgent) | `/2-02/...` | A Guide to OpenAI and Microsoft Agent Framework in .NET |
+| 2.3 | [L2_03_Streaming](Part2.AgentFramework.Api/Lessons/L2_03_Streaming) | `/2-03/...` | Streaming vs. Non-Streaming with Microsoft Agent Framework in .NET |
+| 2.4 | [L2_04_ResponseAndMessageTypes](Part2.AgentFramework.Api/Lessons/L2_04_ResponseAndMessageTypes) | `/2-04/...` | Response Types in the Microsoft Agent Framework (01 to 03); Message Types in the Microsoft Agent Framework (04 to 06) |
+| 2.5 | [L2_05_StructuredOutput](Part2.AgentFramework.Api/Lessons/L2_05_StructuredOutput) | `/2-05/...` | Producing Structured Output with Agents |
+| 2.6 | [L2_06_MultiModels](Part2.AgentFramework.Api/Lessons/L2_06_MultiModels) | `/2-06/...` | MultiModels with Agents |
 
 ### Part 3: Publish
 
