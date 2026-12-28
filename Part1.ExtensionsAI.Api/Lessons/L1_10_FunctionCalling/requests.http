@@ -33,8 +33,38 @@ GET {{host}}/1-10/tool-choice?mode=none&question=How%20many%20leave%20days%20doe
 ### 6. The question that needs two rounds, with a client that allows one
 GET {{host}}/1-10/loop-limit?question=How%20many%20leave%20days%20does%20Laura%20Perez%20have%20left%2C%20and%20what%20is%20the%20next%20pay%20date%3F
 
+### 7. A stream with a tool: the text stops while the tool runs
+GET {{host}}/1-10/stream-with-tools?question=Which%20classes%20do%20you%20have%20on%20Saturday%3F
+
+### 8. A chat with a tool. First question: the model needs the tool
+POST {{host}}/1-10/gym-chats/demo/messages
+Content-Type: application/json
+
+{ "text": "Which classes do you have on Saturday?" }
+
+### 8. Second question: the answer is already in the history
+POST {{host}}/1-10/gym-chats/demo/messages
+Content-Type: application/json
+
+{ "text": "Which one starts first?" }
+
+### 8. Third question: the model needs the tool again
+POST {{host}}/1-10/gym-chats/demo/messages
+Content-Type: application/json
+
+{ "text": "And on Sunday?" }
+
+### 9. Everything the chat has kept
+GET {{host}}/1-10/gym-chats/demo/messages
+
 ### Error case: no question, so 400 and no model call
 GET {{host}}/1-10/one-tool
 
 ### Error case: an unknown mode, so 400 and no model call
 GET {{host}}/1-10/tool-choice?mode=always&question=Hello
+
+### Error case: an empty message, so 400 and no model call
+POST {{host}}/1-10/gym-chats/demo/messages
+Content-Type: application/json
+
+{ "text": "" }

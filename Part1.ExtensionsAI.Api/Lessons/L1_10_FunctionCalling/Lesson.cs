@@ -24,5 +24,8 @@ public static class Lesson
         SeveralTools.Map(lesson);
         ToolChoice.Map(lesson);
         LoopLimit.Map(lesson);
+        StreamWithTools.Map(lesson);
+        ChatWithTools.Map(lesson);
+        ReadTheHistory.Map(lesson);
     }
 }

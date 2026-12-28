@@ -30,7 +30,7 @@ Project `Part1.ExtensionsAI.Api`, http://localhost:5101
 | 1.7 | [L1_07_SwitchingModelsAndProviders](Part1.ExtensionsAI.Api/Lessons/L1_07_SwitchingModelsAndProviders) | `/1-07/...` | Switching Models and Providers with IChatClient |
 | 1.8 | [L1_08_StructuredOutput](Part1.ExtensionsAI.Api/Lessons/L1_08_StructuredOutput) | `/1-08/...` | Getting Structured Output from a Chat Model; Streaming and Structured Output with Microsoft.Extensions.AI |
 | 1.9 | [L1_09_VisionAndDocuments](Part1.ExtensionsAI.Api/Lessons/L1_09_VisionAndDocuments) | `/1-09/...` | Vision and Document Understanding |
-| 1.10 | [L1_10_FunctionCalling](Part1.ExtensionsAI.Api/Lessons/L1_10_FunctionCalling) | `/1-10/...` | IChatClient: Tool Calling (01 to 03); Function Calling with Microsoft.Extensions.AI (04 to 06) |
+| 1.10 | [L1_10_FunctionCalling](Part1.ExtensionsAI.Api/Lessons/L1_10_FunctionCalling) | `/1-10/...` | IChatClient: Tool Calling (01 to 03); Function Calling with Microsoft.Extensions.AI, lesson 192 (04 to 06) and lesson 222 (07 to 09) |
 | 1.11 | [L1_11_FunctionDataErrors](Part1.ExtensionsAI.Api/Lessons/L1_11_FunctionDataErrors) | `/1-11/...` | Accessing Data in AI Functions (01 to 04); Handle Invalid Tool Input from AI Models (05 to 08) |
 | 1.12 | [L1_12_McpTools](Part1.ExtensionsAI.Api/Lessons/L1_12_McpTools) | `/1-12/...` | Calling Tools with MCP (Model Context Protocol) |
 | 1.13 | [L1_13_MiddlewarePipelines](Part1.ExtensionsAI.Api/Lessons/L1_13_MiddlewarePipelines) | `/1-13/...` | IChatClient: Functionality Pipelines (01, 02); IChatClient: Custom Middleware (03, 04); Middleware Pipelines with Microsoft.Extensions.AI (05, 06) |
