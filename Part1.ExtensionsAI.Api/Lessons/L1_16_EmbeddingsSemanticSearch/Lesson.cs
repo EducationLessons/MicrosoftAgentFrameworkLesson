@@ -23,5 +23,6 @@ public static class Lesson
         IndexArticles.Map(lesson);
         SearchArticles.Map(lesson);
         CompareWithExactText.Map(lesson);
+        SimilarityTable.Map(lesson);
     }
 }

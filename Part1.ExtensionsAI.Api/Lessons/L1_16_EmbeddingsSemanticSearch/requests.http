@@ -42,5 +42,11 @@ GET {{host}}/1-16/compare-with-exact-text?query=E-4012
 ### 8. A question in other words: only the search by meaning finds the article
 GET {{host}}/1-16/compare-with-exact-text?query=let%20my%20teammate%20see%20my%20meetings
 
+### 9. A table of similarities: which texts belong together? Change the texts and try again
+GET {{host}}/1-16/similarity-table?text=The%20bank%20raised%20its%20interest%20rates.&text=The%20lender%20made%20loans%20more%20expensive.&text=We%20sat%20on%20the%20bank%20of%20the%20river.&text=They%20had%20a%20picnic%20beside%20the%20water.&text=The%20bank%20did%20not%20raise%20its%20interest%20rates.
+
 ### Error case: no text, so 400 and no model call
 GET {{host}}/1-16/create-embedding
+
+### Error case: a table needs two texts, so 400 and no model call
+GET {{host}}/1-16/similarity-table?text=Alone
