@@ -7,6 +7,7 @@ using Part1.ExtensionsAI.Api.Lessons.L1_06_ChatOptions;
 using Part1.ExtensionsAI.Api.Lessons.L1_07_SwitchingModelsAndProviders;
 using Part1.ExtensionsAI.Api.Lessons.L1_08_StructuredOutput;
 using Part1.ExtensionsAI.Api.Lessons.L1_09_VisionAndDocuments;
+using Part1.ExtensionsAI.Api.Lessons.L1_12_McpTools;
 using Part1.ExtensionsAI.Api.Shared;
 using ServiceDefaults;
 
@@ -16,6 +17,7 @@ builder.AddOpenRouterChatClient();
 
 builder.AddLesson104();
 builder.AddLesson106();
+builder.AddLesson112();
 
 var app = builder.Build();
 app.MapDefaultEndpoints();
@@ -29,5 +31,6 @@ app.MapLesson106();
 app.MapLesson107();
 app.MapLesson108();
 app.MapLesson109();
+app.MapLesson112();
 
 app.Run();

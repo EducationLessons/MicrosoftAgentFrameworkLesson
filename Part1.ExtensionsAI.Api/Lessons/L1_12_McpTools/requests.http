@@ -1,0 +1,19 @@
+@host = http://localhost:5101
+
+### 1. The tools that the Microsoft Learn MCP server offers. No model call
+GET {{host}}/1-12/list-tools
+
+### 2. A question with all tools: the model chooses which ones to call
+GET {{host}}/1-12/ask-with-tools?question=Until%20when%20does%20Microsoft%20support%20.NET%2011%3F%20Answer%20in%20one%20sentence%20with%20the%20link%20to%20the%20source.
+
+### 2. This question is about one whole page, so the model needs the fetch tool
+GET {{host}}/1-12/ask-with-tools?question=List%20all%20section%20headings%20of%20the%20page%20https%3A%2F%2Flearn.microsoft.com%2Fdotnet%2Fcore%2Fwhats-new%2Fdotnet-11%2Foverview%20in%20their%20order.
+
+### 3. The same question with only the search tool: the answer can miss headings
+GET {{host}}/1-12/allowed-tools?question=List%20all%20section%20headings%20of%20the%20page%20https%3A%2F%2Flearn.microsoft.com%2Fdotnet%2Fcore%2Fwhats-new%2Fdotnet-11%2Foverview%20in%20their%20order.
+
+### 4. The server is not reachable, so 503
+GET {{host}}/1-12/server-not-reachable
+
+### Error case: no question, so 400, no connection and no model call
+GET {{host}}/1-12/ask-with-tools
