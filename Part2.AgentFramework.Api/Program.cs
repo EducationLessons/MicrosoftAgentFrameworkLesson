@@ -1,6 +1,7 @@
 using Part2.AgentFramework.Api.Lessons.L2_01_WhatAgentsAre;
 using Part2.AgentFramework.Api.Lessons.L2_02_FirstAgent;
 using Part2.AgentFramework.Api.Lessons.L2_03_Streaming;
+using Part2.AgentFramework.Api.Lessons.L2_05_StructuredOutput;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -19,5 +20,6 @@ app.MapDefaultEndpoints();
 app.MapLesson201();
 app.MapLesson202();
 app.MapLesson203();
+app.MapLesson205();
 
 app.Run();
