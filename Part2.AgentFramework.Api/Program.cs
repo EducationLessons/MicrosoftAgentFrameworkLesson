@@ -1,3 +1,4 @@
+using Part2.AgentFramework.Api.Lessons.L2_02_FirstAgent;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -12,5 +13,7 @@ builder.Services.AddProblemDetails();
 var app = builder.Build();
 app.UseStatusCodePages();
 app.MapDefaultEndpoints();
+
+app.MapLesson202();
 
 app.Run();

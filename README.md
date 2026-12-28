@@ -39,7 +39,11 @@ Project `Part1.ExtensionsAI.Api`, http://localhost:5101
 
 ### Part 2: Microsoft Agent Framework
 
-Project `Part2.AgentFramework.Api`, http://localhost:5201. No lessons yet.
+Project `Part2.AgentFramework.Api`, http://localhost:5201
+
+| Lesson | Folder | Routes | Articles (and their files) |
+|---|---|---|---|
+| 2.2 | [L2_02_FirstAgent](Part2.AgentFramework.Api/Lessons/L2_02_FirstAgent) | `/2-02/...` | A Guide to OpenAI and Microsoft Agent Framework in .NET |
 
 ### Part 3: Publish
 
