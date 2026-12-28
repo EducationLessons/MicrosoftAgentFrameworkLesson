@@ -1,0 +1,13 @@
+@host = http://localhost:5201
+
+### 1. The same question to a plain chat client and to an agent with one tool
+GET {{host}}/2-01/same-question?question=I%20want%20to%20start%20task%2012.%20Which%20task%20can%20I%20work%20on%20right%20now%3F
+
+### 1. A question that needs no tool: the agent decides to answer directly
+GET {{host}}/2-01/same-question?question=What%20is%20a%20task%20board%3F
+
+### 2. The first question again, solved with normal code
+GET {{host}}/2-01/normal-code?taskId=12
+
+### Error case: no question, so 400 and no model call
+GET {{host}}/2-01/same-question
