@@ -1,0 +1,19 @@
+@host = http://localhost:5101
+
+### 1. The model comes from the configuration (OpenRouter:Model)
+GET {{host}}/1-07/model-from-configuration?question=What%20is%20a%20DNS%20server%3F%20Answer%20in%20one%20sentence.
+
+### 2. The caller chooses the model: Anthropic
+GET {{host}}/1-07/model-per-request?model=anthropic/claude-haiku-5.5&question=What%20is%20a%20DNS%20server%3F%20Answer%20in%20one%20sentence.
+
+### 2. The same endpoint with a model from Google
+GET {{host}}/1-07/model-per-request?model=google/gemini-3.1-flash-lite&question=What%20is%20a%20DNS%20server%3F%20Answer%20in%20one%20sentence.
+
+### 3. The same question to four vendors
+GET {{host}}/1-07/compare-models?question=What%20is%20a%20DNS%20server%3F%20Answer%20in%20one%20sentence.
+
+### 4. The first model fails, the second one answers
+GET {{host}}/1-07/fallback-model?question=What%20is%20a%20DNS%20server%3F%20Answer%20in%20one%20sentence.
+
+### Error case: a model that is not on the list, so 400 and no model call
+GET {{host}}/1-07/model-per-request?model=openai/gpt-6-sol&question=What%20is%20a%20DNS%20server%3F%20Answer%20in%20one%20sentence.

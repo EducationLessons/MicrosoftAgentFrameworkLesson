@@ -1,4 +1,5 @@
 using Part1.ExtensionsAI.Api.Lessons.L1_04_GettingAResponse;
+using Part1.ExtensionsAI.Api.Lessons.L1_07_SwitchingModelsAndProviders;
 using Part1.ExtensionsAI.Api.Shared;
 using ServiceDefaults;
 
@@ -10,5 +11,6 @@ var app = builder.Build();
 app.MapDefaultEndpoints();
 
 app.MapLesson104();
+app.MapLesson107();
 
 app.Run();
