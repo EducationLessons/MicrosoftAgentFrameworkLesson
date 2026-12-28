@@ -1,0 +1,37 @@
+@host = http://localhost:5201
+
+### 1. The answer and the details of the run
+GET {{host}}/2-04/response-details?question=What%20is%20the%20capital%20of%20the%20Netherlands%3F
+
+### 2a. A small limit: the answer is cut off, without an error
+GET {{host}}/2-04/finish-reason?maxTokens=120&question=Why%20is%20the%20sky%20blue%3F
+
+### 2b. Enough room: the finish reason is "stop"
+GET {{host}}/2-04/finish-reason?maxTokens=2000&question=Why%20is%20the%20sky%20blue%3F
+
+### 3. Every message of a run that uses a tool
+GET {{host}}/2-04/response-messages?question=Is%20the%20shop%20open%20on%20Sunday%3F
+
+### 4. Messages with roles: the agent knows about the trip and the children
+GET {{host}}/2-04/message-roles?question=Which%20museum%20would%20suit%20us%3F
+
+### 5. Send an image as bytes
+POST {{host}}/2-04/send-a-file?question=What%20text%20is%20in%20the%20image%2C%20and%20what%20color%20is%20the%20background%3F
+Content-Type: image/png
+
+< ./dotnet-logo.png
+
+### 6. Send only the address of the same image
+GET {{host}}/2-04/send-an-address?question=What%20text%20is%20in%20the%20image%2C%20and%20what%20color%20is%20the%20background%3F&address=https%3A%2F%2Fraw.githubusercontent.com%2Fdotnet%2Fbrand%2Fmain%2Flogo%2Fdotnet-logo.png
+
+### Error case: no question, so 400 and no model call
+GET {{host}}/2-04/response-details
+
+### Error case: a file type that is not supported, so 415 and no model call
+POST {{host}}/2-04/send-a-file?question=What%20is%20this%3F
+Content-Type: text/plain
+
+Hello
+
+### Error case: the address is not an image, so 400 and no model call
+GET {{host}}/2-04/send-an-address?question=What%20is%20this%3F&address=https%3A%2F%2Fexample.com%2Freport.pdf
