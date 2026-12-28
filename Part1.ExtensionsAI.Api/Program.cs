@@ -16,12 +16,17 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.AddOpenRouterChatClient();
 
+// A missing parameter returns a clean JSON 400 instead of an exception page.
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
+builder.Services.AddProblemDetails();
+
 builder.AddLesson104();
 builder.AddLesson106();
 builder.AddLesson110();
 builder.AddLesson112();
 
 var app = builder.Build();
+app.UseStatusCodePages();
 app.MapDefaultEndpoints();
 
 app.MapLesson101();
