@@ -30,6 +30,7 @@ Project `Part1.ExtensionsAI.Api`, http://localhost:5101
 | 1.7 | [L1_07_SwitchingModelsAndProviders](Part1.ExtensionsAI.Api/Lessons/L1_07_SwitchingModelsAndProviders) | `/1-07/...` | Switching Models and Providers with IChatClient |
 | 1.8 | [L1_08_StructuredOutput](Part1.ExtensionsAI.Api/Lessons/L1_08_StructuredOutput) | `/1-08/...` | Getting Structured Output from a Chat Model; Streaming and Structured Output with Microsoft.Extensions.AI |
 | 1.9 | [L1_09_VisionAndDocuments](Part1.ExtensionsAI.Api/Lessons/L1_09_VisionAndDocuments) | `/1-09/...` | Vision and Document Understanding |
+| 1.10 | [L1_10_FunctionCalling](Part1.ExtensionsAI.Api/Lessons/L1_10_FunctionCalling) | `/1-10/...` | IChatClient: Tool Calling (01 to 03); Function Calling with Microsoft.Extensions.AI (04 to 06) |
 | 1.12 | [L1_12_McpTools](Part1.ExtensionsAI.Api/Lessons/L1_12_McpTools) | `/1-12/...` | Calling Tools with MCP (Model Context Protocol) |
 
 ### Part 2: Microsoft Agent Framework
