@@ -6,6 +6,7 @@ using Part2.AgentFramework.Api.Lessons.L2_05_StructuredOutput;
 using Part2.AgentFramework.Api.Lessons.L2_06_MultiModels;
 using Part2.AgentFramework.Api.Lessons.L2_07_DevUI;
 using Part2.AgentFramework.Api.Lessons.L2_08_FunctionTools;
+using Part2.AgentFramework.Api.Lessons.L2_09_ToolApproval;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -32,5 +33,6 @@ app.MapLesson205();
 app.MapLesson206();
 app.MapLesson207();
 app.MapLesson208();
+app.MapLesson209();
 
 app.Run();

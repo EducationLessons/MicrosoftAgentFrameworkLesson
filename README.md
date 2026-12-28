@@ -55,6 +55,7 @@ Project `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.6 | [L2_06_MultiModels](Part2.AgentFramework.Api/Lessons/L2_06_MultiModels) | `/2-06/...` | MultiModels with Agents |
 | 2.7 | [L2_07_DevUI](Part2.AgentFramework.Api/Lessons/L2_07_DevUI) | `/2-07/...` and `/devui` | Testing Agents with DevUI in Microsoft Agent Framework. DevUI is at `/devui` and lists every agent registered in the container |
 | 2.8 | [L2_08_FunctionTools](Part2.AgentFramework.Api/Lessons/L2_08_FunctionTools) | `/2-08/...` | Function Tools with Microsoft Agent Framework |
+| 2.9 | [L2_09_ToolApproval](Part2.AgentFramework.Api/Lessons/L2_09_ToolApproval) | `/2-09/...` | Human-in-the-Loop Tool Approvals |
 
 ### Part 3: Publish
 
