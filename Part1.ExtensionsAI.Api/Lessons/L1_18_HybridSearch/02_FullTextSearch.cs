@@ -1,0 +1,28 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace Part1.ExtensionsAI.Api.Lessons.L1_18_HybridSearch;
+
+public static class FullTextSearch
+{
+    public static void Map(RouteGroupBuilder lesson)
+    {
+        lesson.MapGet("/full-text-search", SearchAsync);
+    }
+
+    private static async Task<List<FullTextHit>> SearchAsync(string question, SupportContext support, CancellationToken cancellationToken)
+    {
+        return await FindAsync(support, question, top: 2, cancellationToken);
+    }
+
+    public static async Task<List<FullTextHit>> FindAsync(SupportContext support, string question, int top, CancellationToken cancellationToken)
+    {
+        // FreeTextTable returns the key and the rank of each article that has a word from the question.
+        return await support.Articles.FreeTextTable<Article, int>(question, topN: top)
+            .Join(support.Articles, match => match.Key, article => article.Id, (match, article) => new { article.Id, article.Title, match.Rank })
+            .OrderByDescending(hit => hit.Rank)
+            .Select(hit => new FullTextHit(hit.Id, hit.Title, hit.Rank))
+            .ToListAsync(cancellationToken);
+    }
+}
+
+public record FullTextHit(int Id, string Title, int Rank);

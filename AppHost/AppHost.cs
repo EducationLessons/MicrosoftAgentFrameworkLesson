@@ -16,11 +16,18 @@ var sqlServer = builder.AddSqlServer("sql-server")
     .WithExplicitStart();
 var library = sqlServer.AddDatabase("library");
 
+// Lesson 1.18 only. The official image has no full-text search, so Aspire builds an image that has it.
+var support = builder.AddSqlServer("sql-server-full-text")
+    .WithDockerfile("../Part1.ExtensionsAI.Api/Lessons/L1_18_HybridSearch/SqlServer")
+    .WithExplicitStart()
+    .AddDatabase("support");
+
 builder.AddDotnetProject("part1-extensions-ai", "../Part1.ExtensionsAI.Api/Part1.ExtensionsAI.Api.csproj")
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
     .WithReference(cache)
     .WithReference(qdrant)
     .WithReference(library)
+    .WithReference(support)
     .WithHttpHealthCheck("/health");
 
 builder.AddDotnetProject("part2-agent-framework", "../Part2.AgentFramework.Api/Part2.AgentFramework.Api.csproj")

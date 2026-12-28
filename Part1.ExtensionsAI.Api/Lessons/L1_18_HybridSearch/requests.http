@@ -1,0 +1,22 @@
+@host = http://localhost:5101
+
+# Before you start: start Docker, then start the resource "sql-server-full-text" in the Aspire dashboard.
+# The first start builds an image and downloads about 700 MB, so do it before you need it.
+
+### 1. Save eight help articles for a coffee machine. The next requests need them
+POST {{host}}/1-18/save-articles
+
+### 2. Full-text search: it finds the error code, but not the article about the temperature
+GET {{host}}/1-18/full-text-search?question=E47%20and%20my%20espresso%20is%20lukewarm
+
+### 2. Without a shared word, full-text search finds nothing
+GET {{host}}/1-18/full-text-search?question=My%20espresso%20is%20lukewarm
+
+### 3. Vector search: it finds the article about the temperature, but also the wrong error code
+GET {{host}}/1-18/vector-search?question=E47%20and%20my%20espresso%20is%20lukewarm
+
+### 4. Hybrid search: both right articles
+GET {{host}}/1-18/hybrid-search?question=E47%20and%20my%20espresso%20is%20lukewarm
+
+### Error case: no question, so 400 and no model call
+GET {{host}}/1-18/hybrid-search
