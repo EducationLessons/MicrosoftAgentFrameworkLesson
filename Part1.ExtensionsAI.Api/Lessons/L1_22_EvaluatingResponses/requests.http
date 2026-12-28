@@ -1,0 +1,25 @@
+@host = http://localhost:5101
+
+### 1. A good answer passes the check
+GET {{host}}/1-22/check-without-model?answer=You%20can%20send%20the%20jacket%20back%20within%2030%20days%20of%20delivery.%20It%20is%20free.
+
+### 1. A correct answer in other words fails
+GET {{host}}/1-22/check-without-model?answer=You%20can%20send%20the%20jacket%20back%20within%20thirty%20days%20of%20delivery.%20It%20is%20free.
+
+### 1. A wrong answer that contains the text passes
+GET {{host}}/1-22/check-without-model?answer=The%20return%20costs%209.99%20euros,%20and%20you%20wait%2030%20days%20for%20the%20refund.
+
+### 2. The judge scores a correct answer in other words
+GET {{host}}/1-22/judge-score?answer=You%20can%20send%20the%20jacket%20back%20within%20thirty%20days%20of%20delivery.%20It%20is%20free,%20and%20your%20refund%20arrives%20within%20five%20working%20days.
+
+### 2. The judge scores an answer with three wrong facts
+GET {{host}}/1-22/judge-score?answer=You%20have%2060%20days%20from%20delivery%20to%20return%20it.%20The%20return%20costs%209.99%20euros,%20and%20the%20refund%20takes%20up%20to%2020%20working%20days.
+
+### 3. The same answer, ten times to the same judge. One fact is wrong: 60 days
+GET {{host}}/1-22/repeat-the-judge?answer=You%20have%2060%20days%20from%20delivery%20to%20return%20it.%20The%20return%20is%20free,%20and%20the%20refund%20takes%20up%20to%205%20working%20days.
+
+### 4. Two prompts, three questions each
+GET {{host}}/1-22/compare-prompts
+
+### Error case: an empty answer, so 400 and no model call
+GET {{host}}/1-22/judge-score?answer=
