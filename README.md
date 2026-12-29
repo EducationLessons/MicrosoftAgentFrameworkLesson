@@ -44,7 +44,7 @@ Proje: `Part1.ExtensionsAI.Api`, http://localhost:5101
 | 1.19 | [L1_19_DocumentIngestion](Part1.ExtensionsAI.Api/Lessons/L1_19_DocumentIngestion) | `/1-19/...` | Document Ingestion and Chunking with Microsoft.Extensions.DataIngestion. 04 ve 05 numaralı dosyalar Docker gerektirir: önce dashboard'dan `qdrant` kaynağını başlatın. Klasörler: `Splitting` (01-03), `Ingestion` (04, 05) |
 | 1.20 | [L1_20_RagApplication](Part1.ExtensionsAI.Api/Lessons/L1_20_RagApplication) | `/1-20/...` | Retrieval-Augmented Generation (RAG). Docker gerektirir: önce dashboard'dan `qdrant` kaynağını başlatın |
 | 1.21 | [L1_21_EvaluatingResponses](Part1.ExtensionsAI.Api/Lessons/L1_21_EvaluatingResponses) | `/1-21/...` | Evaluating AI Responses with Microsoft.Extensions.AI.Evaluation. Klasörler: `WithoutModel` (01), `WithJudge` (02-04) |
-| 1.22 | [L1_22_DecisionModels](Part1.ExtensionsAI.Api/Lessons/L1_22_DecisionModels) | `/1-22/...` | IDecisionClient in .NET: Probability-Scored Ticket Triage You Can Unit Test. Testler [L1_22_DecisionModels.Tests](L1_22_DecisionModels.Tests) içinde: `dotnet test L1_22_DecisionModels.Tests` |
+| 1.22 | [L1_22_DecisionModels](Part1.ExtensionsAI.Api/Lessons/L1_22_DecisionModels) | `/1-22/...` | IDecisionClient in .NET: Probability-Scored Ticket Triage You Can Unit Test |
 | 1.23 | [L1_23_McpTools](Part1.ExtensionsAI.Api/Lessons/L1_23_McpTools) | `/1-23/...` | Calling Tools with MCP (Model Context Protocol) |
 
 ### Bölüm 2: Microsoft Agent Framework

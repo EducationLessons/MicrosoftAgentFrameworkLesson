@@ -16,7 +16,7 @@ resharper_comment_typo_highlighting = none
 resharper_string_literal_typo_highlighting = none
 
 # L1_04_GettingAResponse gibi alt çizgili ders adları, proje sahibinin tercihidir.
-[{**/Lessons,L1_22_DecisionModels.Tests}/**.cs]
+[**/Lessons/**.cs]
 dotnet_diagnostic.CA1707.severity = none
 
 [**/Lessons/**.cs]
