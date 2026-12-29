@@ -1,0 +1,31 @@
+@host = http://localhost:5101
+
+### 1. İyi bir cevap kontrolden geçer
+GET {{host}}/1-21/check-without-model
+    ?answer=Ceketi teslimattan sonraki 30 gün içinde geri gönderebilirsiniz. Ücretsizdir.
+
+### 1. Başka kelimelerle yazılmış doğru bir cevap kalır
+GET {{host}}/1-21/check-without-model
+    ?answer=Ceketi teslimattan sonraki otuz gün içinde geri gönderebilirsiniz. Ücretsizdir.
+
+### 1. Aranan metni içeren yanlış bir cevap geçer
+GET {{host}}/1-21/check-without-model
+    ?answer=İade ücreti 9,99 eurodur ve para iadesi için 30 gün beklersiniz.
+
+### 2. Hakem, başka kelimelerle yazılmış doğru bir cevabı puanlar
+GET {{host}}/1-21/judge-score
+    ?answer=Ceketi teslimattan sonraki otuz gün içinde geri gönderebilirsiniz. Ücretsizdir ve para iadeniz beş iş günü içinde yapılır.
+
+### 2. Hakem, üç yanlış bilgi içeren bir cevabı puanlar
+GET {{host}}/1-21/judge-score
+    ?answer=İade için teslimattan itibaren 60 gününüz var. İade ücreti 9,99 eurodur ve para iadesi en fazla 20 iş günü sürer.
+
+### 3. Aynı cevap, aynı hakeme on kez. Bilgilerden biri yanlış: 60 gün
+GET {{host}}/1-21/repeat-the-judge
+    ?answer=İade için teslimattan itibaren 60 gününüz var. İade ücretsizdir ve para iadesi en fazla 5 iş günü sürer.
+
+### 4. İki prompt, her biri için üç soru
+GET {{host}}/1-21/compare-prompts
+
+### Hata durumu: boş cevap, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/1-21/judge-score?answer=

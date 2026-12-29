@@ -16,7 +16,7 @@ resharper_comment_typo_highlighting = none
 resharper_string_literal_typo_highlighting = none
 
 # L1_04_GettingAResponse gibi alt çizgili ders adları, proje sahibinin tercihidir.
-[{**/Lessons,L1_23_DecisionModels.Tests}/**.cs]
+[{**/Lessons,L1_22_DecisionModels.Tests}/**.cs]
 dotnet_diagnostic.CA1707.severity = none
 
 [**/Lessons/**.cs]
@@ -33,9 +33,9 @@ resharper_property_can_be_made_init_only_global_highlighting = none
 resharper_auto_property_can_be_made_get_only_global_highlighting = none
 
 # Bu enum değerlerini model seçer. Kod bunları kendisi hiç yazmaz.
-[**/Lessons/{L1_08_StructuredOutput/{01_ClassifyMessage,02_ExtractTicket},L1_23_DecisionModels/TicketDecision}.cs]
+[**/Lessons/{L1_08_StructuredOutput/Basics/{01_ClassifyMessage,02_ExtractTicket},L1_22_DecisionModels/TicketDecision}.cs]
 resharper_unused_member_global_highlighting = none
 
 # Builder metodu builder'ı döndürür, böylece çağıran taraf yeni adımlar ekleyebilir.
-[**/Lessons/L1_13_MiddlewarePipelines/05_RemovePrivateData.cs]
+[**/Lessons/L1_12_MiddlewarePipelines/Protection/05_RemovePrivateData.cs]
 resharper_unused_method_return_value_global_highlighting = none

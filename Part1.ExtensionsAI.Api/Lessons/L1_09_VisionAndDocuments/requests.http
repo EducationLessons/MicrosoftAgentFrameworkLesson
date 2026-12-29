@@ -9,7 +9,7 @@ Content-Type: multipart/form-data; boundary=boundary
 Content-Disposition: form-data; name="file"; filename="receipt.png"
 Content-Type: image/png
 
-< ./receipt.png
+< ./SampleFiles/receipt.png
 --boundary--
 
 ### 2. PDF oku: aynı soru, aynı cevap
@@ -21,7 +21,7 @@ Content-Type: multipart/form-data; boundary=boundary
 Content-Disposition: form-data; name="file"; filename="receipt.pdf"
 Content-Type: application/pdf
 
-< ./receipt.pdf
+< ./SampleFiles/receipt.pdf
 --boundary--
 
 ### 3a. Küçük metin, detail low: ucuzdur ama model metni okuyamaz
@@ -34,7 +34,7 @@ Content-Type: multipart/form-data; boundary=boundary
 Content-Disposition: form-data; name="file"; filename="receipt-small-text.png"
 Content-Type: image/png
 
-< ./receipt-small-text.png
+< ./SampleFiles/receipt-small-text.png
 --boundary--
 
 ### 3b. Aynı görsel, detail high: daha fazla girdi token'ı ve doğru cevap
@@ -47,7 +47,7 @@ Content-Type: multipart/form-data; boundary=boundary
 Content-Disposition: form-data; name="file"; filename="receipt-small-text.png"
 Content-Type: image/png
 
-< ./receipt-small-text.png
+< ./SampleFiles/receipt-small-text.png
 --boundary--
 
 ### Hata durumu: desteklenmeyen dosya türü, bu yüzden 415 döner ve model çağrılmaz
@@ -59,5 +59,5 @@ Content-Type: multipart/form-data; boundary=boundary
 Content-Disposition: form-data; name="file"; filename="receipt.html"
 Content-Type: text/html
 
-< ./receipt.html
+< ./SampleFiles/receipt.html
 --boundary--

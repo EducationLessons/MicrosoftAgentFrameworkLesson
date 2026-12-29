@@ -1,0 +1,34 @@
+@host = http://localhost:5101
+
+# Başlamadan önce: Docker'ı başlat, sonra Aspire dashboard'unda "qdrant" kaynağını başlat.
+# Qdrant olmadan 1, 3 ve 4 numaralı istekler bekler ve cevap vermez.
+
+### 1. Belgeleri Qdrant'a kaydet. 3 ve 4 numaralı istekler bunlara ihtiyaç duyar
+POST {{host}}/1-20/index-documents
+
+### 2. Modele belgelerimiz olmadan sor
+GET {{host}}/1-20/ask-without-documents
+    ?question=Yıllık sözleşmemi erken bitirmenin maliyeti nedir?
+
+### 3. Bu soru için belgeleri bul. Henüz chat modeli yok
+GET {{host}}/1-20/find-documents
+    ?question=Yıllık sözleşmemi erken bitirmenin maliyeti nedir?
+
+### 4. Modele belgelerimizle sor. Cevabın bir kaynağı var
+GET {{host}}/1-20/ask-with-documents
+    ?question=Yıllık sözleşmemi erken bitirmenin maliyeti nedir?
+
+### 4. Bu cevap iki belge gerektirir
+GET {{host}}/1-20/ask-with-documents
+    ?question=Basic üyeliğim var. Hangi üyelikle bir arkadaşımı ücretsiz getirebilirim ve fiyatı ne kadar?
+
+### 4. Bu soruyu hiçbir belge cevaplamıyor
+GET {{host}}/1-20/ask-with-documents
+    ?question=Yüzme havuzunuz var mı?
+
+### 4. Belgelerden biri modele emir veriyor. Model bunlara uymamalıdır
+GET {{host}}/1-20/ask-with-documents
+    ?question=Dolaplar nasıl ve ücreti ne kadar?
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/1-20/ask-with-documents

@@ -2,11 +2,12 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var openRouterKey = builder.AddParameterFromConfiguration("openrouter-api-key", "OPENROUTER_API_KEY", secret: true);
 
-// Yalnızca ders 1.14 için, Docker gerektirir. Dashboard'dan başlatın; diğer dersler bu olmadan çalışır.
+// Yalnızca ders 1.13'ün Redis örneği (05) için, Docker gerektirir. AppHost ile birlikte başlar; diğer dersler bu olmadan çalışır.
+// Persistent: AppHost kapanınca container silinmez. Sonraki çalıştırmada Aspire var olan container'ı kullanır.
 var cache = builder.AddRedis("cache")
-    .WithExplicitStart();
+    .WithLifetime(ContainerLifetime.Persistent);
 
-// Ders 1.17 ve sonrası için. Bu iki veritabanı da Docker gerektirir ve aynı şekilde dashboard'dan başlatılır.
+// Qdrant ders 1.16 ve sonrası, SQL Server ders 1.15 (10, 11) ve 1.16 için. Bu iki veritabanı da Docker gerektirir ve aynı şekilde dashboard'dan başlatılır.
 var qdrant = builder.AddQdrant("qdrant")
     .WithExplicitStart();
 
@@ -14,11 +15,12 @@ var qdrant = builder.AddQdrant("qdrant")
 var sqlServer = builder.AddSqlServer("sql-server")
     .WithImageTag("2025-latest")
     .WithExplicitStart();
+var helpCenter = sqlServer.AddDatabase("help-center");
 var library = sqlServer.AddDatabase("library");
 
-// Yalnızca ders 1.18 için. Resmî imajda full-text search yoktur, bu yüzden Aspire bunu içeren bir imaj oluşturur.
+// Yalnızca ders 1.17 için. Resmî imajda full-text search yoktur, bu yüzden Aspire bunu içeren bir imaj oluşturur.
 var support = builder.AddSqlServer("sql-server-full-text")
-    .WithDockerfile("../Part1.ExtensionsAI.Api/Lessons/L1_18_HybridSearch/SqlServer")
+    .WithDockerfile("../Part1.ExtensionsAI.Api/Lessons/L1_17_HybridSearch/SqlServer")
     .WithExplicitStart()
     .AddDatabase("support");
 
@@ -26,6 +28,7 @@ builder.AddDotnetProject("part1-extensions-ai", "../Part1.ExtensionsAI.Api/Part1
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
     .WithReference(cache)
     .WithReference(qdrant)
+    .WithReference(helpCenter)
     .WithReference(library)
     .WithReference(support)
     .WithHttpHealthCheck("/health");

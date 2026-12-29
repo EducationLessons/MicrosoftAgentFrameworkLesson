@@ -1,0 +1,48 @@
+@host = http://localhost:5101
+
+# 1-4 numaralı istekler Docker olmadan çalışır. 5 numaralı istek Redis kullanır: Docker açıksa Aspire "cache" kaynağını kendisi başlatır.
+
+### 1. Bunu iki kez gönder. İlk çağrı cache miss, ikincisi cache hit olur
+GET {{host}}/1-13/miss-and-hit
+    ?question=Varsayılan HTTPS portu nedir? Tek cümleyle cevap ver.
+
+### 2. Cache anahtarı: cevap cache'e girsin diye bunu iki kez gönder
+GET {{host}}/1-13/cache-key
+    ?question=Varsayılan HTTPS portu nedir? Tek cümleyle cevap ver.
+
+### 2. Aynı soru, ilk harfi küçük: cache miss
+GET {{host}}/1-13/cache-key
+    ?question=varsayılan HTTPS portu nedir? Tek cümleyle cevap ver.
+
+### 2. Farklı talimatlar: cache miss
+GET {{host}}/1-13/cache-key
+    ?question=Varsayılan HTTPS portu nedir? Tek cümleyle cevap ver.
+    &instructions=Korsan gibi cevap ver.
+
+### 2. Farklı model: cache miss
+GET {{host}}/1-13/cache-key
+    ?question=Varsayılan HTTPS portu nedir? Tek cümleyle cevap ver.
+    &model=mistralai/mistral-5-flash
+
+### 3. Süre dolumu: bunu iki kez gönder, 30 saniye bekle ve yeniden gönder
+GET {{host}}/1-13/expiry
+    ?question=Varsayılan HTTPS portu nedir? Tek cümleyle cevap ver.
+
+### 4. Cache tool'ların dışında: Anna'nın 12 günü var
+GET {{host}}/1-13/cache-outside-tools?user=anna
+
+### 4. Tom'un 3 günü var ama Anna'nın cevabını alır
+GET {{host}}/1-13/cache-outside-tools?user=tom
+
+### 4. Cache tool'ların içinde: Anna'nın 12 günü var
+GET {{host}}/1-13/cache-inside-tools?user=anna
+
+### 4. Tom kendi cevabını alır
+GET {{host}}/1-13/cache-inside-tools?user=tom
+
+### 5. Redis cache: bunu iki kez gönder. Sonra API'yi yeniden başlat ve tekrar gönder: yine cache hit olur
+GET {{host}}/1-13/cache-in-redis
+    ?question=Varsayılan HTTPS portu nedir? Tek cümleyle cevap ver.
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/1-13/miss-and-hit

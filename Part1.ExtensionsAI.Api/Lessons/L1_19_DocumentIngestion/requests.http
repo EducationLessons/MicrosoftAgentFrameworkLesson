@@ -1,0 +1,29 @@
+@host = http://localhost:5101
+
+# Başlamadan önce: 4 ve 5 numaralı istekler Qdrant gerektirir. Docker'ı başlat, sonra Aspire dashboard'unda "qdrant" kaynağını başlat.
+# 1-3 numaralı istekler veritabanı ya da model gerektirmez.
+
+### 1. Markdown dosyasını başlıklar ve paragraflar olarak oku
+GET {{host}}/1-19/read-document
+
+### 2. Örtüşmesiz küçük chunk'lar
+GET {{host}}/1-19/split-by-size?size=60&overlap=0
+
+### 2. Aynı boyut, 15 token örtüşmeyle
+GET {{host}}/1-19/split-by-size?size=60&overlap=15
+
+### 2. Büyük chunk'lar
+GET {{host}}/1-19/split-by-size?size=200&overlap=0
+
+### 3. Bölüm başına bir chunk, başlıklarıyla birlikte
+GET {{host}}/1-19/split-by-headers
+
+### 4. Oku, böl, anahtar kelime ekle ve kaydet. İki kez gönder: yeni chunk'lar eskilerin yerine geçer
+POST {{host}}/1-19/ingest-document
+
+### 5. Kayıtlı chunk'larda ara
+GET {{host}}/1-19/search-chunks
+    ?query=Kireci ne sıklıkla temizlemem gerekiyor?
+
+### Hata durumu: sorgu yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/1-19/search-chunks

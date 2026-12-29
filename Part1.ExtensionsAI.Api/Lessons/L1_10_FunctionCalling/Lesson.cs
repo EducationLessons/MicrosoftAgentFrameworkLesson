@@ -2,6 +2,10 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
+using Part1.ExtensionsAI.Api.Lessons.L1_10_FunctionCalling.Basics;
+using Part1.ExtensionsAI.Api.Lessons.L1_10_FunctionCalling.Chat;
+using Part1.ExtensionsAI.Api.Lessons.L1_10_FunctionCalling.Database;
+using Part1.ExtensionsAI.Api.Lessons.L1_10_FunctionCalling.ToolSelection;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_10_FunctionCalling;
 

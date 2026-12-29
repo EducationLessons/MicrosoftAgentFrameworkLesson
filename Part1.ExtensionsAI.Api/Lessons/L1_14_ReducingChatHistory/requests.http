@@ -1,0 +1,48 @@
+@host = http://localhost:5101
+
+### 1. Geçmişin tamamı: 14 mesaj. Model ne söz verdiğini hatırlar
+GET {{host}}/1-14/full-history
+    ?question=Önerilerinle ilgili bana ne söz vermiştin?
+
+### 2. Eski mesajları at: daha az girdi token'ı, ama verilen söz kaybolur
+GET {{host}}/1-14/drop-old-messages
+    ?question=Önerilerinle ilgili bana ne söz vermiştin?
+
+### 2. Eski mesajları at: model artık çocuğun örümceklerden korktuğunu bilmez
+GET {{host}}/1-14/drop-old-messages
+    ?question=Charlotte's Web onun için iyi bir sonraki kitap olur mu?
+
+### 3. Eski mesajları özetle. Birkaç kez gönder ve sentMessages içindeki özetleri karşılaştır
+GET {{host}}/1-14/summarize-old-messages
+    ?question=Önerilerinle ilgili bana ne söz vermiştin?
+
+### 4. Geçmişin tamamıyla dört tur
+POST {{host}}/1-14/several-turns
+Content-Type: application/json
+
+{
+  "summarize": false,
+  "questions": [
+    "Charlotte's Web onun için iyi bir sonraki kitap olur mu?",
+    "Okuma saati hangi gün?",
+    "Kütüphane kartı numaram ne?",
+    "Kitabımızı ne zamana kadar ayırıyorsunuz?"
+  ]
+}
+
+### 4. Aynı dört tur, özetle. Trace, özetleri yazan çağrıları da gösterir
+POST {{host}}/1-14/several-turns
+Content-Type: application/json
+
+{
+  "summarize": true,
+  "questions": [
+    "Charlotte's Web onun için iyi bir sonraki kitap olur mu?",
+    "Okuma saati hangi gün?",
+    "Kütüphane kartı numaram ne?",
+    "Kitabımızı ne zamana kadar ayırıyorsunuz?"
+  ]
+}
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/1-14/full-history

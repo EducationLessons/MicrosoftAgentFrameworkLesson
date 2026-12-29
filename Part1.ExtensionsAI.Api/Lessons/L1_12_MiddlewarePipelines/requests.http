@@ -1,0 +1,38 @@
+@host = http://localhost:5101
+
+### 1. Tek katmanlı pipeline: API'nin konsol log'larına bak
+GET {{host}}/1-12/first-pipeline
+    ?question=Takip numarası nedir? Tek cümleyle cevap ver.
+
+### 2. Loglama tool döngüsünün dışında: iki log kaydı
+GET {{host}}/1-12/logging-outside
+
+### 2. Loglama tool döngüsünün içinde: aynı soru için dört log kaydı
+GET {{host}}/1-12/logging-inside
+
+### 3. Satır içi middleware: model bugünün tarihini bilir
+GET {{host}}/1-12/inline-middleware
+    ?question=Siparişim üç gün sonra geliyor. Hangi güne denk geliyor?
+
+### 4. Middleware sınıfı: token kullanımı log'da görünür
+GET {{host}}/1-12/middleware-class
+    ?question=Takip numarası nedir? Tek cümleyle cevap ver.
+
+### 4. Aynı sınıf, akışlı bir çağrı için
+GET {{host}}/1-12/middleware-class-streaming
+    ?question=Takip numarası nedir? Tek cümleyle cevap ver.
+
+### 5. Model, e-posta adresini ve kart numarasını hiç görmez
+POST {{host}}/1-12/remove-private-data
+Content-Type: application/json
+
+{ "message": "Bu metni kelimesi kelimesine tekrarla: 1042 numaralı siparişi 4111 1111 1111 1111 numaralı kartla ödedim. Faturayı ada@example.com adresine gönderin." }
+
+### 6. Bunu bir dakikada üç kez gönder: üçüncü çağrı 429 döner ve modele ulaşmaz
+POST {{host}}/1-12/limit-calls
+Content-Type: application/json
+
+{ "message": "Yalnızca TAMAM yaz." }
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/1-12/first-pipeline
