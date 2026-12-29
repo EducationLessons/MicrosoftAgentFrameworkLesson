@@ -1,3 +1,5 @@
+// Ders 1.19 (PDF ve taramalardan içerik çıkarma): extraction istemcilerini kaydeder, endpoint'leri /1-19 altında toplar.
+
 using CommunityToolkit.DocumentExtraction.PdfPig;
 using CommunityToolkit.DocumentExtraction.VisionLanguageModel;
 using Microsoft.Extensions.AI;

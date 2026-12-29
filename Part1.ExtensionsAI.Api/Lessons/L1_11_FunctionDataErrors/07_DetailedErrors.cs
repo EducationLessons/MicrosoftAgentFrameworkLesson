@@ -1,3 +1,5 @@
+// IncludeDetailedErrors açıkken modelin exception mesajlarının tamamını aldığını gösterir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_11_FunctionDataErrors;

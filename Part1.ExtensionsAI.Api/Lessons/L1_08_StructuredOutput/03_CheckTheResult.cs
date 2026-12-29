@@ -1,3 +1,5 @@
+// Modelin döndürdüğü yapılandırılmış sonucu kullanmadan önce hem biçim hem de iş kuralı açısından kontrol eder.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_08_StructuredOutput;

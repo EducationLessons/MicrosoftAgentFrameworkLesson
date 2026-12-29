@@ -1,3 +1,5 @@
+// Sohbet geçmişinin tamamını gönderir ve bunun kaç token harcadığını gösterir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_15_ReducingChatHistory;

@@ -1,3 +1,5 @@
+// Değerlendirmede kullanılan soruları, beklenen bilgileri ve referans cevapları içerir.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_22_EvaluatingResponses;
 
 public static class ShopQuestions

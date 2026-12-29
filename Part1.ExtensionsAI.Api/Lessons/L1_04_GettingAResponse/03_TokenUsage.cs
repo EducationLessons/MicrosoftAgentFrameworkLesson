@@ -1,3 +1,5 @@
+// Bir cevabın kaç girdi ve çıktı token'ı harcadığını yanıtın Usage bilgisinden okur.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_04_GettingAResponse;

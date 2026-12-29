@@ -1,3 +1,5 @@
+// Chat client'ın önüne loglama katmanı ekleyerek ilk middleware pipeline'ını kurar.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_13_MiddlewarePipelines;

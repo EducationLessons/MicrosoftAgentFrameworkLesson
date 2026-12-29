@@ -1,3 +1,5 @@
+// Bir tool hata verdiğinde modelin varsayılan ayarlarla ne öğrendiğini gösterir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_11_FunctionDataErrors;

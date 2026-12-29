@@ -1,3 +1,5 @@
+// Bir cevabı model kullanmadan, içermesi gereken bilgiye ve kelime sayısına göre değerlendirir.
+
 using Microsoft.Extensions.AI.Evaluation;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_22_EvaluatingResponses;

@@ -1,3 +1,5 @@
+// Akışı belirli bir süre sonra durdurur ve o ana kadar gelen kısmi cevabı kullanır.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_05_StreamingResponses;

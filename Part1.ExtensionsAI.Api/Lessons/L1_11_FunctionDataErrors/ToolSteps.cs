@@ -1,3 +1,5 @@
+// Bir yanıttan, modelin tool isteklerini ve gördüğü sonuçları okur.
+
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 

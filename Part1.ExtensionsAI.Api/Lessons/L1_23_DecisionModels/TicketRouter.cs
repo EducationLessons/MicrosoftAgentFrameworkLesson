@@ -1,3 +1,5 @@
+// Destek kaydını hangi kuyruğa göndereceğine karar veren, test edilebilir kuralları içerir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_23_DecisionModels;

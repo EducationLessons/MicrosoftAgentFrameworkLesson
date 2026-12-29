@@ -1,3 +1,5 @@
+// Yüklenen bir PDF'i soruyla birlikte modele gönderir ve belgeye göre cevap alır.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_09_VisionAndDocuments;
@@ -6,19 +8,21 @@ public static class ReadAPdf
 {
     public static void Map(RouteGroupBuilder lesson)
     {
-        lesson.MapPost("/read-a-pdf", ReadAsync);
+        // IFormFile alan endpoint'ler antiforgery token'ı ister. Burada cookie ile giriş yok, bu yüzden kapatılır.
+        lesson.MapPost("/read-a-pdf", ReadAsync).DisableAntiforgery();
     }
 
-    // İstek gövdesi, PDF dosyasının kendisidir.
-    private async static Task<IResult> ReadAsync(string question, HttpRequest request, IChatClient chatClient, CancellationToken cancellationToken)
+    // PDF, multipart/form-data isteğindeki "file" alanından gelir.
+    private async static Task<IResult> ReadAsync(string question, IFormFile file, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        if (request.ContentType is not "application/pdf")
+        if (file.ContentType is not "application/pdf")
         {
             return Results.Problem("Bir PDF dosyası gönderin.", statusCode: StatusCodes.Status415UnsupportedMediaType);
         }
 
         // Yalnızca media type farklıdır. PDF önce görsellere dönüştürülmez.
-        DataContent pdf = await DataContent.LoadFromAsync(request.Body, "application/pdf", cancellationToken);
+        await using Stream stream = file.OpenReadStream();
+        DataContent pdf = await DataContent.LoadFromAsync(stream, "application/pdf", cancellationToken);
 
         ChatMessage[] messages =
         [

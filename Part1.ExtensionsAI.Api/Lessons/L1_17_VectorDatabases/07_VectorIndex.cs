@@ -1,3 +1,5 @@
+// SQL Server'da bir vektör index'i oluşturur ve aramayı bu index ile yapar.
+
 using Microsoft.Data.SqlTypes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;

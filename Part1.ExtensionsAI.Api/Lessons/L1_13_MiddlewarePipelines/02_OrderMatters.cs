@@ -1,3 +1,5 @@
+// Aynı iki middleware'in sırası değişince log'a yazılanların nasıl değiştiğini gösterir.
+
 using System.ComponentModel;
 using Microsoft.Extensions.AI;
 

@@ -1,3 +1,5 @@
+// Bir destek kaydını, modelin olasılıklarına göre doğru kuyruğa yönlendirir.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_23_DecisionModels;
 
 public static class RouteTicket

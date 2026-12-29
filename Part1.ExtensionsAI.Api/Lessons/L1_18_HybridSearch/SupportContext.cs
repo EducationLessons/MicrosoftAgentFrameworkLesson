@@ -1,3 +1,5 @@
+// Makale tablosunu, full-text index'i ve vektör sütunuyla birlikte EF Core için tanımlar.
+
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.Data.SqlTypes;
 using Microsoft.EntityFrameworkCore;

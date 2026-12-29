@@ -1,3 +1,5 @@
+// SQL Server'daki kitap tablosunu, vektör sütunuyla birlikte EF Core için tanımlar.
+
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.Data.SqlTypes;
 using Microsoft.EntityFrameworkCore;

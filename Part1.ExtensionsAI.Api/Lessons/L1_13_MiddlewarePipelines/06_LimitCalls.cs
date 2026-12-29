@@ -1,3 +1,5 @@
+// Dakikadaki model çağrısı sayısını sınırlayan bir middleware ekler ve fazlasını 429 ile reddeder.
+
 using System.Threading.RateLimiting;
 using Microsoft.Extensions.AI;
 

@@ -1,3 +1,5 @@
+// Bir model hata verdiğinde soruyu sıradaki yedek modele gönderir.
+
 using System.ClientModel;
 using Microsoft.Extensions.AI;
 

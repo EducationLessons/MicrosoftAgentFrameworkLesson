@@ -1,3 +1,5 @@
+// MaxOutputTokens ile cevabın uzunluğunu sınırlar ve cevabın kesilip kesilmediğini FinishReason'dan anlar.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_06_ChatOptions;

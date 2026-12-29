@@ -1,3 +1,5 @@
+// Agent'ın dolduracağı planın ve adımlarının türlerini tanımlar.
+
 using System.ComponentModel;
 
 namespace Part2.AgentFramework.Api.Lessons.L2_05_StructuredOutput;

@@ -1,3 +1,5 @@
+// Qdrant'taki bir kaydı anahtarıyla okur, günceller ve siler.
+
 using Microsoft.Extensions.VectorData;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_17_VectorDatabases;

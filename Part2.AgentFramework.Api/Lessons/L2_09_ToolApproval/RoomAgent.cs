@@ -1,3 +1,5 @@
+// Oda rezervasyonu için insan onayı gerektiren agent'ı ve tool'larını tanımlar.
+
 using System.Collections.Concurrent;
 using System.ComponentModel;
 using Microsoft.Agents.AI;

@@ -1,3 +1,5 @@
+// Kaydedilen chunk'lar arasında anlama göre arama yapar.
+
 using Microsoft.Extensions.VectorData;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_20_DocumentIngestion;

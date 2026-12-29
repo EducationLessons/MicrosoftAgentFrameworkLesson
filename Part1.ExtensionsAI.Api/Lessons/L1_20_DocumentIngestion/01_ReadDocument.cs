@@ -1,3 +1,5 @@
+// Bir Markdown belgesini okur ve başlık, paragraf gibi öğelerine ayırır.
+
 using Microsoft.Extensions.DataIngestion;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_20_DocumentIngestion;

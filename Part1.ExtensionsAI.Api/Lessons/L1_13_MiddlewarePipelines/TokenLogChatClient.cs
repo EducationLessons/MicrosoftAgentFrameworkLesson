@@ -1,3 +1,5 @@
+// DelegatingChatClient'tan türeyen kendi middleware sınıfımızı tanımlar.
+
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.AI;
 

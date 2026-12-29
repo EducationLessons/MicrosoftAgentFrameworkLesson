@@ -1,3 +1,5 @@
+// Ders 1.23 (Karar modelleri): karar istemcisini ve TicketRouter'ı kaydeder, endpoint'leri /1-23 altında toplar.
+
 using System.Net.Http.Headers;
 using Microsoft.Extensions.AI;
 

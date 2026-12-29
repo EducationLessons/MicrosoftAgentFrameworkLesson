@@ -1,3 +1,5 @@
+// Bir metni, anlamını temsil eden sayılara (embedding vektörüne) çevirir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_16_EmbeddingsSemanticSearch;

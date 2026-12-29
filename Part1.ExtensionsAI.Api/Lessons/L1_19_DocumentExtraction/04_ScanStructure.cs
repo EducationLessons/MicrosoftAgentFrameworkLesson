@@ -1,3 +1,5 @@
+// Taranmış bir belgedeki tabloları, satır ve sütunları belli hücreler olarak çıkarır.
+
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DocumentExtraction;
 using Microsoft.Extensions.Documents;

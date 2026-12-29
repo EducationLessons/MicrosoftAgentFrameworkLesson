@@ -3,36 +3,61 @@
 ### 1. Görsel oku
 POST {{host}}/1-09/read-an-image
     ?question=Neler satın alınmış ve toplam tutar ne kadar?
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="receipt.png"
 Content-Type: image/png
 
 < ./receipt.png
+--boundary--
 
 ### 2. PDF oku: aynı soru, aynı cevap
 POST {{host}}/1-09/read-a-pdf
     ?question=Neler satın alınmış ve toplam tutar ne kadar?
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="receipt.pdf"
 Content-Type: application/pdf
 
 < ./receipt.pdf
+--boundary--
 
 ### 3a. Küçük metin, detail low: ucuzdur ama model metni okuyamaz
 POST {{host}}/1-09/image-detail
     ?detail=low
     &question=Toplam tutar ne kadar?
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="receipt-small-text.png"
 Content-Type: image/png
 
 < ./receipt-small-text.png
+--boundary--
 
 ### 3b. Aynı görsel, detail high: daha fazla girdi token'ı ve doğru cevap
 POST {{host}}/1-09/image-detail
     ?detail=high
     &question=Toplam tutar ne kadar?
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="receipt-small-text.png"
 Content-Type: image/png
 
 < ./receipt-small-text.png
+--boundary--
 
 ### Hata durumu: desteklenmeyen dosya türü, bu yüzden 415 döner ve model çağrılmaz
 POST {{host}}/1-09/read-an-image
     ?question=Toplam tutar ne kadar?
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="receipt.html"
 Content-Type: text/html
 
 < ./receipt.html
+--boundary--

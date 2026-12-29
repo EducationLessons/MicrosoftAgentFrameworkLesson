@@ -1,3 +1,5 @@
+// Her çağrıda geçerli olan varsayılan seçeneklere sahip ikinci bir chat client kaydeder.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_06_ChatOptions;

@@ -1,3 +1,5 @@
+// Bir MCP sunucusuna bağlanır ve sunduğu tool'ları model kullanmadan listeler.
+
 using ModelContextProtocol.Client;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_12_McpTools;

@@ -1,3 +1,5 @@
+// Modelin cevabı token token tahmin ettiğini, her adımdaki en olası adayların olasılıklarıyla gösterir.
+
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using OpenAI;

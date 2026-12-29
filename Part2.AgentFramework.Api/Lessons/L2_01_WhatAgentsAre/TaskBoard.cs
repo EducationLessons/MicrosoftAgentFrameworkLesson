@@ -1,3 +1,5 @@
+// Agent'ın tool ile okuduğu örnek görevleri içerir.
+
 using System.ComponentModel;
 
 namespace Part2.AgentFramework.Api.Lessons.L2_01_WhatAgentsAre;

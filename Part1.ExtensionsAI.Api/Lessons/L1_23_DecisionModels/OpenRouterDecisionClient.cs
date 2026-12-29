@@ -1,3 +1,5 @@
+// OpenRouter için kendi IDecisionClient uygulamamızı tanımlar.
+
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.AI;

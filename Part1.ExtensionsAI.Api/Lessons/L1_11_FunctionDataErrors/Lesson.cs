@@ -1,3 +1,5 @@
+// Ders 1.11 (Function'larda veri ve hatalar): oturum servislerini kaydeder ve dersin endpoint'lerini /1-11 altında toplar.
+
 using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_11_FunctionDataErrors;

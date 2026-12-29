@@ -1,3 +1,5 @@
+// Mesajlar, talimatlar ya da model değiştiğinde cache anahtarının da değiştiğini gösterir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_14_CachingResponses;

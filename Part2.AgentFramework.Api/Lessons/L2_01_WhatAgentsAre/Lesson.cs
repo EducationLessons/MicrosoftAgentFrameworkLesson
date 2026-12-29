@@ -1,3 +1,5 @@
+// Ders 2.1 (Agent nedir?): dersin endpoint'lerini /2-01 altında toplar.
+
 namespace Part2.AgentFramework.Api.Lessons.L2_01_WhatAgentsAre;
 
 public static class Lesson

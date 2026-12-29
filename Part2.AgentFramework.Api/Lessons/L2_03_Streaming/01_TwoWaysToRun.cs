@@ -1,3 +1,5 @@
+// RunAsync ile RunStreamingAsync'i, ilk metnin ve cevabın tamamının ne kadar sürede geldiğine göre karşılaştırır.
+
 using System.Diagnostics;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;

@@ -1,3 +1,5 @@
+// Modelin dolduracağı kontrol listesinin ve adımlarının türlerini tanımlar.
+
 using System.ComponentModel;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_08_StructuredOutput;

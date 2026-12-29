@@ -1,3 +1,5 @@
+// Kitapları ve vektörlerini EF Core ile SQL Server 2025'e kaydeder.
+
 using Microsoft.Data.SqlTypes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;

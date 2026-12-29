@@ -1,3 +1,5 @@
+// Örneklerde kullanılan kitapları içerir.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_17_VectorDatabases;
 
 public static class SampleBooks

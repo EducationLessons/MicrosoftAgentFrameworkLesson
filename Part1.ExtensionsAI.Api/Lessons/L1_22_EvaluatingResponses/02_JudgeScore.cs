@@ -1,3 +1,5 @@
+// Bir cevabı, referans cevapla karşılaştırması için hakem modele puanlatır.
+
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.AI.Evaluation;
 

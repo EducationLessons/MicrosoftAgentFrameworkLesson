@@ -1,3 +1,5 @@
+// Hata örneklerinde kullanılan, bilerek başarısız olabilen kargo tool'larını tanımlar.
+
 using System.ComponentModel;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.AI;

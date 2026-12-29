@@ -1,3 +1,5 @@
+// MCP sunucusunun tool'larını modele verir ve soruyu bunların yardımıyla cevaplatır.
+
 using Microsoft.Extensions.AI;
 using ModelContextProtocol.Client;
 

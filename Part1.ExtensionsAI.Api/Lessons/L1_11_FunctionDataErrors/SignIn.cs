@@ -1,3 +1,5 @@
+// Örneklerde kullanılacak oturum cookie'sini oluşturan endpoint'i tanımlar.
+
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.Cookies;
 

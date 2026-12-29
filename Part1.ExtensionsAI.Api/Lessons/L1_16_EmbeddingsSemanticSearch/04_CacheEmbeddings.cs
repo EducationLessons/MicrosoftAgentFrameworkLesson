@@ -1,3 +1,5 @@
+// Embedding'leri cache'te saklar, böylece aynı metin için yeniden ödeme yapılmaz.
+
 using System.Diagnostics;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Caching.Distributed;

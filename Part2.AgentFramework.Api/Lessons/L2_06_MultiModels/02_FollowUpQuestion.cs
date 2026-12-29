@@ -1,3 +1,5 @@
+// Bir görsel hakkında session ile takip sorusu sorar ve session olmadığında ne olduğunu gösterir.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

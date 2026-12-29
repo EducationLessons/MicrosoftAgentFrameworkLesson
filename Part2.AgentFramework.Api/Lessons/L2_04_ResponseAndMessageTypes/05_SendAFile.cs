@@ -1,3 +1,5 @@
+// Bir dosyanın içeriğini DataContent ile soruyla aynı mesajda agent'a gönderir.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

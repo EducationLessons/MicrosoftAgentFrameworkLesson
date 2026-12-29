@@ -1,3 +1,5 @@
+// Agent'a bir görev verir; agent onay gerektiren bir tool isterse çalıştırmayı durdurup karar bekler.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 

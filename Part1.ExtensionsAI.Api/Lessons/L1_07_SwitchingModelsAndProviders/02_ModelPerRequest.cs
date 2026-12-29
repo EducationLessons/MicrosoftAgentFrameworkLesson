@@ -1,3 +1,5 @@
+// Çağıranın, izin verilen listeden her istek için farklı bir model seçmesini sağlar.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_07_SwitchingModelsAndProviders;

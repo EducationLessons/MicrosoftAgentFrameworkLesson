@@ -1,3 +1,5 @@
+// Aynı prompt'u birkaç kez göndererek temperature değerinin cevapların çeşitliliğini nasıl etkilediğini gösterir.
+
 using OpenAI;
 using OpenAI.Chat;
 

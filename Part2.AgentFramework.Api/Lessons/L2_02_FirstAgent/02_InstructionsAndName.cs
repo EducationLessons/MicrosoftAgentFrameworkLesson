@@ -1,3 +1,5 @@
+// Aynı modeli kullanan iki agent'ın, farklı talimatlarla farklı işler yaptığını gösterir.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

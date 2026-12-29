@@ -1,3 +1,5 @@
+// Adımlar önceden belliyse agent yerine normal kodun yeterli olduğunu gösterir.
+
 namespace Part2.AgentFramework.Api.Lessons.L2_01_WhatAgentsAre;
 
 public static class NormalCode

@@ -1,3 +1,5 @@
+// Agent'ın cevabının tamamlandığını mı yoksa sınır yüzünden kesildiğini mi FinishReason'dan anlar.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

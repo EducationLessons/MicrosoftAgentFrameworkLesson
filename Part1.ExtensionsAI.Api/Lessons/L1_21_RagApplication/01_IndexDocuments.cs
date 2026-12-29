@@ -1,3 +1,5 @@
+// RAG'in hazırlık adımı: spor salonunun belgelerini vektörleriyle birlikte Qdrant'a kaydeder.
+
 using Microsoft.Extensions.VectorData;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_21_RagApplication;

@@ -1,3 +1,5 @@
+// Spor salonunun ders programını döndüren, bilerek yavaş çalışan tool'u tanımlar.
+
 using System.ComponentModel;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_10_FunctionCalling;

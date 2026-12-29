@@ -1,3 +1,5 @@
+// SQL Server'da vektör mesafesine göre arama yapar ve bunu normal bir Where filtresiyle birleştirir.
+
 using Microsoft.Data.SqlTypes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;

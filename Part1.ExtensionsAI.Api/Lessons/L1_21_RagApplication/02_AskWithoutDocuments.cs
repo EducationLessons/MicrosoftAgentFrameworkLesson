@@ -1,3 +1,5 @@
+// Soruyu belgeler olmadan sorar ve modelin spor salonunun bilgilerine sahip olmadığını gösterir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_21_RagApplication;

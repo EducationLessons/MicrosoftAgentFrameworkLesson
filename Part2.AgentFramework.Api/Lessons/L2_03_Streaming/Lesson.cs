@@ -1,3 +1,5 @@
+// Ders 2.3 (Agent'larda akış): dersin endpoint'lerini /2-03 altında toplar.
+
 namespace Part2.AgentFramework.Api.Lessons.L2_03_Streaming;
 
 public static class Lesson

@@ -1,3 +1,5 @@
+// Bir çağrının gerçekte harcadığı token'ları okur ve dolar cinsinden maliyetini hesaplar.
+
 using OpenAI;
 using OpenAI.Chat;
 

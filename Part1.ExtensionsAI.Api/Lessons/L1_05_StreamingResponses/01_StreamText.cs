@@ -1,3 +1,5 @@
+// Modelin cevabını, yazıldıkça parça parça server-sent events ile gönderir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_05_StreamingResponses;

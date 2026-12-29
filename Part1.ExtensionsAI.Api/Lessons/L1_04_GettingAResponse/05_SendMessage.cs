@@ -1,3 +1,5 @@
+// Var olan bir konuşmaya mesaj ekler, geçmişin tamamını modele gönderir ve cevabı geçmişe kaydeder.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_04_GettingAResponse;

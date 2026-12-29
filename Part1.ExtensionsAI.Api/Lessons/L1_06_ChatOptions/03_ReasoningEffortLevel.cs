@@ -1,3 +1,5 @@
+// Modelin cevap vermeden önce ne kadar düşüneceğini ReasoningEffort ile ayarlar.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_06_ChatOptions;

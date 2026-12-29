@@ -1,3 +1,5 @@
+// Destek makalelerini, hem full-text hem vektör araması yapılabilecek şekilde SQL Server'a kaydeder.
+
 using Microsoft.Data.SqlTypes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;

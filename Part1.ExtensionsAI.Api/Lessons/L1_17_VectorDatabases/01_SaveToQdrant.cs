@@ -1,3 +1,5 @@
+// Kitapları vektörleriyle birlikte Qdrant vektör veritabanına kaydeder.
+
 using Microsoft.Extensions.VectorData;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_17_VectorDatabases;

@@ -1,3 +1,5 @@
+// MCP sunucusuna ulaşılamadığında hatayı yakalar ve anlaşılır bir yanıt döndürür.
+
 using ModelContextProtocol.Client;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_12_McpTools;

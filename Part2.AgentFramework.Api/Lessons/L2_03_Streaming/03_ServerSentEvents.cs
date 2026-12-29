@@ -1,3 +1,5 @@
+// Agent'ın cevabını, yazıldıkça server-sent events ile çağırana gönderir.
+
 using System.Net.ServerSentEvents;
 using System.Runtime.CompilerServices;
 using Microsoft.Agents.AI;

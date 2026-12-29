@@ -1,3 +1,5 @@
+// Çalışan bir agent'ı süre dolunca iptal eder ve o ana kadar gelen kısmi cevabı döndürür.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

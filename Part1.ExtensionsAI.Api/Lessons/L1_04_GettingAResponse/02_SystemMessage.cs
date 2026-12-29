@@ -1,3 +1,5 @@
+// System mesajıyla modele nasıl davranacağını söyler ve soruyu user mesajıyla gönderir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_04_GettingAResponse;

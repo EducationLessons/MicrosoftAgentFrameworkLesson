@@ -1,3 +1,5 @@
+// Aynı cevabı hakeme on kez puanlatarak puanların ne kadar tutarlı olduğunu gösterir.
+
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.AI.Evaluation;
 

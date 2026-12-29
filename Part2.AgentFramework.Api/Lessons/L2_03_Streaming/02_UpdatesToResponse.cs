@@ -1,3 +1,5 @@
+// Akışta gelen güncellemeleri toplar ve tek bir AgentResponse'ta birleştirir.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

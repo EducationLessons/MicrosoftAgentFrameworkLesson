@@ -1,3 +1,5 @@
+// Microsoft Learn'ün MCP sunucusuna bağlantı kuran yardımcı metodu içerir.
+
 using ModelContextProtocol.Client;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_12_McpTools;

@@ -1,3 +1,5 @@
+// Ders 1.18 (Hibrit arama): veritabanını kaydeder ve dersin endpoint'lerini /1-18 altında toplar.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_18_HybridSearch;
 
 public static class Lesson

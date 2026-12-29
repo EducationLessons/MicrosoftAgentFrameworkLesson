@@ -1,3 +1,5 @@
+// Vektörler üzerinde arama yapan basit index'i tanımlar.
+
 using System.Numerics.Tensors;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_16_EmbeddingsSemanticSearch;

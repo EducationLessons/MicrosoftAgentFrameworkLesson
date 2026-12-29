@@ -1,3 +1,5 @@
+// Modelin önceki mesajları hatırlamadığını, bu yüzden geçmişin her çağrıda yeniden gönderilmesi gerektiğini gösterir.
+
 using OpenAI;
 using OpenAI.Chat;
 

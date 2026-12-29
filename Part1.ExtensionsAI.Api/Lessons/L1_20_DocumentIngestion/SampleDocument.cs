@@ -1,3 +1,5 @@
+// Örneklerde kullanılan kahve makinesi kılavuzunun dosyasını bulur.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_20_DocumentIngestion;
 
 public static class SampleDocument

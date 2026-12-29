@@ -1,3 +1,5 @@
+// Karar bekleyen onay isteklerini session'larıyla birlikte saklar.
+
 using System.Collections.Concurrent;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;

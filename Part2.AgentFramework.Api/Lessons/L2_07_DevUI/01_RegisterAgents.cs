@@ -1,3 +1,5 @@
+// Agent'ları adlarıyla servis container'ına kaydeder, böylece DevUI onları bulabilir.
+
 using System.ComponentModel;
 using Microsoft.Agents.AI.Hosting;
 using Microsoft.Extensions.AI;

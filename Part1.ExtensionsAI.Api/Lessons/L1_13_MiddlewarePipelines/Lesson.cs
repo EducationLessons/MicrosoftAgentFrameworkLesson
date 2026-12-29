@@ -1,3 +1,5 @@
+// Ders 1.13 (Middleware pipeline'ları): dersin istemcilerini kaydeder ve endpoint'lerini /1-13 altında toplar.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_13_MiddlewarePipelines;
 
 public static class Lesson

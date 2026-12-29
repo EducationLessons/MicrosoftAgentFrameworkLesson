@@ -1,3 +1,5 @@
+// Yetkili bir kişinin bekleyen tool çağrısını onaylamasını ya da reddetmesini sağlar ve agent'ı devam ettirir.
+
 using Microsoft.Agents.AI;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.AI;

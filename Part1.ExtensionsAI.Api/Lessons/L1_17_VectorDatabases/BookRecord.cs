@@ -1,3 +1,5 @@
+// Qdrant'taki kitap kaydının anahtar, veri ve vektör alanlarını tanımlar.
+
 using Microsoft.Extensions.VectorData;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_17_VectorDatabases;

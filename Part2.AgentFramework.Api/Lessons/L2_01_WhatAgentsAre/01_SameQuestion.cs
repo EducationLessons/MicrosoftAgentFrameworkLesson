@@ -1,3 +1,5 @@
+// Aynı soruyu düz bir chat çağrısına ve tool kullanan bir agent'a sorarak aradaki farkı gösterir.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

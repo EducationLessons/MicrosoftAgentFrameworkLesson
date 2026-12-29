@@ -1,3 +1,5 @@
+// RunAsync<T> ile agent'ın cevabını doğrudan bir C# türü olarak alır.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

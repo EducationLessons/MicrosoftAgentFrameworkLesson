@@ -1,3 +1,5 @@
+// Klasik yazılımda bir mesajın iade isteği olup olmadığına, geliştiricinin yazdığı sabit bir kuralla karar verir.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_01_WhatGenerativeAiIs;
 
 public static class RefundByRule

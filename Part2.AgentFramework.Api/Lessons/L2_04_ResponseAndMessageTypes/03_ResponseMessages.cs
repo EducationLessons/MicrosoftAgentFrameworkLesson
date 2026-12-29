@@ -1,3 +1,5 @@
+// Bir çalıştırmanın her adımını (tool isteği, sonucu ve cevap) yanıtın mesajlarından okur.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

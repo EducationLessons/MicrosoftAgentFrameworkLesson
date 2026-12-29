@@ -1,3 +1,5 @@
+// Ders 1.20 (Belgeleri içeri alma ve bölme): tokenizer'ı kaydeder ve dersin endpoint'lerini /1-20 altında toplar.
+
 using Microsoft.ML.Tokenizers;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_20_DocumentIngestion;

@@ -1,3 +1,5 @@
+// Bir karar modeline evet/hayır sorusu sorar ve cevabı olasılık olarak alır.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_23_DecisionModels;

@@ -1,3 +1,5 @@
+// GetResponseAsync ile modele tek bir soru sorar ve cevabın tamamını bekler.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_04_GettingAResponse;

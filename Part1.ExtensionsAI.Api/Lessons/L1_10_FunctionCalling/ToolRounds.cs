@@ -1,3 +1,5 @@
+// Bir yanıttan, modelin her turda hangi tool'ları istediğini okur.
+
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 

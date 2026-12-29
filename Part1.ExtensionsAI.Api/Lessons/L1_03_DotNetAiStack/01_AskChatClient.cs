@@ -1,3 +1,5 @@
+// Soruyu Microsoft.Extensions.AI'ın IChatClient arayüzüyle sorar; mesaj listesini bizim kodumuz oluşturur.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_03_DotNetAiStack;

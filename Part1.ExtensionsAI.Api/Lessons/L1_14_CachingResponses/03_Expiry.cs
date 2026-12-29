@@ -1,3 +1,5 @@
+// Cache'teki cevaplara 30 saniyelik bir ömür verir.
+
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Caching.Distributed;

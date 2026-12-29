@@ -1,3 +1,5 @@
+// Belgeyi, token sayısına göre örtüşen chunk'lara böler.
+
 using Microsoft.Extensions.DataIngestion;
 using Microsoft.Extensions.DataIngestion.Chunkers;
 using Microsoft.ML.Tokenizers;

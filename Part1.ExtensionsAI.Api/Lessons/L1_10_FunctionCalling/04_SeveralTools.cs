@@ -1,3 +1,5 @@
+// Modele birden fazla tool verir; hangilerini hangi sırayla kullanacağına model karar verir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_10_FunctionCalling;

@@ -1,3 +1,5 @@
+// Agent'ı değiştirmeden, yalnızca tek bir çalıştırma için geçerli seçenekler verir.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

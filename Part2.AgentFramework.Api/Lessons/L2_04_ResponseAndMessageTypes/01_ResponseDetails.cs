@@ -1,3 +1,5 @@
+// AgentResponse'un metin dışında taşıdığı bilgileri (bitiş nedeni, token'lar, ID'ler) gösterir.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

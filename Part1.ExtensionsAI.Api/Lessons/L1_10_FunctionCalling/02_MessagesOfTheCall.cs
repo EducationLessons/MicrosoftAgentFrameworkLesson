@@ -1,3 +1,5 @@
+// Bir tool çağrısı sırasında model ile uygulama arasında gidip gelen mesajları ve tool'un şemasını gösterir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_10_FunctionCalling;

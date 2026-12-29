@@ -1,3 +1,5 @@
+// Bir sorguya anlamca en yakın müşteri mesajlarını bulur.
+
 using System.Numerics.Tensors;
 using Microsoft.Extensions.AI;
 

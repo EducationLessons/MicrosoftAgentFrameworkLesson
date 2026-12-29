@@ -1,3 +1,5 @@
+// Oturum açmış müşterinin ID'sini tool'lara sunan servisi tanımlar.
+
 using System.Security.Claims;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_11_FunctionDataErrors;

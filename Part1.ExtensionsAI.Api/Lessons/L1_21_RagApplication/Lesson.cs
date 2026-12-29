@@ -1,3 +1,5 @@
+// Ders 1.21 (RAG uygulaması): belge collection'ını kaydeder ve dersin endpoint'lerini /1-21 altında toplar.
+
 using Microsoft.Extensions.VectorData;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_21_RagApplication;

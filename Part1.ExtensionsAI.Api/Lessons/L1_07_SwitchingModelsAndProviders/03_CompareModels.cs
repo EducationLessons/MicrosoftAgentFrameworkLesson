@@ -1,3 +1,5 @@
+// Aynı soruyu birkaç modele aynı anda sorar; sürelerini, token'larını ve cevaplarını karşılaştırır.
+
 using System.Diagnostics;
 using Microsoft.Extensions.AI;
 

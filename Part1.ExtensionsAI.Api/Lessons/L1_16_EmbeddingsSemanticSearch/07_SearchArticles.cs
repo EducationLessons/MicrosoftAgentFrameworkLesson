@@ -1,3 +1,5 @@
+// Index'teki yardım makaleleri arasında anlama göre arama yapar.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_16_EmbeddingsSemanticSearch;

@@ -1,3 +1,5 @@
+// İki görseli tek bir mesajda agent'a gönderir ve karşılaştırmasını ister.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

@@ -1,3 +1,5 @@
+// Bir sorunun token sayısını modeli çağırmadan önce hesaplar ve çok uzun soruları reddeder.
+
 using Microsoft.ML.Tokenizers;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_02_TokensContextTemperature;

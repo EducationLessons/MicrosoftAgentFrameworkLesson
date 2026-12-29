@@ -1,3 +1,5 @@
+// Sohbet geçmişinde saklanan mesajları, tool istekleri ve sonuçlarıyla birlikte listeler.
+
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 

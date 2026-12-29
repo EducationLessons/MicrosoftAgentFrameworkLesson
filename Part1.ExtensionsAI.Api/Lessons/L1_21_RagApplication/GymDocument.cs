@@ -1,3 +1,5 @@
+// Aranacak spor salonu belgesinin alanlarını tanımlar.
+
 using Microsoft.Extensions.VectorData;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_21_RagApplication;

@@ -1,3 +1,5 @@
+// Çalışan ID'si, izin bakiyesi ve maaş günü için üç insan kaynakları tool'unu tanımlar.
+
 using System.ComponentModel;
 using Microsoft.Extensions.AI;
 

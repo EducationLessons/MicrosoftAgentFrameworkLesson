@@ -1,3 +1,5 @@
+// Eski mesajları atmak yerine modele özetletir ve soruyu bu özetle birlikte gönderir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_15_ReducingChatHistory;

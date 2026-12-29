@@ -1,3 +1,5 @@
+// Modelin cevabını bir enum değeri olarak alır ve böylece bir mesajı sınıflandırır.
+
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.AI;
 

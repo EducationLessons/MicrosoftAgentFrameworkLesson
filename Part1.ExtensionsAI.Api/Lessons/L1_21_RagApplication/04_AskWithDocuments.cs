@@ -1,3 +1,5 @@
+// RAG'in tamamı: ilgili belgeleri bulur, prompt'a ekler ve kaynaklarıyla birlikte cevap üretir.
+
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.VectorData;

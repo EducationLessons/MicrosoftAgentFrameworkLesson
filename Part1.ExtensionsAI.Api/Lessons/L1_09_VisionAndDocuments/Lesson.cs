@@ -1,3 +1,5 @@
+// Ders 1.9 (Görselleri ve belgeleri okuma): dersin endpoint'lerini /1-09 altında toplar.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_09_VisionAndDocuments;
 
 public static class Lesson

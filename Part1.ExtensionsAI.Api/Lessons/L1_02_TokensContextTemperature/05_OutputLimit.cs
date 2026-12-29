@@ -1,3 +1,5 @@
+// Çıktı token'larına sınır koyar ve sınıra ulaşan cevabın nasıl kesildiğini gösterir.
+
 using OpenAI;
 using OpenAI.Chat;
 

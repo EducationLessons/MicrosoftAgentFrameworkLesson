@@ -1,3 +1,5 @@
+// Bir tool'a yanlış ya da eksik argüman gönderildiğinde ne olduğunu model kullanmadan gösterir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_11_FunctionDataErrors;

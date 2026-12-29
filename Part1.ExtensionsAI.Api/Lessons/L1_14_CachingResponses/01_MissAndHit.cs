@@ -1,3 +1,5 @@
+// Cevapları cache'te saklar ve aynı soru yeniden sorulduğunda modeli çağırmadan cevap verir.
+
 using System.Diagnostics;
 using Microsoft.Extensions.AI;
 

@@ -1,3 +1,5 @@
+// Bir cevabın eksiksizliğini hakem modelle puanlayan yardımcı metodu içerir.
+
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.AI.Evaluation;
 using Microsoft.Extensions.AI.Evaluation.Quality;

@@ -1,3 +1,5 @@
+// Yalnızca system mesajını içeren yeni bir konuşma başlatır ve ID'sini döndürür.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_04_GettingAResponse;

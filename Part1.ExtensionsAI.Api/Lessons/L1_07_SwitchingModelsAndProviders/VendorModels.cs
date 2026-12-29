@@ -1,3 +1,5 @@
+// Bu derste kullanılmasına izin verilen modellerin listesini tutar.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_07_SwitchingModelsAndProviders;
 
 public static class VendorModels

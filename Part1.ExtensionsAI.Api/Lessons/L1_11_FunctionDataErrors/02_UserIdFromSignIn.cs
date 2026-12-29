@@ -1,3 +1,5 @@
+// Kullanıcı ID'sini modelden değil oturum bilgisinden alarak tool'u güvenli hâle getirir (doğru örnek).
+
 using System.Security.Claims;
 using Microsoft.Extensions.AI;
 

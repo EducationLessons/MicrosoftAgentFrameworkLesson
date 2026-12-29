@@ -1,3 +1,5 @@
+// RAG'in yalnızca arama adımını çalıştırır ve soruya en yakın belgeleri listeler.
+
 using Microsoft.Extensions.VectorData;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_21_RagApplication;

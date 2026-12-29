@@ -1,3 +1,5 @@
+// E-posta adreslerini ve kart numaralarını, mesaj modele gitmeden önce çıkaran bir middleware ekler.
+
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.AI;
 

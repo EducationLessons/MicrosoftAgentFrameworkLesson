@@ -1,3 +1,5 @@
+// Bir PDF'i başlık ve metin bloklarına ayırır, her bloğun hangi sayfadan geldiğini gösterir.
+
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DocumentExtraction;
 using Microsoft.Extensions.Documents;

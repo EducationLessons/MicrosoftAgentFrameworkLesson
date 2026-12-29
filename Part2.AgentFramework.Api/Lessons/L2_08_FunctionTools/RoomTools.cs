@@ -1,3 +1,5 @@
+// Agent'ın toplantı odaları hakkında bilgi almak için kullandığı tool'ları tanımlar.
+
 using System.ComponentModel;
 using Microsoft.Extensions.AI;
 

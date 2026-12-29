@@ -1,3 +1,5 @@
+// Bir tool'un, modelin görmediği bir parametreyle dependency injection servislerine nasıl ulaştığını gösterir.
+
 using System.ComponentModel;
 using Microsoft.Extensions.AI;
 

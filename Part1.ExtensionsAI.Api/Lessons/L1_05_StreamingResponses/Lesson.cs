@@ -1,3 +1,5 @@
+// Ders 1.5 (Akış hâlinde cevaplar): dersin endpoint'lerini /1-05 altında toplar.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_05_StreamingResponses;
 
 public static class Lesson

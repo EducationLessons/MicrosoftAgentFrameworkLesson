@@ -1,3 +1,5 @@
+// Arama örneklerinde kullanılan yardım makalelerini içerir.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_16_EmbeddingsSemanticSearch;
 
 public static class HelpArticles

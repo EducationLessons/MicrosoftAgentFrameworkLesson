@@ -1,3 +1,5 @@
+// Ders 2.8 (Function tool'lar): oda servislerini kaydeder ve dersin endpoint'lerini /2-08 altında toplar.
+
 namespace Part2.AgentFramework.Api.Lessons.L2_08_FunctionTools;
 
 public static class Lesson

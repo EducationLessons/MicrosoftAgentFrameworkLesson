@@ -1,3 +1,5 @@
+// Birkaç tur süren bir sohbette tam geçmiş ile özetlenen geçmişin token kullanımını karşılaştırır.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_15_ReducingChatHistory;

@@ -1,3 +1,5 @@
+// Container'a kayıtlı bir agent'ı adıyla alır ve bir endpoint içinde çalıştırır.
+
 using Microsoft.Agents.AI;
 
 namespace Part2.AgentFramework.Api.Lessons.L2_07_DevUI;

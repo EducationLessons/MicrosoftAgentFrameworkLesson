@@ -1,3 +1,5 @@
+// Aynı iade kararını kural yazmadan, görevi düz cümlelerle anlatarak üretken yapay zekâ modeline verdirir.
+
 using OpenAI;
 using OpenAI.Chat;
 

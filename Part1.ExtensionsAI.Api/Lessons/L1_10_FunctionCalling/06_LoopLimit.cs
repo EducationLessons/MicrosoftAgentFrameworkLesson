@@ -1,3 +1,5 @@
+// Bir istekteki tool turlarının sayısını sınırlayınca cevabın nasıl değiştiğini gösterir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_10_FunctionCalling;

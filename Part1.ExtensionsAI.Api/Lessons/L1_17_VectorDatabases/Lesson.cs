@@ -1,3 +1,5 @@
+// Ders 1.17 (Vektör veritabanları): Qdrant'ı ve SQL Server'ı kaydeder, dersin endpoint'lerini /1-17 altında toplar.
+
 using CommunityToolkit.VectorData.Qdrant;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.VectorData;

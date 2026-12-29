@@ -1,3 +1,5 @@
+// Cevap formatını agent için kalıcı ya da tek bir çalıştırma için geçici olarak ayarlar.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

@@ -1,3 +1,5 @@
+// Tool kullanan çok turlu bir sohbet yürütür ve tool mesajlarını da geçmişe kaydeder.
+
 using System.Net.ServerSentEvents;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.AI;

@@ -1,3 +1,5 @@
+// Cevapları puanlayan hakem modelin chat client'ını kaydeder.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_22_EvaluatingResponses;

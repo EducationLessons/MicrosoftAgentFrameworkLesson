@@ -1,3 +1,5 @@
+// Ders 1.12 (MCP tool'ları): tool çalıştıran istemciyi kaydeder ve dersin endpoint'lerini /1-12 altında toplar.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_12_McpTools;

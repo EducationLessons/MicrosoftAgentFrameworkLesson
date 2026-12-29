@@ -1,3 +1,5 @@
+// Vektör veritabanındaki bir belge chunk'ının alanlarını tanımlar.
+
 using Microsoft.Extensions.VectorData;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_20_DocumentIngestion;

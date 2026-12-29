@@ -1,3 +1,5 @@
+// Agent'ları tarayıcıda denemeye yarayan DevUI'ı yalnızca Development ortamında ekler.
+
 using Microsoft.Agents.AI.DevUI;
 
 namespace Part2.AgentFramework.Api.Lessons.L2_07_DevUI;

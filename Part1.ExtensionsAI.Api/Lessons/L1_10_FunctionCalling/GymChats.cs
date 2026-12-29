@@ -1,3 +1,5 @@
+// Spor salonu sohbetlerinin geçmişini bellekte saklar.
+
 using System.Collections.Concurrent;
 using Microsoft.Extensions.AI;
 

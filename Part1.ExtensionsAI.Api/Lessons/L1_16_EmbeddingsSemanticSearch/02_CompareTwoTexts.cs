@@ -1,3 +1,5 @@
+// İki metnin anlamca ne kadar yakın olduğunu cosine similarity ile ölçer.
+
 using System.Numerics.Tensors;
 using Microsoft.Extensions.AI;
 

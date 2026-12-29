@@ -1,3 +1,5 @@
+// Bir metnin, modelin okuduğu parçalara (token'lara) nasıl bölündüğünü gösterir.
+
 using Microsoft.ML.Tokenizers;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_01_WhatGenerativeAiIs;

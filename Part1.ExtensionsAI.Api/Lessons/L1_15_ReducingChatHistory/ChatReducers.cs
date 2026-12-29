@@ -1,3 +1,5 @@
+// Geçmişi kısaltan iki reducer'ı ve bunları kullanan chat client'ları kaydeder.
+
 using Microsoft.Extensions.AI;
 
 // İki reducer ve UseChatReducer deneyseldir, bu yüzden derleyici build'i MEAI001 ile durdurur.

@@ -1,3 +1,5 @@
+// Spor salonunun örnek belgelerini ve modele emir vermeye çalışan kötü niyetli bir metni içerir.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_21_RagApplication;
 
 public static class SampleDocuments

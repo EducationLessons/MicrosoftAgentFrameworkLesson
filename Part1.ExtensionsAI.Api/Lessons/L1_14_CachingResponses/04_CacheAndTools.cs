@@ -1,3 +1,5 @@
+// Cache'in tool döngüsünün dışında mı içinde mi durduğunun sonucu nasıl değiştirdiğini gösterir.
+
 using System.ComponentModel;
 using Microsoft.Extensions.AI;
 

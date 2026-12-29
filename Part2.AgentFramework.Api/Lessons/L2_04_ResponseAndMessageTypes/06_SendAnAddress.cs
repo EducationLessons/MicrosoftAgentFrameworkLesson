@@ -1,3 +1,5 @@
+// Bir görselin kendisini değil, yalnızca adresini UriContent ile agent'a gönderir.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

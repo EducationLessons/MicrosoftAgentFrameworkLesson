@@ -1,3 +1,5 @@
+// Aynı soruyu, IChatClient üzerine kurulan ve kendi talimatlarını taşıyan bir Agent Framework agent'ına sorar.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 

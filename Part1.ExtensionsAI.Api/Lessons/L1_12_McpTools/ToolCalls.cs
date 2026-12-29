@@ -1,3 +1,5 @@
+// Bir yanıttan, modelin istediği tool çağrılarını okur.
+
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 

@@ -1,3 +1,5 @@
+// Ders 2.5 (Agent'larla yapılandırılmış çıktı): dersin endpoint'lerini /2-05 altında toplar.
+
 namespace Part2.AgentFramework.Api.Lessons.L2_05_StructuredOutput;
 
 public static class Lesson

@@ -1,3 +1,5 @@
+// Kullanıcı ID'sini modelin doldurmasına izin vermenin neden güvensiz olduğunu gösterir (yanlış örnek).
+
 using System.Security.Claims;
 using Microsoft.Extensions.AI;
 

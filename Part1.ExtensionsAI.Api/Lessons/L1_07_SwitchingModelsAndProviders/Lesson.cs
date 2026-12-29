@@ -1,3 +1,5 @@
+// Ders 1.7 (Model ve sağlayıcı değiştirme): dersin endpoint'lerini /1-07 altında toplar.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_07_SwitchingModelsAndProviders;
 
 public static class Lesson

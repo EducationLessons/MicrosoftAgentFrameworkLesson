@@ -1,3 +1,5 @@
+// Görseli bir agent'a yalnızca bir kez okutur, sonraki soruları çıkarılan metin üzerinden başka bir agent'a sorar.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

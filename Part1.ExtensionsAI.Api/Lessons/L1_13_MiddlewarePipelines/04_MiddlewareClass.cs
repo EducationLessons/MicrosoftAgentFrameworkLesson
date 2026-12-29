@@ -1,3 +1,5 @@
+// Kendi middleware sınıfımızı pipeline'a ekler; hem normal hem akış çağrılarında kullanır.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_13_MiddlewarePipelines;

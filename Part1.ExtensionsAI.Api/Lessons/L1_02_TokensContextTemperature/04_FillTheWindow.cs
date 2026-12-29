@@ -1,3 +1,5 @@
+// Mesajlar modelin context window'una sığmadığında ne olduğunu gösterir.
+
 using System.ClientModel;
 using OpenAI;
 using OpenAI.Chat;

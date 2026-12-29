@@ -1,3 +1,5 @@
+// Makaleleri, sorudaki kelimelere göre SQL Server full-text search ile bulur.
+
 using Microsoft.EntityFrameworkCore;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_18_HybridSearch;

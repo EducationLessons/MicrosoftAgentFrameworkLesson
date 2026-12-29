@@ -1,3 +1,5 @@
+// Modeli koddan değil yapılandırmadan seçer, böylece model kod değişmeden değiştirilebilir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_07_SwitchingModelsAndProviders;

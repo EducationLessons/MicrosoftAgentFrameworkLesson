@@ -1,3 +1,5 @@
+// Agent'a, servisleri dependency injection ile alan bir sınıfın metotlarını tool olarak verir.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

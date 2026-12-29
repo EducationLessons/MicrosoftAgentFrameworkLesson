@@ -1,3 +1,5 @@
+// Örnekteki kullanıcıları ve kimin onay verebileceğini tanımlar.
+
 namespace Part2.AgentFramework.Api.Lessons.L2_09_ToolApproval;
 
 // Örnek, oturum açmadan çalışsın diye gerçek bir girişin yerini tutar. Gerçek anahtarları asla kodda tutmayın.

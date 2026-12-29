@@ -1,3 +1,5 @@
+// Yüklenen bir görseli soruyla birlikte modele gönderir ve görsele göre cevap alır.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_09_VisionAndDocuments;
@@ -6,19 +8,21 @@ public static class ReadAnImage
 {
     public static void Map(RouteGroupBuilder lesson)
     {
-        lesson.MapPost("/read-an-image", ReadAsync);
+        // IFormFile alan endpoint'ler antiforgery token'ı ister. Burada cookie ile giriş yok, bu yüzden kapatılır.
+        lesson.MapPost("/read-an-image", ReadAsync).DisableAntiforgery();
     }
 
-    // İstek gövdesi, görsel dosyasının kendisidir.
-    private async static Task<IResult> ReadAsync(string question, HttpRequest request, IChatClient chatClient, CancellationToken cancellationToken)
+    // Görsel, multipart/form-data isteğindeki "file" alanından gelir.
+    private async static Task<IResult> ReadAsync(string question, IFormFile file, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        if (request.ContentType is not ("image/png" or "image/jpeg"))
+        if (file.ContentType is not ("image/png" or "image/jpeg"))
         {
             return Results.Problem("PNG ya da JPEG biçiminde bir görsel gönderin.", statusCode: StatusCodes.Status415UnsupportedMediaType);
         }
 
         // DataContent, byte'ları ve media type'ı tutar.
-        DataContent image = await DataContent.LoadFromAsync(request.Body, request.ContentType, cancellationToken);
+        await using Stream stream = file.OpenReadStream();
+        DataContent image = await DataContent.LoadFromAsync(stream, file.ContentType, cancellationToken);
 
         // Tek bir user mesajı hem soruyu hem görseli taşır.
         ChatMessage[] messages =

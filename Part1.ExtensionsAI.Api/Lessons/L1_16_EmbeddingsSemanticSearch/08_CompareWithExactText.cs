@@ -1,3 +1,5 @@
+// Anlama göre arama ile tam metin eşleşmesinin sonuçlarını yan yana karşılaştırır.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_16_EmbeddingsSemanticSearch;

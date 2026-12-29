@@ -1,3 +1,5 @@
+// Ders 2.2 (İlk agent): dersin endpoint'lerini /2-02 altında toplar.
+
 namespace Part2.AgentFramework.Api.Lessons.L2_02_FirstAgent;
 
 public static class Lesson

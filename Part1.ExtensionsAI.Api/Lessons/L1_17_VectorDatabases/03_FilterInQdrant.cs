@@ -1,3 +1,5 @@
+// Qdrant'taki vektör aramasını kitap türüne göre filtreler.
+
 using Microsoft.Extensions.VectorData;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_17_VectorDatabases;

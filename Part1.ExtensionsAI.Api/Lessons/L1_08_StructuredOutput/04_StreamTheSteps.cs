@@ -1,3 +1,5 @@
+// Yapılandırılmış cevabı akış olarak okur ve tamamlanan her adımı beklemeden gönderir.
+
 using System.Net.ServerSentEvents;
 using System.Runtime.CompilerServices;
 using System.Text;

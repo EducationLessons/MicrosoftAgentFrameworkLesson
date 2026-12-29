@@ -1,3 +1,5 @@
+// Embedding çağrılarının harcadığı token'ları kendi middleware'imizle sayar.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_16_EmbeddingsSemanticSearch;

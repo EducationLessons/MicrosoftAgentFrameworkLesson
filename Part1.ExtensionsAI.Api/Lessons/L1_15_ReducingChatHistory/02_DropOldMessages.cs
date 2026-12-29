@@ -1,3 +1,5 @@
+// Eski mesajları modele göndermeyerek token kullanımını azaltır.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_15_ReducingChatHistory;

@@ -1,3 +1,5 @@
+// Okuma, bölme, anahtar kelime ekleme ve kaydetme adımlarını tek bir ingestion pipeline'ında birleştirir.
+
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DataIngestion;
 using Microsoft.Extensions.VectorData;

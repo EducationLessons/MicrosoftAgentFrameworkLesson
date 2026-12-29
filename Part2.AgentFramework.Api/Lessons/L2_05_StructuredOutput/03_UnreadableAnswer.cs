@@ -1,3 +1,5 @@
+// Agent'ın cevabı beklenen türe çevrilemediğinde hatayı yakalar.
+
 using System.Text.Json;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;

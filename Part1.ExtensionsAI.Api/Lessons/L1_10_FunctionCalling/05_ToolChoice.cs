@@ -1,3 +1,5 @@
+// ChatToolMode ile modelin tool kullanımını serbest bırakır, yasaklar ya da zorunlu kılar.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_10_FunctionCalling;

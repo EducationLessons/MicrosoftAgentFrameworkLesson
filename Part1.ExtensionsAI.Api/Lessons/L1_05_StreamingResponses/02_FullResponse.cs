@@ -1,3 +1,5 @@
+// Cevabı akış olarak gönderir ve sonunda parçaları birleştirip tam cevabı token kullanımıyla döndürür.
+
 using System.Net.ServerSentEvents;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.AI;

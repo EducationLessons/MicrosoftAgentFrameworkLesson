@@ -1,3 +1,5 @@
+// Onay isteğine kimse karar vermeden yeni bir mesaj gelirse ne olduğunu gösterir.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 

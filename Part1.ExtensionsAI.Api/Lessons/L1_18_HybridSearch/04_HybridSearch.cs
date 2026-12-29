@@ -1,3 +1,5 @@
+// Kelime ve vektör aramasının sonuçlarını Reciprocal Rank Fusion (RRF) ile tek listede birleştirir.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_18_HybridSearch;

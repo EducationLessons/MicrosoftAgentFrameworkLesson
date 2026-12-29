@@ -1,3 +1,5 @@
+// MCP sunucusunun tool'larından yalnızca izin verdiklerimizi modele sunar.
+
 using Microsoft.Extensions.AI;
 using ModelContextProtocol.Client;
 

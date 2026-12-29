@@ -1,3 +1,5 @@
+// Serbest yazılmış bir mesajdan, alanları belli bir C# nesnesi (destek kaydı) çıkarır.
+
 using System.ComponentModel;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.AI;

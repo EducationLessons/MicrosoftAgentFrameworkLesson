@@ -1,3 +1,5 @@
+// Qdrant'ta bir sorguya anlamca en yakın kitapları bulur.
+
 using Microsoft.Extensions.VectorData;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_17_VectorDatabases;

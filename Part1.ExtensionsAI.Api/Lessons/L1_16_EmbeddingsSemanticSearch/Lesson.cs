@@ -1,3 +1,5 @@
+// Ders 1.16 (Embedding'ler ve anlamsal arama): üreticileri ve index'i kaydeder, endpoint'leri /1-16 altında toplar.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_16_EmbeddingsSemanticSearch;
 
 public static class Lesson

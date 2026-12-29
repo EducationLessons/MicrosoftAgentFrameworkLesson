@@ -1,3 +1,5 @@
+// Tool çağrısı döngüsünü hazır middleware olmadan, adım adım kendi kodumuzla yürütür.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_10_FunctionCalling;

@@ -1,3 +1,5 @@
+// StopSequences ile model belirli bir metni yazacağı anda cevabı durdurur.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_06_ChatOptions;

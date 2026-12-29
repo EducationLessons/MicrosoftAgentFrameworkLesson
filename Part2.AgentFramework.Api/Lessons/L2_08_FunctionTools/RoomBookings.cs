@@ -1,3 +1,5 @@
+// Örnek toplantı odalarını ve bugünkü dolu saatlerini içerir.
+
 namespace Part2.AgentFramework.Api.Lessons.L2_08_FunctionTools;
 
 // Ofisin verileri. Gerçek bir uygulamada veritabanından gelir.

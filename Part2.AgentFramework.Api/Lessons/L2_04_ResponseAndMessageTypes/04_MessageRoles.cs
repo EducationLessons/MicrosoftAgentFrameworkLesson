@@ -1,3 +1,5 @@
+// Agent'a rolleriyle birlikte önceki mesajları da gönderir ve cevabı aynı listeye ekler.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

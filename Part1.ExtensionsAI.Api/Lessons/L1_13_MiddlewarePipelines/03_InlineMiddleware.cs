@@ -1,3 +1,5 @@
+// Her çağrıya bugünün tarihini ekleyen bir middleware'i tek bir lambda ile yazar.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_13_MiddlewarePipelines;

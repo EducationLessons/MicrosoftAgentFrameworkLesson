@@ -1,3 +1,5 @@
+// Müşterilerin örnek siparişlerini bellekte tutar.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_11_FunctionDataErrors;
 
 public class OrderStore

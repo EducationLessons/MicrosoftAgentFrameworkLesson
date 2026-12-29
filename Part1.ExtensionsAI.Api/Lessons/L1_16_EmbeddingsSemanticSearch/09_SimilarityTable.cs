@@ -1,3 +1,5 @@
+// Birkaç metnin birbirine benzerliğini bir tablo olarak gösterir.
+
 using System.Globalization;
 using System.Numerics.Tensors;
 using Microsoft.Extensions.AI;

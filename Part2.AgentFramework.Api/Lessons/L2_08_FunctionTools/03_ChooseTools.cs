@@ -1,3 +1,5 @@
+// Aynı tool'lara sahip iki agent'ın, talimatlarına göre farklı tool'lar seçtiğini gösterir.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

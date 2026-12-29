@@ -1,3 +1,5 @@
+// Beklenen bilgiyi ve kelime sınırını kontrol eden kendi IEvaluator sınıfımızı tanımlar.
+
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.AI.Evaluation;
 

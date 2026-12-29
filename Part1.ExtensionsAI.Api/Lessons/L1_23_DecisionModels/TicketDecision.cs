@@ -1,3 +1,5 @@
+// Bir destek kaydı için modele sorulan soruları ve cevapların türlerini tanımlar.
+
 using System.ComponentModel;
 using Microsoft.Extensions.AI;
 

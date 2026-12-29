@@ -1,3 +1,5 @@
+// İki farklı prompt'u aynı sorularla test eder ve sonuçlarını puanlarla karşılaştırır.
+
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.AI.Evaluation;
 

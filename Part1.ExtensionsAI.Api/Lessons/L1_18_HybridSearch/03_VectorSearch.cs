@@ -1,3 +1,5 @@
+// Makaleleri, sorunun anlamına göre vektör mesafesiyle bulur.
+
 using Microsoft.Data.SqlTypes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;

@@ -1,3 +1,5 @@
+// Modele yalnızca güvenli ve işe yarar hata mesajları gönderir, ayrıntıları ise log'a yazar.
+
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 

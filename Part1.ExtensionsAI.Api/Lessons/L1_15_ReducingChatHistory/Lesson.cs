@@ -1,3 +1,5 @@
+// Ders 1.15 (Sohbet geçmişini kısaltma): reducer'ları kaydeder ve dersin endpoint'lerini /1-15 altında toplar.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_15_ReducingChatHistory;
 
 public static class Lesson

@@ -1,3 +1,5 @@
+// Taranmış bir belgeyi vision modeline okutur ve metnini Markdown olarak alır.
+
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DocumentExtraction;
 using Microsoft.Extensions.Documents;

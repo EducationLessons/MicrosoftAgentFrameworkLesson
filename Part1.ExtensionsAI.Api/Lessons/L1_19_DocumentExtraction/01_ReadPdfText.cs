@@ -1,3 +1,5 @@
+// Bir PDF'in içindeki metni model kullanmadan okur.
+
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DocumentExtraction;
 using Microsoft.Extensions.Documents;

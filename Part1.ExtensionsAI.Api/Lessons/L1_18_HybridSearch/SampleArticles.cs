@@ -1,3 +1,5 @@
+// Aranacak kahve makinesi destek makalelerini içerir.
+
 namespace Part1.ExtensionsAI.Api.Lessons.L1_18_HybridSearch;
 
 public static class SampleArticles

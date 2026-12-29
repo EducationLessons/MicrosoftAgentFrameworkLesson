@@ -1,3 +1,5 @@
+// Konuşmaların mesaj geçmişini ID'leriyle birlikte bellekte saklar.
+
 using System.Collections.Concurrent;
 using Microsoft.Extensions.AI;
 

@@ -1,3 +1,5 @@
+// Yardım makalelerinin vektörlerini bir kez oluşturur ve bellekteki arama index'ine kaydeder.
+
 using Microsoft.Extensions.AI;
 
 namespace Part1.ExtensionsAI.Api.Lessons.L1_16_EmbeddingsSemanticSearch;

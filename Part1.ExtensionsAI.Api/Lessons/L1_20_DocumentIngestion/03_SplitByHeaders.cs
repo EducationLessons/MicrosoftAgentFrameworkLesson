@@ -1,3 +1,5 @@
+// Belgeyi başlıklarına göre chunk'lara böler ve her chunk'ın hangi başlığa ait olduğunu korur.
+
 using Microsoft.Extensions.DataIngestion;
 using Microsoft.ML.Tokenizers;
 

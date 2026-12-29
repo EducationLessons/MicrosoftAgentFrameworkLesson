@@ -1,3 +1,5 @@
+// Bir chat client'tan ilk agent'ı oluşturur ve tek bir görevle çalıştırır.
+
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Part2.AgentFramework.Api.Shared;

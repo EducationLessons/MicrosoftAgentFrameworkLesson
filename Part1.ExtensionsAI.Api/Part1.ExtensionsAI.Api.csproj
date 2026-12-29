@@ -16,6 +16,7 @@
     <PackageReference Include="Microsoft.Agents.AI" Version="1.29.0" />
     <!-- Aspire.Microsoft.EntityFrameworkCore.SqlServer 17.0.2, bilinen bir güvenlik açığı (NU1903) olan 11.0.0 sürümünü getirir. -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.AI" Version="11.1.0" />
     <PackageReference Include="Microsoft.Extensions.AI.Evaluation" Version="11.1.0" />

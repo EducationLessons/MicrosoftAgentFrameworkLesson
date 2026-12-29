@@ -1,3 +1,5 @@
+// Yavaş bir tool'u CancellationToken ve süre sınırıyla durdurur.
+
 using System.ComponentModel;
 using System.Diagnostics;
 using Microsoft.Extensions.AI;

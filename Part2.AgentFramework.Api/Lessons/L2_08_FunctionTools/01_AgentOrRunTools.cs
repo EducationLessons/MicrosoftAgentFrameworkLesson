@@ -1,3 +1,5 @@
+// Agent'ın kalıcı tool'u ile yalnızca tek bir çalıştırma için eklenen tool arasındaki farkı gösterir.
+
 using System.ComponentModel;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;

@@ -73,6 +73,10 @@ Content-Type: application/json
 ### 9. Sohbetin sakladığı her şey
 GET {{host}}/1-10/gym-chats/demo/messages
 
+### 10. Tool'lar veriyi EF Core DbContext'ten okur: önce kitaplar, sonra stokları
+GET {{host}}/1-10/tools-with-db-context
+    ?question=Hangi yazılım kitapları stokta var ve kaç dolar?
+
 ### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
 GET {{host}}/1-10/one-tool
 
