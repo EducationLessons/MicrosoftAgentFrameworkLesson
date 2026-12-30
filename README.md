@@ -82,6 +82,7 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.27 | [L2_27_AgentsVsWorkflows](Part2.AgentFramework.Api/Lessons/L2_27_AgentsVsWorkflows) | `/2-27/...` | What Are Workflows? From Idea to Goal in Agentic Systems (01, 02); Microsoft Agent Framework Workflows Overview (03, 04). Klasörler: `Concept` (01, 02), `Overview` (03, 04) |
 | 2.28 | [L2_28_ExecutorsEdgesEvents](Part2.AgentFramework.Api/Lessons/L2_28_ExecutorsEdgesEvents) | `/2-28/...` | Microsoft Agent Framework Workflows: Executors (01-04); Microsoft Agent Framework Workflows: Edges (05-09); Microsoft Agent Framework Workflows: Events (10-12). Model çağrısı yoktur. Klasörler: `Executors` (01-04), `Edges` (05-09), `Events` (10-12) |
 | 2.29 | [L2_29_BuilderAndExecution](Part2.AgentFramework.Api/Lessons/L2_29_BuilderAndExecution) | `/2-29/...` | Microsoft Agent Framework: Workflow Builder & Execution. Model çağrısı yoktur |
+| 2.30 | [L2_30_AgentsInWorkflows](Part2.AgentFramework.Api/Lessons/L2_30_AgentsInWorkflows) | `/2-30/...` | Agents in Workflows |
 | 2.31 | [L2_31_HumanInTheLoopWorkflow](Part2.AgentFramework.Api/Lessons/L2_31_HumanInTheLoopWorkflow) | `/2-31/...` | Human-in-the-Loop Workflows. Model kullanmaz. Bekleyen iadeler bellektedir; API yeniden başlayınca kaybolur |
 
 ### Bölüm 3: Yayınlama

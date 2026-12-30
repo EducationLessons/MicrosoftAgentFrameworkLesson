@@ -1,0 +1,27 @@
+@host = http://localhost:5201
+
+### 1a. Adım olarak agent: mesaj, sonra TurnToken, sonra cevap
+GET {{host}}/2-30/agent-as-step?orderId=1042&sendTurnToken=true
+
+### 1b. TurnToken yok: agent mesajı saklar, model çağrılmaz ve hata da gelmez
+GET {{host}}/2-30/agent-as-step?orderId=1042&sendTurnToken=false
+
+### 2a. Türü belli sonuç: ürün kırık geldi
+GET {{host}}/2-30/typed-result
+    ?orderId=1042
+    &message=Lamba kırık geldi. Ne yapabiliriz?
+
+### 2b. Türü belli sonuç: müşteri fikrini değiştirdi
+GET {{host}}/2-30/typed-result
+    ?orderId=1043
+    &message=Kulaklığı beğenmedim, geri vermek istiyorum.
+
+### 3. İki agent'ın metni parça parça gelir
+GET {{host}}/2-30/stream-agent-text?orderId=1042
+
+### 4. Agent olarak workflow
+GET {{host}}/2-30/workflow-as-agent
+    ?message=1043 numaralı siparişi iade edebilir miyim?
+
+### Hata durumu: sipariş yok, bu yüzden 404 döner ve workflow başlamaz
+GET {{host}}/2-30/agent-as-step?orderId=9999&sendTurnToken=true
