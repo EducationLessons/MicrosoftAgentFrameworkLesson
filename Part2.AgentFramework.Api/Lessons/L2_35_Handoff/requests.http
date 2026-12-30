@@ -1,0 +1,54 @@
+@host = http://localhost:5201
+
+### 1a. İlk devir: teslimat sorusunu Orders cevaplar
+GET {{host}}/2-35/first-handoff
+    ?message=1045 numaralı siparişim nerede?
+
+### 1b. İlk devir: iade isteğini Refunds cevaplar
+GET {{host}}/2-35/first-handoff
+    ?message=1043 numaralı sipariş için paramı geri istiyorum.
+
+### 1c. Devir yok: ne istendiği belli değil, bu yüzden Triage kendisi sorar
+GET {{host}}/2-35/first-handoff
+    ?message=Merhaba, yardıma ihtiyacım var.
+
+### 2a. Yeni konuşma: Triage, Orders'a devreder
+POST {{host}}/2-35/continue-conversation
+    ?message=1042 numaralı siparişim nerede?
+
+> {% client.global.set("conversationId", response.body["conversationId"]); %}
+
+### 2b. Aynı konuşma, yeni istek: mesaj doğrudan Orders'a gider (önce 2a'yı gönderin)
+POST {{host}}/2-35/continue-conversation
+    ?conversationId={{conversationId}}
+    &message=Peki 1045?
+
+### 2c. Başka bir konu: Orders geri devreder, Triage da Refunds'a verir (önce 2a'yı gönderin)
+POST {{host}}/2-35/continue-conversation
+    ?conversationId={{conversationId}}
+    &message=Lambayı beğenmedim. Paramı geri alabilir miyim?
+
+### 3a. Orders, Refunds'a devredemez: iade isteği cevapsız kalır
+GET {{host}}/2-35/allowed-handoffs
+    ?ordersToRefunds=false
+    &message=1045 numaralı sipariş nerede? Bir de 1042 için paramı geri istiyorum.
+
+### 3b. Aynı mesaj, bu kez devre izin var
+GET {{host}}/2-35/allowed-handoffs
+    ?ordersToRefunds=true
+    &message=1045 numaralı sipariş nerede? Bir de 1042 için paramı geri istiyorum.
+
+### 4a. Varsayılan: Refunds, Orders'ın tool sonucunu da görür
+GET {{host}}/2-35/what-each-agent-sees
+    ?filter=HandoffOnly
+    &message=1045 numaralı sipariş nerede? Bir de 1042 için paramı geri istiyorum.
+
+### 4b. Tool çağrıları gizli: Refunds, 1045'in nerede olduğunu bilmez
+GET {{host}}/2-35/what-each-agent-sees
+    ?filter=All
+    &message=1045 numaralı sipariş nerede? Bir de 1042 için paramı geri istiyorum.
+
+### Hata durumu: konuşma yok, bu yüzden 404 döner ve model çağrılmaz
+POST {{host}}/2-35/continue-conversation
+    ?conversationId=00000000-0000-0000-0000-000000000001
+    &message=Merhaba

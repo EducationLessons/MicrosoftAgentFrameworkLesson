@@ -87,6 +87,7 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.32 | [L2_32_CheckpointsAndResuming](Part2.AgentFramework.Api/Lessons/L2_32_CheckpointsAndResuming) | `/2-32/...` | Microsoft Agent Framework Workflows: State, Checkpoints, and Resuming. Model çağrısı yoktur. 02 ile 03 arasında API'yi dashboard'dan yeniden başlatın; checkpoint'ler `bin` altındaki `checkpoints` klasöründedir |
 | 2.33 | [L2_33_DeclarativeWorkflows](Part2.AgentFramework.Api/Lessons/L2_33_DeclarativeWorkflows) | `/2-33/...` | Declarative Workflows. Akışlar `.yaml` dosyalarındadır ve her istekte yeniden okunur. Yalnızca 03 modeli çağırır |
 | 2.34 | [L2_34_SequentialAndConcurrent](Part2.AgentFramework.Api/Lessons/L2_34_SequentialAndConcurrent) | `/2-34/...` | Sequential and Concurrent Orchestration in Microsoft Agent Framework. 04 ve 05, aynı işleri tek agent ile yapar; süre ve token sayısı karşılaştırılır |
+| 2.35 | [L2_35_Handoff](Part2.AgentFramework.Api/Lessons/L2_35_Handoff) | `/2-35/...` | Handoff Orchestration. Konuşmalar bellektedir; API yeniden başlayınca kaybolur |
 
 ### Bölüm 3: Yayınlama
 
