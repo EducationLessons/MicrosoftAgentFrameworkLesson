@@ -15,7 +15,7 @@ public static class OneAgent
 
     private async static Task<SingleAnswer> RunAsync(string question, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        using var meter = new UsageMeter(chatClient);
+        var meter = new UsageMeter(chatClient);
 
         // Aynı model ve aynı iki tool, ama ekip ve manager yok.
         AIAgent clerk = meter.AsAIAgent(

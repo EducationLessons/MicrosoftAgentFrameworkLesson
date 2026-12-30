@@ -23,7 +23,7 @@ public static class MagenticTeam
             return Results.Problem("maxRounds 1 ile 6 arasında olmalıdır.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        using var meter = new UsageMeter(chatClient);
+        var meter = new UsageMeter(chatClient);
 
         AIAgent manager = meter.AsAIAgent(name: "Manager", instructions: "Bir online mağazanın küçük bir ekibini yönetiyorsun. Türkçe yaz.").WithTelemetry();
 

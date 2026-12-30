@@ -14,7 +14,7 @@ public static class RoundRobin
 
     private async static Task<IResult> RunAsync(string product, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        using var meter = new UsageMeter(chatClient);
+        var meter = new UsageMeter(chatClient);
 
         // Manager, agent'lara AddParticipants sırasıyla söz verir ve altı turdan sonra durur.
         Workflow workflow = AgentWorkflowBuilder

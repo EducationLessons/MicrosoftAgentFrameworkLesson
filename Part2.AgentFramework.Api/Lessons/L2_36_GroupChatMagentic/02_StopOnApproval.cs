@@ -14,7 +14,7 @@ public static class StopOnApproval
 
     private async static Task<IResult> RunAsync(string product, IChatClient chatClient, CancellationToken cancellationToken)
     {
-        using var meter = new UsageMeter(chatClient);
+        var meter = new UsageMeter(chatClient);
 
         // Manager her turdan önce bu kurala bakar. MaximumIterationCount kesin sınır olarak kalır.
         Workflow workflow = AgentWorkflowBuilder

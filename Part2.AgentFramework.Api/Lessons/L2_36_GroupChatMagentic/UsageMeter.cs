@@ -5,6 +5,7 @@ using Microsoft.Extensions.AI;
 namespace Part2.AgentFramework.Api.Lessons.L2_36_GroupChatMagentic;
 
 // Yalnızca streaming olmayan çağrıları sayar.
+// Dispose etmeyin: içteki client da dispose edilir, onu ise bütün uygulama paylaşır.
 internal sealed class UsageMeter(IChatClient innerClient) : DelegatingChatClient(innerClient)
 {
     public Usage Total { get; private set; } = new(0, 0, 0);
