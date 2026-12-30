@@ -82,11 +82,19 @@ var scheduler = builder.AddContainer("durable-task-scheduler", "mcr.microsoft.co
     .WithHttpEndpoint(targetPort: 8082, name: "dashboard")
     .WithExplicitStart();
 
+// Yalnızca ders 3.11 için. Dashboard'dan başlatılır; diğer dersler bu olmadan çalışır. Foundry'deki gibi, portu PORT değişkeninden okur.
+var hostedAgent = builder.AddDotnetProject("hosted-agent", "../L3_11_FoundryHostedAgents.HostedAgent/L3_11_FoundryHostedAgents.HostedAgent.csproj")
+    .WithHttpEndpoint(port: 5311, env: "PORT")
+    .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
+    .WithHttpHealthCheck("/readiness")
+    .WithExplicitStart();
+
 var part3 = builder.AddDotnetProject("part3-publish", "../Part3.Publish.Api/Part3.Publish.Api.csproj")
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
     .WithEnvironment("ConnectionStrings__durable-task-scheduler",
         ReferenceExpression.Create($"Endpoint={scheduler.GetEndpoint("grpc")};TaskHub=default;Authentication=None"))
     .WithReference(cache)
+    .WithEnvironment("HostedAgent__Url", hostedAgent.GetEndpoint("http"))
     .WithHttpHealthCheck("/health");
 // Ders 3.5'in agent card'ları, diğer uygulamaların ulaşabileceği adresi içermelidir.
 part3.WithEnvironment("PublicUrl", part3.GetEndpoint("http"));

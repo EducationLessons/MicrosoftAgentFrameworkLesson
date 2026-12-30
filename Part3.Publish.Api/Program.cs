@@ -8,6 +8,7 @@ using Part3.Publish.Api.Lessons.L3_07_SignInAndIsolation;
 using Part3.Publish.Api.Lessons.L3_08_Observability;
 using Part3.Publish.Api.Lessons.L3_09_DurableAgents;
 using Part3.Publish.Api.Lessons.L3_10_ContainersWithAspire;
+using Part3.Publish.Api.Lessons.L3_11_FoundryHostedAgents;
 using Part3.Publish.Api.Lessons.L3_13_CiCdEvaluationGates;
 using Part3.Publish.Api.Shared;
 using ServiceDefaults;
@@ -44,6 +45,7 @@ app.MapLesson307();
 app.MapLesson308();
 app.MapLesson309();
 app.MapLesson310();
+app.MapLesson311();
 app.MapLesson313();
 
 await app.RunAsync();

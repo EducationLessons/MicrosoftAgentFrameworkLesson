@@ -1,0 +1,48 @@
+@host = http://localhost:5301
+@agent = http://localhost:5311
+
+# Önce dashboard'dan "hosted-agent" kaynağını başlatın.
+
+### 1. Foundry'nin de sorduğu adres: agent istek almaya hazır mı?
+GET {{agent}}/readiness
+
+### 2a. Agent'ı doğrudan çağırın. Cevaptaki save_run çağrısına ve tool sonucuna bakın
+POST {{agent}}/responses
+Content-Type: application/json
+
+{ "input": "Ben Elif. Bugün 5 kilometre koştum." }
+
+> {% client.global.set("agentResponseId", response.body["id"]); %}
+
+### 2b. Aynı konuşma: yalnızca önceki cevabın ID'si gider
+POST {{agent}}/responses
+Content-Type: application/json
+
+{ "input": "Adım ne ve kaç kilometre koştum?", "previous_response_id": "{{agentResponseId}}" }
+
+### 3a. API üzerinden: API, agent'ı Responses protokolüyle çağırır
+GET {{host}}/3-11/ask-hosted-agent
+    ?question=Ben Deniz. Bugün 8 kilometre koştum.
+
+> {% client.global.set("apiResponseId", response.body["responseId"]); %}
+
+### 3b. API üzerinden aynı konuşma
+GET {{host}}/3-11/ask-hosted-agent
+    ?question=Adım ne ve kaç kilometre koştum?
+    &previousResponseId={{apiResponseId}}
+
+### 4a. Dashboard'da "hosted-agent" kaynağını yeniden başlatın, sonra bunu gönderin: runsInFile artar, runsInMemory 1'den başlar
+POST {{agent}}/responses
+Content-Type: application/json
+
+{ "input": "Bugün 3 kilometre daha koştum." }
+
+### 4b. Yeniden başlattıktan sonra eski konuşma: agent adı hâlâ bilir
+GET {{host}}/3-11/ask-hosted-agent
+    ?question=Adım ne?
+    &previousResponseId={{apiResponseId}}
+
+### Hata durumu: böyle bir cevap yok, bu yüzden 404 döner
+GET {{host}}/3-11/ask-hosted-agent
+    ?question=Merhaba
+    &previousResponseId=yok
