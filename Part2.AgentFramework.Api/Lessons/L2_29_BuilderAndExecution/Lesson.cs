@@ -14,5 +14,6 @@ public static class Lesson
         ReuseWorkflow.Map(lesson);
         SharedWorkflow.Map(lesson);
         SubWorkflow.Map(lesson);
+        Visualize.Map(lesson);
     }
 }

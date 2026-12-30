@@ -24,5 +24,8 @@ GET {{host}}/2-29/shared-workflow?orderId=1044
 ### 6. Sub-workflow: içerideki executor'lar da listede görünür
 GET {{host}}/2-29/sub-workflow?orderId=1042
 
+### 7. Görselleştirme: workflow'un Mermaid metni (DOT için sonuna ?format=dot ekleyin)
+GET {{host}}/2-29/visualize
+
 ### Hata durumu: sipariş yok, bu yüzden 404 döner ve workflow başlamaz
 GET {{host}}/2-29/shared-workflow?orderId=9999
