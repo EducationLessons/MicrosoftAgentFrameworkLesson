@@ -89,6 +89,7 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.34 | [L2_34_SequentialAndConcurrent](Part2.AgentFramework.Api/Lessons/L2_34_SequentialAndConcurrent) | `/2-34/...` | Sequential and Concurrent Orchestration in Microsoft Agent Framework. 04 ve 05, aynı işleri tek agent ile yapar; süre ve token sayısı karşılaştırılır |
 | 2.35 | [L2_35_Handoff](Part2.AgentFramework.Api/Lessons/L2_35_Handoff) | `/2-35/...` | Handoff Orchestration. Konuşmalar bellektedir; API yeniden başlayınca kaybolur |
 | 2.36 | [L2_36_GroupChatMagentic](Part2.AgentFramework.Api/Lessons/L2_36_GroupChatMagentic) | `/2-36/...` | Group Chat and Magentic Orchestration in Microsoft Agent Framework. Magentic (03) bir soru için 10-15 model çağrısı yapar |
+| 2.37 | [L2_37_CallingRemoteAgentsA2A](Part2.AgentFramework.Api/Lessons/L2_37_CallingRemoteAgentsA2A) | `/2-37/...` | A2A Agent in Microsoft Agent Framework: Call Remote Agents. Uzak agent ayrı bir projedir: [L2_37_CallingRemoteAgentsA2A.RemoteAgent](L2_37_CallingRemoteAgentsA2A.RemoteAgent). Önce dashboard'dan `legal-agent` kaynağını başlatın |
 
 ### Bölüm 3: Yayınlama
 

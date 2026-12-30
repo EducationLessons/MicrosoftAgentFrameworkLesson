@@ -1,0 +1,30 @@
+@host = http://localhost:5201
+
+### Önce Aspire dashboard'unda "legal-agent" kaynağını başlat
+
+### 1. Uzak agent'ın agent card'ı. Model çağrılmaz
+GET {{host}}/2-37/read-agent-card
+
+### 2. Uzak agent'a tek bir soru
+GET {{host}}/2-37/ask-remote-agent
+    ?question=Tedarikçi 5 yıllık otomatik yenileme istiyor. Bu kabul edilir mi?
+
+### 3. Aynı session'da iki soru: uzak agent ilkini hatırlar
+GET {{host}}/2-37/continue-conversation
+    ?first=Tedarikçi Fabrikam 2 milyon euro sorumluluk üst sınırı öneriyor. Bu kabul edilir mi?
+    &second=Hangi tedarikçiyi söylemiştim ve üst sınırı 500.000 euroya indirirlerse ne olur?
+
+### 4. Akış: Agent Framework ile sunulan bir agent cevabı tek parça gönderir
+GET {{host}}/2-37/stream-answer
+    ?question=Hangi kuralları kontrol ediyorsun?
+
+### 5. Yerel satın alma agent'ı, uzak agent'ı bir tool gibi çağırır
+GET {{host}}/2-37/remote-agent-as-tool
+    ?question=Fabrikam sınırsız sorumluluk istiyor ve ödeme için 45 gün veriyor. İmzalayabilir miyim?
+
+### 6. Önce dashboard'da "legal-agent" kaynağını durdur: beş saniye sonra 503 döner. Agent çalışıyorsa cevabını döndürür
+GET {{host}}/2-37/remote-agent-not-reachable
+    ?question=90 günlük ödeme vadesi kabul edilir mi?
+
+### Hata durumu: soru yok, bu yüzden 400 döner; uzak agent çağrılmaz
+GET {{host}}/2-37/ask-remote-agent

@@ -34,6 +34,7 @@ using Part2.AgentFramework.Api.Lessons.L2_33_DeclarativeWorkflows;
 using Part2.AgentFramework.Api.Lessons.L2_34_SequentialAndConcurrent;
 using Part2.AgentFramework.Api.Lessons.L2_35_Handoff;
 using Part2.AgentFramework.Api.Lessons.L2_36_GroupChatMagentic;
+using Part2.AgentFramework.Api.Lessons.L2_37_CallingRemoteAgentsA2A;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -59,6 +60,7 @@ builder.AddLesson224();
 builder.AddLesson225();
 builder.AddLesson231();
 builder.AddLesson233();
+builder.AddLesson237();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -101,5 +103,6 @@ app.MapLesson233();
 app.MapLesson234();
 app.MapLesson235();
 app.MapLesson236();
+app.MapLesson237();
 
 await app.RunAsync();

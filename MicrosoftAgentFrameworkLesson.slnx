@@ -8,6 +8,7 @@
   <Project Path="L2_12_BuildMcpServer.McpServer/L2_12_BuildMcpServer.McpServer.csproj" />
   <Project Path="L2_15_SkillsFromMcp.McpServer/L2_15_SkillsFromMcp.McpServer.csproj" />
   <Project Path="L2_25_GoverningMcpCalls.McpServer/L2_25_GoverningMcpCalls.McpServer.csproj" />
+  <Project Path="L2_37_CallingRemoteAgentsA2A.RemoteAgent/L2_37_CallingRemoteAgentsA2A.RemoteAgent.csproj" />
   <Project Path="Part1.ExtensionsAI.Api/Part1.ExtensionsAI.Api.csproj" />
   <Project Path="Part2.AgentFramework.Api/Part2.AgentFramework.Api.csproj" />
   <Project Path="Part3.Publish.Api/Part3.Publish.Api.csproj" />

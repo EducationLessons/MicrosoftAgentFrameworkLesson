@@ -48,11 +48,20 @@ var governedMcpServer = builder.AddDotnetProject("governed-mcp-server", "../L2_2
     .WithHttpHealthCheck("/health")
     .WithExplicitStart();
 
+// Yalnızca ders 2.37 için. Dashboard'dan başlatılır; diğer dersler bu olmadan çalışır.
+var legalAgent = builder.AddDotnetProject("legal-agent", "../L2_37_CallingRemoteAgentsA2A.RemoteAgent/L2_37_CallingRemoteAgentsA2A.RemoteAgent.csproj")
+    .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
+    .WithHttpHealthCheck("/health")
+    .WithExplicitStart();
+// Agent card, diğer uygulamaların ulaşabileceği adresi içermelidir.
+legalAgent.WithEnvironment("PublicUrl", legalAgent.GetEndpoint("http"));
+
 builder.AddDotnetProject("part2-agent-framework", "../Part2.AgentFramework.Api/Part2.AgentFramework.Api.csproj")
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
     .WithReference(roomsMcpServer)
     .WithReference(skillsMcpServer)
     .WithReference(governedMcpServer)
+    .WithReference(legalAgent)
     .WithReference(cache)
     .WithHttpHealthCheck("/health");
 
