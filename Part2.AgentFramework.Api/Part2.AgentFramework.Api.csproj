@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aspire.StackExchange.Redis" Version="17.0.2" />
     <PackageReference Include="Microsoft.Agents.AI" Version="1.29.0" />
     <PackageReference Include="Microsoft.Agents.AI.DevUI" Version="1.29.0-preview.261207.1" />
     <PackageReference Include="Microsoft.Agents.AI.Mcp" Version="1.29.0-alpha.261207.1" />

@@ -68,6 +68,7 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.13 | [L2_13_AgentAsTool](Part2.AgentFramework.Api/Lessons/L2_13_AgentAsTool) | `/2-13/...` | Using an Agent as a Tool in Microsoft Agent Framework |
 | 2.14 | [L2_14_AgentSkills](Part2.AgentFramework.Api/Lessons/L2_14_AgentSkills) | `/2-14/...` | Agent Skills. Klasörler: `Skills` (skill dosyaları) |
 | 2.15 | [L2_15_SkillsFromMcp](Part2.AgentFramework.Api/Lessons/L2_15_SkillsFromMcp) | `/2-15/...` | Agent Skills from an MCP Server. MCP sunucusu ayrı bir projedir: [L2_15_SkillsFromMcp.McpServer](L2_15_SkillsFromMcp.McpServer), skill dosyaları onun `Skills` klasöründedir. Önce dashboard'dan `skills-mcp-server` kaynağını başlatın |
+| 2.18 | [L2_18_PersistingChatHistory](Part2.AgentFramework.Api/Lessons/L2_18_PersistingChatHistory) | `/2-18/...` | Persisting Chat History with Microsoft Agent Framework. Docker gerektirir: `cache` (Redis) kaynağı AppHost ile birlikte başlar |
 | 2.19 | [L2_19_ContextProviders](Part2.AgentFramework.Api/Lessons/L2_19_ContextProviders) | `/2-19/...` | Context Providers |
 
 ### Bölüm 3: Yayınlama

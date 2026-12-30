@@ -2,7 +2,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var openRouterKey = builder.AddParameterFromConfiguration("openrouter-api-key", "OPENROUTER_API_KEY", secret: true);
 
-// Yalnızca ders 1.13'ün Redis örneği (05) için, Docker gerektirir. AppHost ile birlikte başlar; diğer dersler bu olmadan çalışır.
+// Ders 1.13'ün Redis örneği (05) ve ders 2.18 için, Docker gerektirir. AppHost ile birlikte başlar; diğer dersler bu olmadan çalışır.
 // Persistent: AppHost kapanınca container silinmez. Sonraki çalıştırmada Aspire var olan container'ı kullanır.
 var cache = builder.AddRedis("cache")
     .WithLifetime(ContainerLifetime.Persistent);
@@ -47,6 +47,7 @@ builder.AddDotnetProject("part2-agent-framework", "../Part2.AgentFramework.Api/P
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
     .WithReference(roomsMcpServer)
     .WithReference(skillsMcpServer)
+    .WithReference(cache)
     .WithHttpHealthCheck("/health");
 
 builder.AddDotnetProject("part3-publish", "../Part3.Publish.Api/Part3.Publish.Api.csproj")

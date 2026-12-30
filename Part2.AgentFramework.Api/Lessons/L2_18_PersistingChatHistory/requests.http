@@ -1,0 +1,25 @@
+@host = http://localhost:5201
+
+### 1. Yeni bir konuşma başlat: cevapla birlikte bir konuşma ID'si alırsın
+POST {{host}}/2-18/start-chat
+    ?message=Merhaba, ben Ayşe. Dizüstü bilgisayarım bu sabahtan beri ofis Wi-Fi ağına bağlanmıyor.
+
+> {% client.global.set("conversationId", response.body["conversationId"]); %}
+
+### 2. Önce dashboard'dan "part2-agent-framework" kaynağını yeniden başlat, sonra gönder: agent adı ve sorunu hâlâ bilir
+POST {{host}}/2-18/continue-chat
+    ?conversationId={{conversationId}}
+    &message=Adım neydi ve hangi sorunu bildirmiştim?
+
+### 3. Kayıtlı mesajları oku. Model çağrılmaz
+GET {{host}}/2-18/read-chat
+    ?conversationId={{conversationId}}
+
+### 4. Konuşmayı sil
+DELETE {{host}}/2-18/delete-chat
+    ?conversationId={{conversationId}}
+
+### Hata durumu: konuşma silindi, bu yüzden 404 döner ve model çağrılmaz
+POST {{host}}/2-18/continue-chat
+    ?conversationId={{conversationId}}
+    &message=Adım neydi?
