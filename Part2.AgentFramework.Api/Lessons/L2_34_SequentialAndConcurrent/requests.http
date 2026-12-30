@@ -1,0 +1,34 @@
+@host = http://localhost:5201
+
+### 1a. Sıralı: yazan, kontrol eden ve kısaltan agent. Her agent bütün konuşmayı okur
+GET {{host}}/2-34/sequential
+    ?onlyLastAnswer=false
+    &notes=Berlin'de backend geliştirici. C%23 ve PostgreSQL. Haftada 32 saat, yılda 60.000 - 70.000 EUR. Haftada iki gün evden çalışma.
+
+### 1b. Sıralı: her agent yalnızca bir önceki cevabı okur. Kontrol eden agent notları görmez
+GET {{host}}/2-34/sequential
+    ?onlyLastAnswer=true
+    &notes=Berlin'de backend geliştirici. C%23 ve PostgreSQL. Haftada 32 saat, yılda 60.000 - 70.000 EUR. Haftada iki gün evden çalışma.
+
+### 2. Eşzamanlı: üç agent aynı ilana aynı anda bakar
+GET {{host}}/2-34/concurrent
+    ?ad=Genç bir ekibiz ve ana dili Almanca olan, dijital dünyada büyümüş birini arıyoruz. Dinamik bir ortamda heyecan verici işlerin sorumluluğunu alacaksın. Berlin, haftada 40 saat, harika maaş.
+
+### 3a. Kendi aggregator'ınız: itiraz var, ilan yayınlanmaz
+GET {{host}}/2-34/own-aggregator
+    ?ad=Genç bir ekibiz ve ana dili Almanca olan, dijital dünyada büyümüş birini arıyoruz. Dinamik bir ortamda heyecan verici işlerin sorumluluğunu alacaksın. Berlin, haftada 40 saat, harika maaş.
+
+### 3b. Kendi aggregator'ınız: itiraz yok, ilan yayınlanır
+GET {{host}}/2-34/own-aggregator
+    ?ad=Backend geliştirici arıyoruz. Sipariş API'mizi C%23 ile geliştirecek ve PostgreSQL sorgularını hızlandıracaksın. Berlin, haftada 32 saat, yılda 60.000 - 70.000 EUR.
+
+### 4. 01 ile aynı iş, tek agent
+GET {{host}}/2-34/one-agent-writes
+    ?notes=Berlin'de backend geliştirici. C%23 ve PostgreSQL. Haftada 32 saat, yılda 60.000 - 70.000 EUR. Haftada iki gün evden çalışma.
+
+### 5. 03 ile aynı üç soru, tek agent
+GET {{host}}/2-34/one-agent-reviews
+    ?ad=Genç bir ekibiz ve ana dili Almanca olan, dijital dünyada büyümüş birini arıyoruz. Dinamik bir ortamda heyecan verici işlerin sorumluluğunu alacaksın. Berlin, haftada 40 saat, harika maaş.
+
+### Hata durumu: ilan yok, bu yüzden 400 döner ve hiçbir agent çalışmaz
+GET {{host}}/2-34/concurrent
