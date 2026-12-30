@@ -8,6 +8,7 @@ using Part2.AgentFramework.Api.Lessons.L2_07_DevUI;
 using Part2.AgentFramework.Api.Lessons.L2_08_FunctionTools;
 using Part2.AgentFramework.Api.Lessons.L2_09_ToolApproval;
 using Part2.AgentFramework.Api.Lessons.L2_10_WebSearchCodeInterpreter;
+using Part2.AgentFramework.Api.Lessons.L2_11_HostedMcpTools;
 using Part2.AgentFramework.Api.Lessons.L2_13_AgentAsTool;
 using Part2.AgentFramework.Api.Lessons.L2_14_AgentSkills;
 using Part2.AgentFramework.Api.Shared;
@@ -24,6 +25,7 @@ builder.Services.AddProblemDetails();
 builder.AddLesson207();
 builder.AddLesson208();
 builder.AddLesson210();
+builder.AddLesson211();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -40,6 +42,7 @@ app.MapLesson207();
 app.MapLesson208();
 app.MapLesson209();
 app.MapLesson210();
+app.MapLesson211();
 app.MapLesson213();
 app.MapLesson214();
 

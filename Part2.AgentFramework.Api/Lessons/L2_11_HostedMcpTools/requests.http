@@ -1,0 +1,19 @@
+@host = http://localhost:5201
+
+### 1. MCP sunucusunu model sağlayıcısı çağırır (yaklaşık $0.01)
+GET {{host}}/2-11/ask-hosted-server
+    ?question=Microsoft .NET 11'i ne zamana kadar destekliyor?
+
+### 2. Sağlayıcının yaptığı tool çağrılarının kaydı (yaklaşık $0.01)
+GET {{host}}/2-11/read-tool-calls
+    ?question=Microsoft .NET 11'i ne zamana kadar destekliyor?
+
+### 3. Aynı soru iki yolla: çağrıyı sağlayıcı yapar, sonra bizim uygulamamız yapar
+GET {{host}}/2-11/who-calls-the-server
+    ?question=Microsoft .NET 11'i ne zamana kadar destekliyor?
+
+### 4. Sağlayıcı MCP sunucusuna ulaşamaz, bu yüzden 502
+GET {{host}}/2-11/server-not-reachable
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/2-11/ask-hosted-server
