@@ -1,0 +1,48 @@
+@host = http://localhost:5301
+@customerKey = 6f1c2a9e-8d54-4b0e-9a53-2f7f0f6f2b11
+
+### 1. Dashboard'da Traces: invoke_agent, iki chat ve bir execute_tool span'i
+GET {{host}}/3-08/read-trace
+    ?question=Çiçeklerim nerede? Sipariş numaram F-101.
+
+### 2. Birkaç kez gönderin. Dashboard'da Metrics > FlowerShop.Model > gen_ai.client.token.usage
+GET {{host}}/3-08/count-tokens
+    ?question=Çiçeklerim nerede? Sipariş numaram F-101.
+
+### 3a. Dashboard'da Metrics > FlowerShop.Cost > flower_shop.ai.cost
+GET {{host}}/3-08/measure-cost
+    ?question=F-101 numaralı sipariş nerede?
+    &feature=OrderStatus
+    &customerKey={{customerKey}}
+
+### 3b. Başka bir özellik: metrikte ikinci bir app.feature değeri oluşur
+GET {{host}}/3-08/measure-cost
+    ?question=Laleler vazoda kaç gün dayanır?
+    &feature=FlowerAdvice
+    &customerKey={{customerKey}}
+
+### 4a. Aspire mesaj metinlerini açar: ad ve telefon numarası chat span'inde görünür
+POST {{host}}/3-08/show-content
+Content-Type: application/json
+
+{ "question": "Ben Elif Yılmaz, telefonum 555-0142. F-101 numaralı siparişim nerede?" }
+
+### 4b. Aynı soru, ama metinler trace'e yazılmaz. Token sayıları yine görünür
+POST {{host}}/3-08/hide-content
+Content-Type: application/json
+
+{ "question": "Ben Elif Yılmaz, telefonum 555-0142. F-101 numaralı siparişim nerede?" }
+
+### 5a. Yavaş çalıştırma: trace'te execute_tool 3 saniye sürer
+GET {{host}}/3-08/find-run
+    ?question=F-102 numaralı sipariş nerede?
+
+### 5b. Hatalı tool: HTTP 200 döner, ama trace kırmızıdır ve exception log'dadır
+GET {{host}}/3-08/find-run
+    ?question=F-103 numaralı sipariş nerede?
+
+### Hata durumu: böyle bir özellik yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/3-08/measure-cost
+    ?question=Merhaba
+    &feature=Everything
+    &customerKey={{customerKey}}
