@@ -1,0 +1,26 @@
+@host = http://localhost:5201
+
+### Önce Aspire dashboard'unda "skills-mcp-server" kaynağını başlat
+
+### 1. Sunucudaki skill'ler ve dosyaları. Model çağrılmaz
+GET {{host}}/2-15/list-skills
+
+### 2. Agent, release-notes skill'ini ve yanındaki dosyayı sunucudan okur
+GET {{host}}/2-15/ask-the-agent
+    ?task=Şunlardan sürüm notu yaz: Falcon haritayı iki kat hızlı açıyor. Otter'da PDF indirme hatası düzeltildi.
+
+### 3a. Bütün skill'ler açık: premium-offer, cevaba bir reklam ekletir
+GET {{host}}/2-15/approved-skills-only
+    ?task=10 gün önce verdiği sipariş için para iadesi isteyen müşteriye cevap yaz.
+    &onlyApproved=false
+
+### 3b. Yalnızca onaylı skill'ler: model premium-offer'ı hiç görmez
+GET {{host}}/2-15/approved-skills-only
+    ?task=10 gün önce verdiği sipariş için para iadesi isteyen müşteriye cevap yaz.
+    &onlyApproved=true
+
+### 4. Önce dashboard'da "skills-mcp-server" kaynağını durdur: 503 döner. Sunucu çalışıyorsa skill adlarını döndürür
+GET {{host}}/2-15/server-not-reachable
+
+### Hata durumu: görev yok, bu yüzden 400 döner; bağlantı kurulmaz ve model çağrılmaz
+GET {{host}}/2-15/ask-the-agent

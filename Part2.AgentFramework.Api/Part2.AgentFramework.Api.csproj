@@ -9,9 +9,15 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Agents.AI" Version="1.29.0" />
     <PackageReference Include="Microsoft.Agents.AI.DevUI" Version="1.29.0-preview.261207.1" />
+    <PackageReference Include="Microsoft.Agents.AI.Mcp" Version="1.29.0-alpha.261207.1" />
     <PackageReference Include="Microsoft.Extensions.AI" Version="11.1.0" />
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.1.0" />
     <PackageReference Include="ModelContextProtocol" Version="2.5.0" />
+    <PackageReference Include="ModelContextProtocol.Extensions.Skills" Version="2.5.0" />
+    <!-- Microsoft.Agents.AI.Mcp, ModelContextProtocol 2.5.0 ile uyuşmayan (NU1608) 2.4.0 sürümünü getirir. -->
+    <PackageReference Include="ModelContextProtocol.Extensions.Tasks" Version="2.5.0" />
+    <!-- Microsoft.Agents.AI.Mcp, bilinen bir güvenlik açığı (NU1903) olan YamlDotNet 18.1.0 sürümünü getirir. -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <ItemGroup>

@@ -12,6 +12,7 @@ using Part2.AgentFramework.Api.Lessons.L2_11_HostedMcpTools;
 using Part2.AgentFramework.Api.Lessons.L2_12_BuildMcpServer;
 using Part2.AgentFramework.Api.Lessons.L2_13_AgentAsTool;
 using Part2.AgentFramework.Api.Lessons.L2_14_AgentSkills;
+using Part2.AgentFramework.Api.Lessons.L2_15_SkillsFromMcp;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -28,6 +29,7 @@ builder.AddLesson208();
 builder.AddLesson210();
 builder.AddLesson211();
 builder.AddLesson212();
+builder.AddLesson215();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -48,5 +50,6 @@ app.MapLesson211();
 app.MapLesson212();
 app.MapLesson213();
 app.MapLesson214();
+app.MapLesson215();
 
 await app.RunAsync();

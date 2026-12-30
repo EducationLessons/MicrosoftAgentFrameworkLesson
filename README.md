@@ -67,6 +67,7 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.12 | [L2_12_BuildMcpServer](Part2.AgentFramework.Api/Lessons/L2_12_BuildMcpServer) | `/2-12/...` | Building an MCP Server and Using It from an Agent. MCP sunucusu ayrı bir projedir: [L2_12_BuildMcpServer.McpServer](L2_12_BuildMcpServer.McpServer). Önce dashboard'dan `rooms-mcp-server` kaynağını başlatın |
 | 2.13 | [L2_13_AgentAsTool](Part2.AgentFramework.Api/Lessons/L2_13_AgentAsTool) | `/2-13/...` | Using an Agent as a Tool in Microsoft Agent Framework |
 | 2.14 | [L2_14_AgentSkills](Part2.AgentFramework.Api/Lessons/L2_14_AgentSkills) | `/2-14/...` | Agent Skills. Klasörler: `Skills` (skill dosyaları) |
+| 2.15 | [L2_15_SkillsFromMcp](Part2.AgentFramework.Api/Lessons/L2_15_SkillsFromMcp) | `/2-15/...` | Agent Skills from an MCP Server. MCP sunucusu ayrı bir projedir: [L2_15_SkillsFromMcp.McpServer](L2_15_SkillsFromMcp.McpServer), skill dosyaları onun `Skills` klasöründedir. Önce dashboard'dan `skills-mcp-server` kaynağını başlatın |
 
 ### Bölüm 3: Yayınlama
 
