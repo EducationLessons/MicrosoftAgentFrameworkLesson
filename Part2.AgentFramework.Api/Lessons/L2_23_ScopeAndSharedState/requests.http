@@ -1,0 +1,31 @@
+@host = http://localhost:5201
+
+### 1. Üç çalıştırma: "debug" middleware'i yalnızca ikincisinde var
+GET {{host}}/2-23/every-run-or-one-run
+    ?question=Kargo takip numarası nedir?
+
+### 2. ChatClientFactory: ikinci çalıştırmanın client'ı bir kat daha sarılır
+GET {{host}}/2-23/chat-client-for-one-run
+    ?question=P-1001 numaralı kargom nerede?
+
+### 3. Function middleware: agent'ınki dışta, çalıştırmanınki içte kalır
+GET {{host}}/2-23/function-middleware-order
+    ?question=P-1001 numaralı kargom nerede?
+
+### 4. Çağıran, middleware ve tool aynı nesneyi paylaşır
+GET {{host}}/2-23/data-for-one-run
+    ?customer=Ayşe
+    &question=Kargom ne zaman gelecek?
+
+### 5. Tool'un session'a yazdığı değer ikinci çalıştırmada da var
+GET {{host}}/2-23/data-in-the-session
+    ?first=P-1001 numaralı kargom nerede?
+    &second=Saat kaçta evde olmalıyım?
+
+### 6. Aynı anda iki müşteri: alan yüzünden Ayşe, Mehmet'in kargosunu görür
+GET {{host}}/2-23/field-shared-by-all
+    ?question=Kargomda ne var?
+
+### Hata durumu: müşteri yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/2-23/data-for-one-run
+    ?question=Kargom ne zaman gelecek?
