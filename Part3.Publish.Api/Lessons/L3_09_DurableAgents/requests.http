@@ -1,0 +1,58 @@
+@host = http://localhost:5301
+
+# Önce dashboard'dan durable-task-scheduler kaynağını başlatın
+
+### 1. Yeni bir konuşma başlatır ve bir ID döndürür
+POST {{host}}/3-09/chat
+    ?message=Salı günü Ankara'da bir toplantım var. Eskişehir'de oturuyorum, sabah treniyle gitmek istiyorum.
+
+> {% client.global.set("conversationId", response.body["conversationId"]); %}
+
+### 2a. Bir gezi talebi başlatır. Cevap hemen gelir (202)
+POST {{host}}/3-09/start-trip-request
+    ?city=İzmir
+
+> {% client.global.set("tripRequestId", response.body["tripRequestId"]); %}
+
+### 2b. Birkaç saniye sonra: plan hazır, onay bekleniyor. processId ve modelCallsInThisProcess değerlerine bakın
+GET {{host}}/3-09/trip-request/{{tripRequestId}}
+
+### 3a. Şimdi dashboard'da part3-publish kaynağını yeniden başlatın: process yeni, sayaç 0, plan yerinde
+GET {{host}}/3-09/trip-request/{{tripRequestId}}
+
+### 3b. Yönetici onaylar (202)
+POST {{host}}/3-09/trip-request/{{tripRequestId}}/answer
+    ?approved=true
+
+### 3c. Birkaç saniye sonra: iş bitti. Yeni process yalnızca bir model çağrısı yaptı
+GET {{host}}/3-09/trip-request/{{tripRequestId}}
+
+### 3d. Yeniden başlatmadan önceki konuşma devam eder
+POST {{host}}/3-09/chat
+    ?conversationId={{conversationId}}
+    &message=Hangi gün, hangi şehre gidiyorum?
+
+### 4a. Onay için yalnızca 10 saniye olan bir talep. Kimse cevap vermez
+POST {{host}}/3-09/start-trip-request
+    ?city=İzmir
+    &approvalSeconds=10
+
+> {% client.global.set("lateRequestId", response.body["tripRequestId"]); %}
+
+### 4b. Yaklaşık 15 saniye sonra: talep mesaj yazılmadan kapandı
+GET {{host}}/3-09/trip-request/{{lateRequestId}}
+
+### 5a. Anahtar yok: adım iki kez çalışır, seyahat ofisinde iki rezervasyon olur
+POST {{host}}/3-09/send-booking
+    ?useKey=false
+
+### 5b. Anahtar var: adım yine iki kez çalışır, ama tek rezervasyon olur
+POST {{host}}/3-09/send-booking
+    ?useKey=true
+
+### Hata durumu: mesaj yok, bu yüzden 400 döner ve model çağrılmaz
+POST {{host}}/3-09/chat
+
+### Hata durumu: biten bir talebe ikinci cevap. 409 döner
+POST {{host}}/3-09/trip-request/{{tripRequestId}}/answer
+    ?approved=true

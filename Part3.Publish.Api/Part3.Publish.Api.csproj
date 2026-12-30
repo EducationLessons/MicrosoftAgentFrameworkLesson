@@ -9,10 +9,13 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Agents.AI" Version="1.29.0" />
+    <PackageReference Include="Microsoft.Agents.AI.DurableTask" Version="1.16.1" />
     <PackageReference Include="Microsoft.Agents.AI.Hosting" Version="1.29.0-preview.261207.1" />
     <PackageReference Include="Microsoft.Agents.AI.Hosting.AGUI.AspNetCore" Version="1.29.0-preview.261207.1" />
     <PackageReference Include="Microsoft.Agents.AI.Hosting.A2A.AspNetCore" Version="1.29.0-preview.261207.1" />
     <PackageReference Include="Microsoft.Agents.AI.Hosting.OpenAI" Version="1.29.0-alpha.261207.1" />
+    <PackageReference Include="Microsoft.DurableTask.Client.AzureManaged" Version="1.28.0" />
+    <PackageReference Include="Microsoft.DurableTask.Worker.AzureManaged" Version="1.28.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
     <!-- JwtBearer 11.0.1, bilinen bir güvenlik açığı (NU1903) olan Microsoft.Bcl.Cryptography 10.0.2 sürümünü getirir. -->

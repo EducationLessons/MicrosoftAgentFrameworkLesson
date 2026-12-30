@@ -65,8 +65,17 @@ builder.AddDotnetProject("part2-agent-framework", "../Part2.AgentFramework.Api/P
     .WithReference(cache)
     .WithHttpHealthCheck("/health");
 
+// Yalnızca ders 3.9 için, Docker gerektirir. Dashboard'dan başlatılır; diğer dersler bu olmadan çalışır.
+// Emulator her şeyi bellekte tutar: bu kaynak durunca konuşmalar ve işler silinir.
+var scheduler = builder.AddContainer("durable-task-scheduler", "mcr.microsoft.com/dts/dts-emulator", "latest")
+    .WithHttpEndpoint(targetPort: 8080, name: "grpc")
+    .WithHttpEndpoint(targetPort: 8082, name: "dashboard")
+    .WithExplicitStart();
+
 var part3 = builder.AddDotnetProject("part3-publish", "../Part3.Publish.Api/Part3.Publish.Api.csproj")
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
+    .WithEnvironment("ConnectionStrings__durable-task-scheduler",
+        ReferenceExpression.Create($"Endpoint={scheduler.GetEndpoint("grpc")};TaskHub=default;Authentication=None"))
     .WithHttpHealthCheck("/health");
 // Ders 3.5'in agent card'ları, diğer uygulamaların ulaşabileceği adresi içermelidir.
 part3.WithEnvironment("PublicUrl", part3.GetEndpoint("http"));

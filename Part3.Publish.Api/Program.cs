@@ -6,6 +6,7 @@ using Part3.Publish.Api.Lessons.L3_05_PublishingOverA2A;
 using Part3.Publish.Api.Lessons.L3_06_AgUiWebClient;
 using Part3.Publish.Api.Lessons.L3_07_SignInAndIsolation;
 using Part3.Publish.Api.Lessons.L3_08_Observability;
+using Part3.Publish.Api.Lessons.L3_09_DurableAgents;
 using Part3.Publish.Api.Shared;
 using ServiceDefaults;
 
@@ -24,6 +25,7 @@ builder.AddLesson305();
 builder.AddLesson306();
 builder.AddLesson307();
 builder.AddLesson308();
+builder.AddLesson309();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -37,5 +39,6 @@ app.MapLesson305();
 app.MapLesson306();
 app.MapLesson307();
 app.MapLesson308();
+app.MapLesson309();
 
 await app.RunAsync();
