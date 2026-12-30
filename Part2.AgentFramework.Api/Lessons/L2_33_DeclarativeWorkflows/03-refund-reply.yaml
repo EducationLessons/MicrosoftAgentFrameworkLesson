@@ -1,0 +1,52 @@
+# İadeye karar verir ve cevabı bir agent'a yazdırır. Girdi: sipariş numarası.
+kind: Workflow
+trigger:
+  kind: OnConversationStart
+  id: refund_reply
+  actions:
+
+    - kind: InvokeFunctionTool
+      id: find_order
+      functionName: FindOrder
+      arguments:
+        orderId: =Value(System.LastMessage.Text)
+      output:
+        result: Local.Order
+
+    - kind: ConditionGroup
+      id: check_order
+      conditions:
+        # EndWorkflow burada bitirir, bu yüzden agent çağrılmaz.
+        - id: order_missing
+          condition: =IsBlank(Local.Order)
+          actions:
+            - kind: SendMessage
+              id: report_missing
+              message: "{System.LastMessage.Text} numaralı sipariş bulunamadı."
+            - kind: EndWorkflow
+              id: stop
+        - id: in_time
+          condition: =Local.Order.daysSinceDelivery <= 30
+          actions:
+            - kind: SetVariable
+              id: approve
+              variable: Local.Decision
+              value: onaylandı
+      elseActions:
+        - kind: SetVariable
+          id: refuse
+          variable: Local.Decision
+          value: reddedildi, çünkü teslimatın üzerinden 30 günden fazla geçti
+
+    # Agent da bir fonksiyondur. Karar verilmiştir, agent yalnızca metni yazar.
+    - kind: InvokeFunctionTool
+      id: write_reply
+      functionName: ReplyWriter
+      arguments:
+        query: ="Ürün: " & Local.Order.product & ". İade " & Local.Decision & "."
+      output:
+        result: Local.Reply
+
+    - kind: SendMessage
+      id: send_reply
+      message: "{Local.Reply}"

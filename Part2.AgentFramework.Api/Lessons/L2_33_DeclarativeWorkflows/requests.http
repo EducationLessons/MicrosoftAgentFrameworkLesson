@@ -1,0 +1,22 @@
+@host = http://localhost:5201
+
+### 1a. YAML dosyasını çalıştır: 30 günden az, onaylanır
+GET {{host}}/2-33/run-yaml-file?daysSinceDelivery=5
+
+### 1b. 30 günden fazla, reddedilir. 01-refund-rule.yaml içinde 30'u 60 yapıp yeniden gönderin: uygulamayı yeniden başlatmak gerekmez
+GET {{host}}/2-33/run-yaml-file?daysSinceDelivery=41
+
+### 2a. C# fonksiyonu FindOrder siparişi bulur, kuralı YAML uygular
+GET {{host}}/2-33/call-function?orderId=1042
+
+### 2b. Geç kalmış iade: aynı dosyada başka bir yol
+GET {{host}}/2-33/call-function?orderId=1043
+
+### 3a. Karar YAML dosyasında, metin agent'tan (model bir kez çağrılır)
+GET {{host}}/2-33/call-agent?orderId=1042
+
+### 3b. Reddedilen iade
+GET {{host}}/2-33/call-agent?orderId=1043
+
+### 3c. Hata durumu: sipariş yok. Workflow erken biter ve model çağrılmaz
+GET {{host}}/2-33/call-agent?orderId=9999

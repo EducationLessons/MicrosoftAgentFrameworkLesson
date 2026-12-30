@@ -1,0 +1,36 @@
+# Siparişi bulur ve iadeye karar verir. Girdi: sipariş numarası.
+kind: Workflow
+trigger:
+  kind: OnConversationStart
+  id: refund_order
+  actions:
+
+    # C# fonksiyonu FindOrder'ı çağırır ve sonucunu saklar.
+    - kind: InvokeFunctionTool
+      id: find_order
+      functionName: FindOrder
+      arguments:
+        orderId: =Value(System.LastMessage.Text)
+      output:
+        result: Local.Order
+
+    # Doğru olan ilk koşul geçerlidir.
+    - kind: ConditionGroup
+      id: check_order
+      conditions:
+        - id: order_missing
+          condition: =IsBlank(Local.Order)
+          actions:
+            - kind: SendMessage
+              id: report_missing
+              message: "{System.LastMessage.Text} numaralı sipariş bulunamadı."
+        - id: in_time
+          condition: =Local.Order.daysSinceDelivery <= 30
+          actions:
+            - kind: SendMessage
+              id: approve
+              message: "Onaylandı: {Local.Order.product}, {Local.Order.price} euro."
+      elseActions:
+        - kind: SendMessage
+          id: refuse
+          message: "Reddedildi: {Local.Order.product}, {Local.Order.daysSinceDelivery} gün önce teslim edildi."

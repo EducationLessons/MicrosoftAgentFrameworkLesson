@@ -1,0 +1,26 @@
+# Teslimattan bu yana geçen gün sayısına göre iadeye karar verir. Girdi: gün sayısı.
+kind: Workflow
+trigger:
+  kind: OnConversationStart
+  id: refund_rule
+  actions:
+
+    # Girdi metin olarak gelir. Value() onu sayıya çevirir.
+    - kind: SetVariable
+      id: read_days
+      variable: Local.Days
+      value: =Value(System.LastMessage.Text)
+
+    - kind: ConditionGroup
+      id: check_rule
+      conditions:
+        - id: in_time
+          condition: =Local.Days <= 30
+          actions:
+            - kind: SendMessage
+              id: approve
+              message: "Onaylandı: teslimattan bu yana {Local.Days} gün geçti."
+      elseActions:
+        - kind: SendMessage
+          id: refuse
+          message: "Reddedildi: teslimattan bu yana {Local.Days} gün geçti."
