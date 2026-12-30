@@ -1,0 +1,32 @@
+@host = http://localhost:5101
+
+### 1. Kısa soru: kural ucuz modeli seçer
+GET {{host}}/1-25/route-by-rule
+    ?question=DNS sunucusu nedir? Tek cümleyle cevap ver.
+
+### 1. Uzun soru (120 karakterden fazla): kural güçlü modeli seçer
+GET {{host}}/1-25/route-by-rule
+    ?question=Bir web sitesi yavaş açılıyor. DNS çözümlemesi, TLS el sıkışması ve sunucunun cevap süresi arasında sorunun hangisinde olduğunu nasıl anlarım? İki cümleyle cevap ver.
+
+### 2. Kod sorusu: örneklere benzer, bu yüzden güçlü modele gider
+GET {{host}}/1-25/route-by-meaning
+    ?question=Bu döngü neden sonsuza kadar çalışıyor: while (i < 10) { toplam += i; } Tek cümleyle cevap ver.
+
+### 2. Kodla ilgisi olmayan soru: hiçbir örneğe benzemez, bu yüzden ucuz modele gider
+GET {{host}}/1-25/route-by-meaning
+    ?question=İstanbul'da bir hafta sonu ne yapılır? Tek cümleyle cevap ver.
+
+### 3. İlk model başarısız olur, ikincisi cevap verir
+GET {{host}}/1-25/failover-to-next-model
+    ?question=DNS sunucusu nedir? Tek cümleyle cevap ver.
+
+### 4. İlk istek: bozuk model denenir ve 30 saniye dinlenmeye alınır
+GET {{host}}/1-25/skip-failed-model
+    ?question=DNS sunucusu nedir? Tek cümleyle cevap ver.
+
+### 4. 30 saniye içinde tekrar gönderin: bozuk model hiç denenmez (trace'te tek bir chat span'i vardır)
+GET {{host}}/1-25/skip-failed-model
+    ?question=HTTP ile HTTPS arasındaki fark nedir? Tek cümleyle cevap ver.
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve hiçbir model çağrılmaz
+GET {{host}}/1-25/route-by-rule

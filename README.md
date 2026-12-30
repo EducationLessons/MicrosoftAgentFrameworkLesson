@@ -47,6 +47,7 @@ Proje: `Part1.ExtensionsAI.Api`, http://localhost:5101
 | 1.22 | [L1_22_DecisionModels](Part1.ExtensionsAI.Api/Lessons/L1_22_DecisionModels) | `/1-22/...` | IDecisionClient in .NET: Probability-Scored Ticket Triage You Can Unit Test |
 | 1.23 | [L1_23_McpTools](Part1.ExtensionsAI.Api/Lessons/L1_23_McpTools) | `/1-23/...` | Calling Tools with MCP (Model Context Protocol) |
 | 1.24 | [L1_24_PromptEngineering](Part1.ExtensionsAI.Api/Lessons/L1_24_PromptEngineering) | `/1-24/...` | Prompt Engineering Basics: Roles, Examples, and Step-by-Step Reasoning |
+| 1.25 | [L1_25_RoutingAndFailover](Part1.ExtensionsAI.Api/Lessons/L1_25_RoutingAndFailover) | `/1-25/...` | Routing and Failover Between Models in Microsoft.Extensions.AI. Deneysel API (MEAI001). Klasörler: `Routing` (01, 02), `Failover` (03, 04) |
 | 1.26 | [L1_26_Speech](Part1.ExtensionsAI.Api/Lessons/L1_26_Speech) | `/1-26/...` | Speech to Text and Text to Speech. Deneysel API (MEAI001) |
 | 1.27 | [L1_27_ImageGeneration](Part1.ExtensionsAI.Api/Lessons/L1_27_ImageGeneration) | `/1-27/...` | Generating Images with IImageGenerator. Deneysel API (MEAI001) |
 

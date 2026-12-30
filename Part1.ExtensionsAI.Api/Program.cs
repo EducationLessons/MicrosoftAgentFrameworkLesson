@@ -22,6 +22,7 @@ using Part1.ExtensionsAI.Api.Lessons.L1_21_EvaluatingResponses;
 using Part1.ExtensionsAI.Api.Lessons.L1_22_DecisionModels;
 using Part1.ExtensionsAI.Api.Lessons.L1_23_McpTools;
 using Part1.ExtensionsAI.Api.Lessons.L1_24_PromptEngineering;
+using Part1.ExtensionsAI.Api.Lessons.L1_25_RoutingAndFailover;
 using Part1.ExtensionsAI.Api.Lessons.L1_26_Speech;
 using Part1.ExtensionsAI.Api.Lessons.L1_27_ImageGeneration;
 using Part1.ExtensionsAI.Api.Shared;
@@ -52,6 +53,7 @@ builder.AddLesson120();
 builder.AddLesson121();
 builder.AddLesson122();
 builder.AddLesson123();
+builder.AddLesson125();
 builder.AddLesson126();
 builder.AddLesson127();
 
@@ -84,6 +86,7 @@ app.MapLesson121();
 app.MapLesson122();
 app.MapLesson123();
 app.MapLesson124();
+app.MapLesson125();
 app.MapLesson126();
 app.MapLesson127();
 
