@@ -1,0 +1,16 @@
+@host = http://localhost:5201
+
+### Önce Aspire dashboard'unda "rooms-mcp-server" kaynağını başlat
+
+### 1. Kendi MCP sunucumuzun sunduğu tool'lar. Model çağrılmaz
+GET {{host}}/2-12/list-tools
+
+### 2. Agent, sunucunun iki tool'unu da kullanır
+GET {{host}}/2-12/ask-the-agent
+    ?question=Saat 14:00 için 6 kişilik, kameralı bir oda bul.
+
+### 3. Önce dashboard'da "rooms-mcp-server" kaynağını durdur: 503 döner. Sunucu çalışıyorsa tool adlarını döndürür
+GET {{host}}/2-12/server-not-running
+
+### Hata durumu: soru yok, bu yüzden 400 döner; bağlantı kurulmaz ve model çağrılmaz
+GET {{host}}/2-12/ask-the-agent

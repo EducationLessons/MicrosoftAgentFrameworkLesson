@@ -5,6 +5,7 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="AppHost/AppHost.csproj" />
+  <Project Path="L2_12_BuildMcpServer.McpServer/L2_12_BuildMcpServer.McpServer.csproj" />
   <Project Path="Part1.ExtensionsAI.Api/Part1.ExtensionsAI.Api.csproj" />
   <Project Path="Part2.AgentFramework.Api/Part2.AgentFramework.Api.csproj" />
   <Project Path="Part3.Publish.Api/Part3.Publish.Api.csproj" />

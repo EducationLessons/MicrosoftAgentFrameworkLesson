@@ -33,8 +33,14 @@ builder.AddDotnetProject("part1-extensions-ai", "../Part1.ExtensionsAI.Api/Part1
     .WithReference(support)
     .WithHttpHealthCheck("/health");
 
+// Yalnızca ders 2.12 için. Dashboard'dan başlatılır; diğer dersler bu olmadan çalışır.
+var roomsMcpServer = builder.AddDotnetProject("rooms-mcp-server", "../L2_12_BuildMcpServer.McpServer/L2_12_BuildMcpServer.McpServer.csproj")
+    .WithHttpHealthCheck("/health")
+    .WithExplicitStart();
+
 builder.AddDotnetProject("part2-agent-framework", "../Part2.AgentFramework.Api/Part2.AgentFramework.Api.csproj")
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
+    .WithReference(roomsMcpServer)
     .WithHttpHealthCheck("/health");
 
 builder.AddDotnetProject("part3-publish", "../Part3.Publish.Api/Part3.Publish.Api.csproj")
