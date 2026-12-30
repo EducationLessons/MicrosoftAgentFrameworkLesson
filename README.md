@@ -79,6 +79,7 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.24 | [L2_24_GuardrailsOverridesExceptions](Part2.AgentFramework.Api/Lessons/L2_24_GuardrailsOverridesExceptions) | `/2-24/...` | Termination and Guardrails (01-03); Result Overrides (04-07); Exception Handling (08-11). Klasörler: `Guardrails` (01-03), `ResultOverrides` (04-07), `Exceptions` (08-11) |
 | 2.25 | [L2_25_GoverningMcpCalls](Part2.AgentFramework.Api/Lessons/L2_25_GoverningMcpCalls) | `/2-25/...` | Governing MCP Tool Calls in .NET with the Agent Governance Toolkit. MCP sunucusu ayrı bir projedir: [L2_25_GoverningMcpCalls.McpServer](L2_25_GoverningMcpCalls.McpServer), kurallar onun `policy.yaml` dosyasındadır. Önce dashboard'dan `governed-mcp-server` kaynağını başlatın |
 | 2.26 | [L2_26_PromptInjection](Part2.AgentFramework.Api/Lessons/L2_26_PromptInjection) | `/2-26/...` | Prompt Injection and Agent Safety in Microsoft Agent Framework. `misled=true` gerçek model yerine, maildeki isteğe uyan sabit bir senaryo kullanır |
+| 2.27 | [L2_27_AgentsVsWorkflows](Part2.AgentFramework.Api/Lessons/L2_27_AgentsVsWorkflows) | `/2-27/...` | What Are Workflows? From Idea to Goal in Agentic Systems (01, 02); Microsoft Agent Framework Workflows Overview (03, 04). Klasörler: `Concept` (01, 02), `Overview` (03, 04) |
 
 ### Bölüm 3: Yayınlama
 

@@ -1,0 +1,36 @@
+@host = http://localhost:5201
+
+### 1. Agent: adımları model seçer. Birkaç kez gönderin ve steps ile token'ları karşılaştırın
+GET {{host}}/2-27/agent-chooses-steps
+    ?orderId=1042
+    &message=Lamba kırık geldi. Paramı geri alabilir miyim?
+
+### 2. Workflow: aynı görev, ama sıra koddadır ve model bir kez çağrılır
+GET {{host}}/2-27/code-chooses-steps
+    ?orderId=1042
+    &message=Lamba kırık geldi. Paramı geri alabilir miyim?
+
+### 1. Beklenmeyen bir istek: agent ikinci siparişe de bakabilir
+GET {{host}}/2-27/agent-chooses-steps
+    ?orderId=1042
+    &message=Lamba kırık geldi, 1043 numaralı siparişi de iade etmek istiyorum. İkisi için de paramı geri alabilir miyim?
+
+### 2. Aynı beklenmeyen istek: workflow yalnızca 1042'yi bilir
+GET {{host}}/2-27/code-chooses-steps
+    ?orderId=1042
+    &message=Lamba kırık geldi, 1043 numaralı siparişi de iade etmek istiyorum. İkisi için de paramı geri alabilir miyim?
+
+### 3. İlk workflow: iki executor, model yok
+GET {{host}}/2-27/first-workflow?orderId=1042
+
+### 4. Aynı workflow'un event'leri
+GET {{host}}/2-27/watch-events?orderId=1042
+
+### 4. Hata durumu: sipariş yok, FindOrder hata verir ve CheckRefund hiç çalışmaz
+GET {{host}}/2-27/watch-events?orderId=9999
+
+### 3. Aynı hata: RunAsync exception fırlatmaz, endpoint event'i okur ve 422 döner
+GET {{host}}/2-27/first-workflow?orderId=9999
+
+### Hata durumu: mesaj yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/2-27/agent-chooses-steps?orderId=1042

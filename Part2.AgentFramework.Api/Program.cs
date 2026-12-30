@@ -24,6 +24,7 @@ using Part2.AgentFramework.Api.Lessons.L2_23_ScopeAndSharedState;
 using Part2.AgentFramework.Api.Lessons.L2_24_GuardrailsOverridesExceptions;
 using Part2.AgentFramework.Api.Lessons.L2_25_GoverningMcpCalls;
 using Part2.AgentFramework.Api.Lessons.L2_26_PromptInjection;
+using Part2.AgentFramework.Api.Lessons.L2_27_AgentsVsWorkflows;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -79,5 +80,6 @@ app.MapLesson223();
 app.MapLesson224();
 app.MapLesson225();
 app.MapLesson226();
+app.MapLesson227();
 
 await app.RunAsync();
