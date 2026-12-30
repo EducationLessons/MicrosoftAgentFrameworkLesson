@@ -98,6 +98,7 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.39 | [L2_39_AgentHarness](Part2.AgentFramework.Api/Lessons/L2_39_AgentHarness) | `/2-39/...` | Agent Harness in Microsoft Agent Framework: Planning, Todos, and Looping. 01, aynı işi harness olmadan yapar; model çağrısı ve token sayısı karşılaştırılır. 04, 03'ün döndürdüğü `planId` ile çalışır |
 | 2.40 | [L2_40_EvaluatingAgents](Part2.AgentFramework.Api/Lessons/L2_40_EvaluatingAgents) | `/2-40/...` | Evaluating Agents in Microsoft Agent Framework. 04 yaklaşık 50 model çağrısı yapar |
 | 2.41 | [L2_41_LongTermMemory](Part2.AgentFramework.Api/Lessons/L2_41_LongTermMemory) | `/2-41/...` | Long-Term Memory Across Sessions in Microsoft Agent Framework. Her istek yeni bir session açar; istekleri `requests.http` sırasıyla gönderin. Bellek API durunca silinir |
+| 2.44 | [L2_44_BackgroundAgents](Part2.AgentFramework.Api/Lessons/L2_44_BackgroundAgents) | `/2-44/...` | Background Agents in Microsoft Agent Framework. 01, aynı işi araştırmacıyı tool olarak kullanarak sırayla yapar; süre 02 ile karşılaştırılır. Background agent'lar deneyseldir (`MAAI001`) |
 
 ### Bölüm 3: Yayınlama
 

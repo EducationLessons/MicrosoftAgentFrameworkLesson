@@ -1,0 +1,12 @@
+@host = http://localhost:5201
+
+### 1. Sırayla: araştırmacı bir tool'dur, üç arama birbirini bekler
+GET {{host}}/2-44/one-after-the-other
+    ?question=Mayısta ekip gezisi için Antalya, Bodrum ve Trabzon'u karşılaştır.
+
+### 2. Arka planda: üç araştırmacı aynı anda çalışır; "elapsedSeconds" ve "lookups" değerlerini 1 ile karşılaştırın
+GET {{host}}/2-44/in-the-background
+    ?question=Mayısta ekip gezisi için Antalya, Bodrum ve Trabzon'u karşılaştır.
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/2-44/in-the-background
