@@ -102,3 +102,4 @@ Proje: `Part3.Publish.Api`, http://localhost:5301
 |---|---|---|---|
 | 3.1 | [L3_01_ChoosingHosting](Part3.Publish.Api/Lessons/L3_01_ChoosingHosting) | `/3-01/...` | Where to Run Your Agent: Self-Hosted, Durable, or Foundry Hosted Agents. 3b'den önce dashboard'da `part3-publish` kaynağını yeniden başlatın |
 | 3.2 | [L3_02_HostingInAspNetCore](Part3.Publish.Api/Lessons/L3_02_HostingInAspNetCore) | `/3-02/...` | Hosting an Agent in ASP.NET Core. Konuşmalar bellektedir; API yeniden başlayınca kaybolur. 5a için API debugger olmadan çalışmalıdır |
+| 3.4 | [L3_04_OpenAICompatibleEndpoints](Part3.Publish.Api/Lessons/L3_04_OpenAICompatibleEndpoints) | `/3-04/...` | OpenAI-Compatible Endpoints. Endpoint'ler korumasızdır ve her istek sizin model hesabınızı kullanır; API'yi dışarı açmayın. Konuşmalar bellektedir; API yeniden başlayınca kaybolur |

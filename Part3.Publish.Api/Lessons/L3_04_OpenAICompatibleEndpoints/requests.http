@@ -1,0 +1,75 @@
+@host = http://localhost:5301
+
+### 1a. Chat Completions. Turları soran mesaj, sunucudaki tool'u çalıştırır. "model" zorunludur ama agent'ın modelini değiştirmez
+POST {{host}}/3-04/museum-guide/v1/chat/completions
+Content-Type: application/json
+
+{
+  "model": "istediginiz-bir-ad",
+  "messages": [{ "role": "user", "content": "Bugün rehberli tur var mı?" }]
+}
+
+### 1b. Aynı istek, streaming ile. Akış "data: [DONE]" ile biter
+POST {{host}}/3-04/museum-guide/v1/chat/completions
+Content-Type: application/json
+
+{
+  "model": "museum-guide",
+  "stream": true,
+  "messages": [{ "role": "user", "content": "Bugün rehberli tur var mı?" }]
+}
+
+### 2a. Responses. Cevapta tool çağrısı ve sonucu da görünür. ID saklanır
+POST {{host}}/3-04/museum-guide/v1/responses
+Content-Type: application/json
+
+{ "input": "Adım Elif. Bugünkü ilk tur saat kaçta?" }
+
+> {% client.global.set("responseId", response.body["id"]); %}
+
+### 2b. Yalnızca yeni mesaj gönderilir, önceki cevabın ID'si konuşmayı sürdürür. Önce 2a'yı çalıştırın
+POST {{host}}/3-04/museum-guide/v1/responses
+Content-Type: application/json
+
+{ "input": "Adım ne ve hangi turu sordum?", "previous_response_id": "{{responseId}}" }
+
+### 2c. Bir konuşma oluşturur. ID'si bütün konuşma boyunca aynı kalır
+POST {{host}}/3-04/museum-guide/v1/conversations
+Content-Type: application/json
+
+{}
+
+> {% client.global.set("conversationId", response.body["id"]); %}
+
+### 2d. Konuşmaya bir mesaj ekler. Önce 2c'yi çalıştırın
+POST {{host}}/3-04/museum-guide/v1/responses
+Content-Type: application/json
+
+{ "input": "İki kişiyiz ve 15:40 turuna geleceğiz.", "conversation": "{{conversationId}}" }
+
+### 2e. Konuşmadaki bütün mesajları listeler, en yenisi önce
+GET {{host}}/3-04/museum-guide/v1/conversations/{{conversationId}}/items
+
+### 3. Resmi OpenAI .NET kütüphanesi aynı agent'ı streaming ile çağırır
+GET {{host}}/3-04/call-with-library?question=Bugünkü turlar nerede başlıyor?
+
+### 4. İkinci agent, kendi adresi ve kendi kuralıyla. temperature 1'e indirilir
+POST {{host}}/3-04/label-writer/v1/chat/completions
+Content-Type: application/json
+
+{
+  "model": "label-writer",
+  "temperature": 1.8,
+  "messages": [{ "role": "user", "content": "Bronz yağ lambası, Roma dönemi" }]
+}
+
+### Hata durumu: istemci temperature ve tools gönderir. 400 döner ve model çağrılmaz
+POST {{host}}/3-04/museum-guide/v1/chat/completions
+Content-Type: application/json
+
+{
+  "model": "museum-guide",
+  "temperature": 0.2,
+  "tools": [{ "type": "function", "function": { "name": "delete_tour", "parameters": {} } }],
+  "messages": [{ "role": "user", "content": "Merhaba" }]
+}
