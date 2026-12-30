@@ -21,6 +21,7 @@ using Part2.AgentFramework.Api.Lessons.L2_20_Compaction;
 using Part2.AgentFramework.Api.Lessons.L2_21_RagWithAgent;
 using Part2.AgentFramework.Api.Lessons.L2_22_AgentMiddleware;
 using Part2.AgentFramework.Api.Lessons.L2_23_ScopeAndSharedState;
+using Part2.AgentFramework.Api.Lessons.L2_24_GuardrailsOverridesExceptions;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -42,6 +43,7 @@ builder.AddLesson216();
 builder.AddLesson218();
 builder.AddLesson221();
 builder.AddLesson222();
+builder.AddLesson224();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -71,5 +73,6 @@ app.MapLesson220();
 app.MapLesson221();
 app.MapLesson222();
 app.MapLesson223();
+app.MapLesson224();
 
 await app.RunAsync();

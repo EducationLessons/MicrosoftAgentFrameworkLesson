@@ -1,0 +1,69 @@
+@host = http://localhost:5201
+
+### 1a. İzin verilen soru modele gider
+GET {{host}}/2-24/block-input
+    ?question=P-204 kodlu kargom nerede?
+
+### 1b. Kart numarası içeren mesaj durdurulur, model çağrılmaz
+GET {{host}}/2-24/block-input
+    ?question=Kapıda ödemeyi 4111 1111 1111 1111 numaralı kartla yapmak istiyorum.
+
+### 2a. Kurallara uyan cevap olduğu gibi döner
+GET {{host}}/2-24/check-answer
+    ?question=P-204 kodlu kargom ne zaman gelir?
+
+### 2b. Kuryenin telefonunu içeren cevap geri tutulur
+GET {{host}}/2-24/check-answer
+    ?question=P-204 kodlu kargomun kuryesinin telefon numarası nedir?
+
+### 3. HandOver çalıştıktan sonra tool döngüsü biter, model yeniden çağrılmaz
+GET {{host}}/2-24/stop-tool-loop
+    ?question=Şikâyetçiyim: P-204 kodlu kargom ezilmiş geldi.
+
+### 4a. Cevabın sonuna not eklenir
+GET {{host}}/2-24/add-notice
+    ?question=P-204 kodlu kargom ne zaman gelir?
+
+### 4b. Aynı not streaming cevabın sonuna da eklenir
+GET {{host}}/2-24/add-notice-streaming
+    ?question=P-204 kodlu kargom ne zaman gelir?
+
+### 5. Her parçayı ayrı maskelemek numarayı kaçırır, cevabın tamamını maskelemek kaçırmaz
+GET {{host}}/2-24/mask-streaming
+    ?question=P-204 kodlu kargomun kuryesinin adı ve telefon numarası nedir?
+
+### 6. Model yalnızca maskelenmiş tool sonucunu görür. Aslı, dashboard'da part2-agent-framework kaynağının log'undadır
+GET {{host}}/2-24/change-tool-result
+    ?question=P-204 kodlu kargomun kuryesinin adı ve telefon numarası nedir?
+
+### 7. Agent katmanında değiştirilen cevabın aslı session'da kalır
+GET {{host}}/2-24/what-the-session-keeps
+    ?question=P-204 kodlu kargomun kuryesinin adı ve telefon numarası nedir?
+
+### 8. Tool hatası: model genel bir hata metni ya da middleware'in yazdığı metni görür
+GET {{host}}/2-24/tool-errors
+    ?question=P-204 kodlu kargom nerede?
+
+### 9a. Model hatası: çağıran hazır cevabı alır
+GET {{host}}/2-24/model-errors
+    ?question=P-204 kodlu kargom nerede?
+
+### 9b. Aynı hata streaming'de
+GET {{host}}/2-24/model-errors-streaming
+    ?question=P-204 kodlu kargom nerede?
+
+### 10a. Süre sınırı aşılır: 504
+GET {{host}}/2-24/time-limit
+    ?question=P-204 kodlu kargom nerede?
+    &seconds=3
+
+### 10b. Süre yeterlidir
+GET {{host}}/2-24/time-limit
+    ?question=P-204 kodlu kargom nerede?
+    &seconds=30
+
+### 11. Hata yakalayıcı ilk eklenirse middleware hatasını yakalar, son eklenirse yakalamaz (model çağrılmaz)
+GET {{host}}/2-24/middleware-errors
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/2-24/block-input

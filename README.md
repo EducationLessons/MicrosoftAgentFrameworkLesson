@@ -76,6 +76,7 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.21 | [L2_21_RagWithAgent](Part2.AgentFramework.Api/Lessons/L2_21_RagWithAgent) | `/2-21/...` | Adding RAG to an Agent in Microsoft Agent Framework |
 | 2.22 | [L2_22_AgentMiddleware](Part2.AgentFramework.Api/Lessons/L2_22_AgentMiddleware) | `/2-22/...` | Agent Middleware (01); Adding Middleware to Agents (02-04); Chat-Level Middleware (05, 06). Klasörler: `Layers` (01), `AgentLayer` (02-04), `ChatLayer` (05, 06) |
 | 2.23 | [L2_23_ScopeAndSharedState](Part2.AgentFramework.Api/Lessons/L2_23_ScopeAndSharedState) | `/2-23/...` | Agent vs Run Scope (01-03); Shared State (04-06). Klasörler: `Scope` (01-03), `SharedState` (04-06) |
+| 2.24 | [L2_24_GuardrailsOverridesExceptions](Part2.AgentFramework.Api/Lessons/L2_24_GuardrailsOverridesExceptions) | `/2-24/...` | Termination and Guardrails (01-03); Result Overrides (04-07); Exception Handling (08-11). Klasörler: `Guardrails` (01-03), `ResultOverrides` (04-07), `Exceptions` (08-11) |
 
 ### Bölüm 3: Yayınlama
 
