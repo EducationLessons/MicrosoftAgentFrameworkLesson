@@ -1,0 +1,25 @@
+@host = http://localhost:5201
+
+### 1. Ana agent, uzman agent'ı bir tool gibi çağırır
+GET {{host}}/2-13/agent-to-tool
+    ?question=Saat 10:00'da 6 kişi için boş bir oda bul.
+
+### 2a. Yalnızca oda uzmanı gerekir
+GET {{host}}/2-13/choose-specialist
+    ?question=Saat 14:00'te 6 kişi için hangi odalar boş?
+
+### 2b. İki uzman da gerekir
+GET {{host}}/2-13/choose-specialist
+    ?question=Saat 14:00'te 6 kişilik bir toplantımız var. Bize bir oda ve vejetaryen yemek bul.
+
+### 3. Uzman ilk çağrıyı yalnızca bir session paylaşılırsa hatırlar
+GET {{host}}/2-13/what-the-specialist-sees
+    ?first=Saat 14:00'te 6 kişi için boş bir oda bul.
+    &second=Peki aynı saatte 10 kişi olursak?
+
+### 4. Aynı soru, tek agent ve uzmanlı agent: token'ları trace'te karşılaştır
+GET {{host}}/2-13/compare-tokens
+    ?question=Saat 10:00'da 6 kişi için boş bir oda bul.
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/2-13/agent-to-tool

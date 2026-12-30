@@ -8,6 +8,7 @@ using Part2.AgentFramework.Api.Lessons.L2_07_DevUI;
 using Part2.AgentFramework.Api.Lessons.L2_08_FunctionTools;
 using Part2.AgentFramework.Api.Lessons.L2_09_ToolApproval;
 using Part2.AgentFramework.Api.Lessons.L2_10_WebSearchCodeInterpreter;
+using Part2.AgentFramework.Api.Lessons.L2_13_AgentAsTool;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -38,5 +39,6 @@ app.MapLesson207();
 app.MapLesson208();
 app.MapLesson209();
 app.MapLesson210();
+app.MapLesson213();
 
 await app.RunAsync();
