@@ -1,0 +1,34 @@
+@host = http://localhost:5201
+
+### 1. Normal agent: karşılaştırma için, harness yok
+POST {{host}}/2-39/plain-agent
+    ?task=Ekibimiz için 1000 EUR bütçeyle bir gün düzenle. Günün programını ve kısa bir davet metni yaz.
+
+### 2. Harness: agent todo listesi yazar ve maddeleri işaretler
+POST {{host}}/2-39/harness-with-todos
+    ?task=Ekibimiz için 1000 EUR bütçeyle bir gün düzenle. Günün programını ve kısa bir davet metni yaz.
+
+### 3. Plan modu: agent planı hazırlar ve onay bekler
+POST {{host}}/2-39/plan-mode
+    ?task=Ekibimiz için 1000 EUR bütçeyle bir gün düzenle. Günün programını ve kısa bir davet metni yaz.
+
+> {% client.global.set("planId", response.body.planId); %}
+
+### 4. Execute modu: önce 3'ü gönderin. İkinci kez gönderirseniz 404 döner
+POST {{host}}/2-39/execute-mode
+    ?planId={{planId}}
+
+### 5a. Döngü: açık todo kalmayana kadar, en fazla 6 çalıştırma
+POST {{host}}/2-39/loop-until-done
+    ?maxRuns=6
+    &task=Ekibimiz için 1000 EUR bütçeyle bir gün düzenle. Günün programını ve kısa bir davet metni yaz.
+
+### 5b. Kesin sınır: tek çalıştırma yetmez, "finished" false döner
+POST {{host}}/2-39/loop-until-done
+    ?maxRuns=1
+    &task=Ekibimiz için 1000 EUR bütçeyle bir gün düzenle. Günün programını ve kısa bir davet metni yaz.
+
+### Hata durumu: sınır çok yüksek, bu yüzden 400 döner ve model çağrılmaz
+POST {{host}}/2-39/loop-until-done
+    ?maxRuns=100
+    &task=Ekibimiz için bir gün düzenle.

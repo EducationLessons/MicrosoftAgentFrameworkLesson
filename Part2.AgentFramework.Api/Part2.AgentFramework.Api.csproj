@@ -13,6 +13,7 @@
     <PackageReference Include="Microsoft.Agents.AI" Version="1.29.0" />
     <PackageReference Include="Microsoft.Agents.AI.A2A" Version="1.29.0-rc1" />
     <PackageReference Include="Microsoft.Agents.AI.DevUI" Version="1.29.0-preview.261207.1" />
+    <PackageReference Include="Microsoft.Agents.AI.Harness" Version="1.29.0" />
     <PackageReference Include="Microsoft.Agents.AI.Hyperlight" Version="1.29.0-preview.261207.1" />
     <PackageReference Include="Microsoft.Agents.AI.Mcp" Version="1.29.0-alpha.261207.1" />
     <PackageReference Include="Microsoft.Agents.AI.Workflows" Version="1.29.0" />

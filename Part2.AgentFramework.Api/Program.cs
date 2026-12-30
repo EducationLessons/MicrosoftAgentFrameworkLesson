@@ -36,6 +36,7 @@ using Part2.AgentFramework.Api.Lessons.L2_35_Handoff;
 using Part2.AgentFramework.Api.Lessons.L2_36_GroupChatMagentic;
 using Part2.AgentFramework.Api.Lessons.L2_37_CallingRemoteAgentsA2A;
 using Part2.AgentFramework.Api.Lessons.L2_38_BackgroundResponses;
+using Part2.AgentFramework.Api.Lessons.L2_39_AgentHarness;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -107,5 +108,6 @@ app.MapLesson235();
 app.MapLesson236();
 app.MapLesson237();
 app.MapLesson238();
+app.MapLesson239();
 
 await app.RunAsync();
