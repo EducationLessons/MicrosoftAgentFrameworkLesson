@@ -17,6 +17,7 @@ using Part2.AgentFramework.Api.Lessons.L2_16_CodeAct;
 using Part2.AgentFramework.Api.Lessons.L2_17_SessionsLocalState;
 using Part2.AgentFramework.Api.Lessons.L2_18_PersistingChatHistory;
 using Part2.AgentFramework.Api.Lessons.L2_19_ContextProviders;
+using Part2.AgentFramework.Api.Lessons.L2_21_RagWithAgent;
 using Part2.AgentFramework.Api.Lessons.L2_22_AgentMiddleware;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
@@ -37,6 +38,7 @@ builder.AddLesson212();
 builder.AddLesson215();
 builder.AddLesson216();
 builder.AddLesson218();
+builder.AddLesson221();
 builder.AddLesson222();
 
 var app = builder.Build();
@@ -63,6 +65,7 @@ app.MapLesson216();
 app.MapLesson217();
 app.MapLesson218();
 app.MapLesson219();
+app.MapLesson221();
 app.MapLesson222();
 
 await app.RunAsync();

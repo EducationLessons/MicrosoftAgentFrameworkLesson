@@ -1,0 +1,28 @@
+@host = http://localhost:5201
+
+### 1. Provider her çalıştırmadan önce arar ve bulduğu belgeleri modele ekler
+GET {{host}}/2-21/search-before-every-run
+    ?question=Köpeğim gölde benimle yüzebilir mi?
+
+### 2. Aramayı model başlatır ve arama metnini kendisi yazar
+GET {{host}}/2-21/search-as-tool
+    ?message=Karavanla saat 21:00'de geliyorum. İçeri nasıl girerim ve bir gece ne kadar?
+
+### 2. Bu mesaj arama gerektirmez, bu yüzden "searches" boştur
+GET {{host}}/2-21/search-as-tool
+    ?message=Teşekkürler, hepsi bu kadar!
+
+### 3. Cevap iki belgeye dayanır ve ikisini de kaynak olarak döndürür
+GET {{host}}/2-21/answer-with-sources
+    ?question=Bir çadır, iki kişi ve bir köpek için bir gece ne kadar?
+
+### 4. Cevap hiçbir belgede yok. Arama yine de belge bulabilir. Kurallar olmadan model kendi önerisini ekleyebilir
+GET {{host}}/2-21/when-nothing-fits
+    ?question=Yanımda tuvalet kağıdı getirmem gerekiyor mu?
+
+### 4. Bu sorunun cevabı belgelerde var: kurallar iyi bir cevabı engellemez
+GET {{host}}/2-21/when-nothing-fits
+    ?question=Yerimde mangal yapabilir miyim?
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/2-21/search-before-every-run
