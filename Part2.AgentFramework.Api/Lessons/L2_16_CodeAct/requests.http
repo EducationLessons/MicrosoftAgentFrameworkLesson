@@ -1,0 +1,19 @@
+@host = http://localhost:5201
+
+### 1. Model bir Python programı yazar, program tool'ları sandbox'tan çağırır
+GET {{host}}/2-16/ask-with-code
+    ?question=6 kişiyiz ve pazartesiden cumaya her gün 10:00 ile 12:00 arasında toplanıyoruz. Her gün için boş olan en ucuz odayı ve haftanın toplam fiyatını bul.
+
+### 2a. Çok sayıda tool çağrısı gerektiren soru: iki yolu karşılaştır
+GET {{host}}/2-16/compare-with-tool-calls
+    ?question=6 kişiyiz ve pazartesiden cumaya her gün 10:00 ile 12:00 arasında toplanıyoruz. Her gün için boş olan en ucuz odayı ve haftanın toplam fiyatını bul.
+
+### 2b. Tek tool çağrısı yeten soru: burada CodeAct daha pahalıdır
+GET {{host}}/2-16/compare-with-tool-calls
+    ?question=Çayır odası pazartesi hangi saatlerde dolu?
+
+### 3. Sandbox neye izin verir, neyi engeller (model çağrılmaz)
+GET {{host}}/2-16/test-the-sandbox
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/2-16/ask-with-code
