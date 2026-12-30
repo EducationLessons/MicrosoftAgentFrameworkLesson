@@ -1,0 +1,18 @@
+@host = http://localhost:5201
+
+### 1. Provider her çalıştırmaya bugünün tarihini ve menüsünü ekler
+GET {{host}}/2-19/todays-facts
+    ?question=Bugün yemekte ne var ve bugün ayın kaçı?
+
+### 2. İki session, tek provider: yalnızca ilk kullanıcının tercihi bilinir
+POST {{host}}/2-19/remember-the-user
+    ?introduction=Merhaba, ben Ayşe ve veganım.
+    &question=Öğle yemeği için ızgarada ne pişireyim?
+
+### 3. İki çalıştırmadan sonra konuşma geçmişi: provider'ın mesajı iki kez var
+GET {{host}}/2-19/see-what-was-added
+    ?question=Yemekhane kaçta açılıyor?
+    &nextQuestion=Peki kaçta kapanıyor?
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/2-19/todays-facts

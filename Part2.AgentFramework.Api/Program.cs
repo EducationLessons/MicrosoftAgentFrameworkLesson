@@ -13,6 +13,7 @@ using Part2.AgentFramework.Api.Lessons.L2_12_BuildMcpServer;
 using Part2.AgentFramework.Api.Lessons.L2_13_AgentAsTool;
 using Part2.AgentFramework.Api.Lessons.L2_14_AgentSkills;
 using Part2.AgentFramework.Api.Lessons.L2_15_SkillsFromMcp;
+using Part2.AgentFramework.Api.Lessons.L2_19_ContextProviders;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -51,5 +52,6 @@ app.MapLesson212();
 app.MapLesson213();
 app.MapLesson214();
 app.MapLesson215();
+app.MapLesson219();
 
 await app.RunAsync();
