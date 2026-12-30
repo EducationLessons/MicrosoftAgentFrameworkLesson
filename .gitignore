@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# JetBrains HTTP Client token dosyası (ders 3.7)
+http-client.private.env.json

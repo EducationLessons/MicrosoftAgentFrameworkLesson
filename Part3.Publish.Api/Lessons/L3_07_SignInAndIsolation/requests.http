@@ -1,11 +1,10 @@
-# Önce iki token oluşturun. Komutları deponun kök klasöründe çalıştırın:
+# Önce iki token oluşturun. Komutları deponun kök klasöründe çalıştırın, ilk token'dan sonra API'yi yeniden başlatın:
 #   dotnet user-jwts create --project Part3.Publish.Api --scheme VacationApi --name elif --output token
 #   dotnet user-jwts create --project Part3.Publish.Api --scheme VacationApi --name murat --role manager --output token
-# İlk token'dan sonra API'yi yeniden başlatın ve token'ları aşağıya yapıştırın. Bu dosyayı token'larla commit etmeyin.
+# Token'ları bu dosyanın yanında http-client.private.env.json adlı bir dosyaya yazın ve Rider'da "local" ortamını seçin. Git bu dosyayı yok sayar:
+#   { "local": { "elifToken": "ELIF_TOKEN", "muratToken": "MURAT_TOKEN" } }
 
 @host = http://localhost:5301
-@elifToken = ELIF_TOKEN
-@muratToken = MURAT_TOKEN
 
 ### 1a. Token yok: 401 döner ve model çağrılmaz
 GET {{host}}/3-07/sign-in
