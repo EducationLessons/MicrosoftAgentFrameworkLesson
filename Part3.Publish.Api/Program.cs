@@ -3,6 +3,7 @@ using Part3.Publish.Api.Lessons.L3_02_HostingInAspNetCore;
 using Part3.Publish.Api.Lessons.L3_03_BackgroundServices;
 using Part3.Publish.Api.Lessons.L3_04_OpenAICompatibleEndpoints;
 using Part3.Publish.Api.Lessons.L3_05_PublishingOverA2A;
+using Part3.Publish.Api.Lessons.L3_06_AgUiWebClient;
 using Part3.Publish.Api.Lessons.L3_07_SignInAndIsolation;
 using Part3.Publish.Api.Shared;
 using ServiceDefaults;
@@ -19,6 +20,7 @@ builder.AddLesson302();
 builder.AddLesson303();
 builder.AddLesson304();
 builder.AddLesson305();
+builder.AddLesson306();
 builder.AddLesson307();
 
 var app = builder.Build();
@@ -30,6 +32,7 @@ app.MapLesson302();
 app.MapLesson303();
 app.MapLesson304();
 app.MapLesson305();
+app.MapLesson306();
 app.MapLesson307();
 
 await app.RunAsync();

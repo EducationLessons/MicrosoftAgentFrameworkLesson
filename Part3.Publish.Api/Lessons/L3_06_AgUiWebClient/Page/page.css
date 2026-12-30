@@ -1,0 +1,11 @@
+body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui; }
+#log p { margin: .5rem 0; padding: .5rem .75rem; border-radius: .5rem; background: #eee; white-space: pre-wrap; }
+#log .user { background: #d6e6ff; }
+#log .tool { background: none; border: 1px solid #999; font-family: monospace; }
+#log .error { background: #ffd9d6; }
+form { display: flex; gap: .5rem; align-items: center; }
+form input { flex: 1; min-width: 0; padding: .5rem; font: inherit; }
+form button { padding: .5rem 1rem; font: inherit; }
+#seats { display: flex; gap: .5rem; padding: 0; list-style: none; }
+#seats li { padding: .5rem .75rem; border: 1px solid #999; border-radius: .5rem; }
+#seats .marked { background: #1d6b34; color: #fff; }
