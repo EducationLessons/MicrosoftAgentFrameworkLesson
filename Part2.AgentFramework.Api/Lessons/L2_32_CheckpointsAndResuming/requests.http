@@ -1,0 +1,30 @@
+@host = http://localhost:5201
+
+### 1a. Paylaşılan state: süre geçmemiş
+GET {{host}}/2-32/shared-state?orderId=1042
+
+### 1b. Paylaşılan state: süre geçmiş
+GET {{host}}/2-32/shared-state?orderId=1043
+
+### 2. İadeyi başlat: workflow yöneticiyi bekler, checkpoint'ler yanıttaki klasördedir
+POST {{host}}/2-32/refunds?orderId=1044
+
+> {% client.global.set("runId", response.body["runId"]); %}
+
+### 3. Önce API'yi dashboard'dan yeniden başlatın (part2-agent-framework, Restart). Sonra yöneticinin kararını gönderin
+POST {{host}}/2-32/refunds/{{runId}}/decision?approved=true
+
+### 3. Aynı isteği tekrar gönderin: karar zaten verildi, 409 döner
+POST {{host}}/2-32/refunds/{{runId}}/decision?approved=true
+
+### 4. Executor'ın alanı: kaydedilmezse ilk paket kaybolur
+GET {{host}}/2-32/executor-state
+
+### 5a. Tekrarlanan adım: aynı iade iki kez ödenir
+GET {{host}}/2-32/repeated-step?orderId=1044&useKey=false
+
+### 5b. Aynı adım, sabit anahtarla: bir ödeme
+GET {{host}}/2-32/repeated-step?orderId=1044&useKey=true
+
+### Hata durumu: çalıştırma yok, bu yüzden 404 döner
+POST {{host}}/2-32/refunds/00000000-0000-0000-0000-000000000001/decision?approved=true

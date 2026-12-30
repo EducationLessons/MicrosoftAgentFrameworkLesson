@@ -29,6 +29,7 @@ using Part2.AgentFramework.Api.Lessons.L2_28_ExecutorsEdgesEvents;
 using Part2.AgentFramework.Api.Lessons.L2_29_BuilderAndExecution;
 using Part2.AgentFramework.Api.Lessons.L2_30_AgentsInWorkflows;
 using Part2.AgentFramework.Api.Lessons.L2_31_HumanInTheLoopWorkflow;
+using Part2.AgentFramework.Api.Lessons.L2_32_CheckpointsAndResuming;
 using Part2.AgentFramework.Api.Lessons.L2_33_DeclarativeWorkflows;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
@@ -92,6 +93,7 @@ app.MapLesson228();
 app.MapLesson229();
 app.MapLesson230();
 app.MapLesson231();
+app.MapLesson232();
 app.MapLesson233();
 
 await app.RunAsync();

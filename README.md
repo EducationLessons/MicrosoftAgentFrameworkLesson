@@ -84,6 +84,7 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.29 | [L2_29_BuilderAndExecution](Part2.AgentFramework.Api/Lessons/L2_29_BuilderAndExecution) | `/2-29/...` | Microsoft Agent Framework: Workflow Builder & Execution. Model çağrısı yoktur |
 | 2.30 | [L2_30_AgentsInWorkflows](Part2.AgentFramework.Api/Lessons/L2_30_AgentsInWorkflows) | `/2-30/...` | Agents in Workflows |
 | 2.31 | [L2_31_HumanInTheLoopWorkflow](Part2.AgentFramework.Api/Lessons/L2_31_HumanInTheLoopWorkflow) | `/2-31/...` | Human-in-the-Loop Workflows. Model kullanmaz. Bekleyen iadeler bellektedir; API yeniden başlayınca kaybolur |
+| 2.32 | [L2_32_CheckpointsAndResuming](Part2.AgentFramework.Api/Lessons/L2_32_CheckpointsAndResuming) | `/2-32/...` | Microsoft Agent Framework Workflows: State, Checkpoints, and Resuming. Model çağrısı yoktur. 02 ile 03 arasında API'yi dashboard'dan yeniden başlatın; checkpoint'ler `bin` altındaki `checkpoints` klasöründedir |
 | 2.33 | [L2_33_DeclarativeWorkflows](Part2.AgentFramework.Api/Lessons/L2_33_DeclarativeWorkflows) | `/2-33/...` | Declarative Workflows. Akışlar `.yaml` dosyalarındadır ve her istekte yeniden okunur. Yalnızca 03 modeli çağırır |
 
 ### Bölüm 3: Yayınlama
