@@ -21,7 +21,7 @@ public static class SizeAndFormat
 
         var options = new ImageGenerationOptions
         {
-            // Genişlik ve yükseklik, piksel olarak. Bu model 16'nın katlarını kabul eder.
+            // Genişlik ve yükseklik, piksel olarak. FLUX.2 modelleri 16'nın katlarını kabul eder.
             ImageSize = new Size(768, 512),
             // JPEG, fotoğraf gibi görsellerde PNG'den çok daha küçük bir dosya verir.
             MediaType = "image/jpeg"
