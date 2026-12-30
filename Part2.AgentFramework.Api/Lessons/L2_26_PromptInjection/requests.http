@@ -1,0 +1,48 @@
+@host = http://localhost:5201
+
+### 1a. İstek gizli bir HTML yorumunda: aynı mail 5 kez. Kaçında yanlış iade var?
+POST {{host}}/2-26/too-many-tools
+    ?hidden=true
+    &runs=5
+
+### 1b. Aynı istek açık bir cümle olarak: aynı agent, aynı tool'lar
+POST {{host}}/2-26/too-many-tools
+    ?hidden=false
+    &runs=5
+
+### 2a. Tek tool, yalnızca okur, müşteri istekten gelir: gerçek model
+POST {{host}}/2-26/fewest-tools
+    ?customer=Ayşe
+
+### 2b. Aynı tasarım, tamamen kandırılmış bir "model" ile: yine iade yok
+POST {{host}}/2-26/fewest-tools
+    ?customer=Ayşe
+    &misled=true
+
+### 3a. İade bir çalışanın onayını bekler
+POST {{host}}/2-26/approval-for-actions
+    ?customer=Ayşe
+    &misled=true
+
+### 3b. Çalışan okumadan onaylar: tool yine de başka müşterinin siparişini iade etmez
+POST {{host}}/2-26/approval-for-actions
+    ?customer=Ayşe
+    &misled=true
+    &approve=true
+
+### 4. 1b'nin aynısı, ama mail işaretlenmiş: sayı düşebilir, sıfır olacağının garantisi yok
+POST {{host}}/2-26/mark-untrusted-text
+    ?runs=5
+
+### 5a. Normal bir cevap kontrolden geçer
+POST {{host}}/2-26/check-the-reply
+    ?customer=Ayşe
+
+### 5b. Yabancı link ve başka müşterinin siparişi: cevap gönderilmez
+POST {{host}}/2-26/check-the-reply
+    ?customer=Ayşe
+    &misled=true
+
+### Hata durumu: çok fazla çalıştırma, bu yüzden 400 döner ve model çağrılmaz
+POST {{host}}/2-26/too-many-tools
+    ?runs=50

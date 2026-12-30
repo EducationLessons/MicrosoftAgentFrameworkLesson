@@ -22,6 +22,7 @@ using Part2.AgentFramework.Api.Lessons.L2_21_RagWithAgent;
 using Part2.AgentFramework.Api.Lessons.L2_22_AgentMiddleware;
 using Part2.AgentFramework.Api.Lessons.L2_23_ScopeAndSharedState;
 using Part2.AgentFramework.Api.Lessons.L2_24_GuardrailsOverridesExceptions;
+using Part2.AgentFramework.Api.Lessons.L2_26_PromptInjection;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -74,5 +75,6 @@ app.MapLesson221();
 app.MapLesson222();
 app.MapLesson223();
 app.MapLesson224();
+app.MapLesson226();
 
 await app.RunAsync();
