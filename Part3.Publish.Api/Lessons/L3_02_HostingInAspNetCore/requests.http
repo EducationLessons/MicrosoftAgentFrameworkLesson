@@ -1,0 +1,43 @@
+@host = http://localhost:5301
+
+### 1. Agent bir kez kaydedildi, endpoint onu DI'dan alır
+GET {{host}}/3-02/inject-agent
+    ?question=Zincirimi ne sıklıkla yağlamalıyım?
+
+### 2. Aynı mesaj iki agent'a gider: biri müşteriye, diğeri tamirciye yazar
+GET {{host}}/3-02/two-agents
+    ?message=Arka frenim gıcırdıyor, bisikleti yarın sabah bırakabilir miyim?
+
+### 3a. Yeni bir konuşma başlatır ve bir ID döndürür
+POST {{host}}/3-02/chat
+    ?message=Merhaba, ben Elif. Kırmızı bir şehir bisikletim var.
+
+> {% client.global.set("lesson302ConversationId", response.body["conversationId"]); %}
+
+### 3b. Aynı konuşma devam eder. Önce 3a'yı çalıştırın
+POST {{host}}/3-02/chat
+    ?conversationId={{lesson302ConversationId}}
+    &message=Adım ne, bisikletim ne renk?
+
+### 3c. Bilinmeyen konuşma: 404 döner ve model çağrılmaz
+POST {{host}}/3-02/chat
+    ?conversationId=11111111-1111-1111-1111-111111111111
+    &message=Bisikletim ne renk?
+
+### 4a. Tool scoped bir servis kullanır. İki kez gönderin: repairJobsInstance her istekte değişir
+GET {{host}}/3-02/scoped-tool
+    ?question=B-18 numaralı iş ne durumda?
+
+### 4b. Aynı tool, singleton agent: DI scoped servisi vermez, model çağrılmaz
+GET {{host}}/3-02/scoped-tool-wrong
+
+### 5a. Süre sınırı 5 saniye: 504 döner. Debugger bağlıyken süre sınırı çalışmaz
+GET {{host}}/3-02/time-limit
+    ?topic=Bir bisikletin baştan sona yıllık bakımı, her parça için ayrı bölüm
+
+### 5b. Model hatası: 502 döner, ayrıntı yalnızca log'da ve trace'te görünür
+GET {{host}}/3-02/model-error
+    ?topic=Zincir temizliği
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/3-02/inject-agent

@@ -1,4 +1,5 @@
 using Part3.Publish.Api.Lessons.L3_01_ChoosingHosting;
+using Part3.Publish.Api.Lessons.L3_02_HostingInAspNetCore;
 using Part3.Publish.Api.Shared;
 using ServiceDefaults;
 
@@ -10,10 +11,13 @@ builder.AddOpenRouterChatClient();
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 builder.Services.AddProblemDetails();
 
+builder.AddLesson302();
+
 var app = builder.Build();
 app.UseStatusCodePages();
 app.MapDefaultEndpoints();
 
 app.MapLesson301();
+app.MapLesson302();
 
 await app.RunAsync();
