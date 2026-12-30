@@ -1,0 +1,32 @@
+@host = http://localhost:5201
+
+### 1. OpenRouter'daki gerçek model: izin verilse de token gelmez, cevap beklenir
+GET {{host}}/2-38/ask-openrouter
+    ?question=Küçük bir internet mağazası PostgreSQL mi SQL Server mı kullanmalı?
+
+### 2a. Cevabı başlat: 202 ve iş ID'si hemen döner. Cevap yaklaşık 10 saniyede hazır olur
+POST {{host}}/2-38/start-answer
+    ?question=Küçük bir internet mağazası PostgreSQL mi SQL Server mı kullanmalı?
+
+> {% client.global.set("jobId", response.body["jobId"]); %}
+
+### 2b. 3 saniyelik süre sınırıyla başlat
+POST {{host}}/2-38/start-answer
+    ?question=Küçük bir internet mağazası PostgreSQL mi SQL Server mı kullanmalı?
+    &timeLimitSeconds=3
+
+> {% client.global.set("shortJobId", response.body["jobId"]); %}
+
+### 3a. Cevap hazır mı? Önce 2a'yı çalıştır, sonra bunu birkaç kez gönder: önce running, sonra completed
+GET {{host}}/2-38/check-answer/{{jobId}}
+
+### 3b. Hata durumu: süre sınırı doldu, bu yüzden 504. Önce 2b'yi çalıştır ve 3 saniye bekle
+GET {{host}}/2-38/check-answer/{{shortJobId}}
+
+### 3c. Hata durumu: bilinmeyen ID, bu yüzden 404. API'yi yeniden başlatınca eski işlere de bu olur
+GET {{host}}/2-38/check-answer/unknown
+
+### 4. 8 kelimeden sonra kopan stream, son token ile kaldığı yerden sürer
+GET {{host}}/2-38/resume-after-break
+    ?breakAfter=8
+    &question=Küçük bir internet mağazası PostgreSQL mi SQL Server mı kullanmalı?

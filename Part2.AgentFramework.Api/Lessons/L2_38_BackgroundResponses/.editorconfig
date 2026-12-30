@@ -1,0 +1,4 @@
+# ContinuationToken deneyseldir, bu yüzden derleyici build'i MEAI001 ile durdurur.
+# Bu dosya MEAI001'i yalnızca bu klasör için kapatır. Projenin geri kalanı hatayı almaya devam eder.
+[*.cs]
+dotnet_diagnostic.MEAI001.severity = none
