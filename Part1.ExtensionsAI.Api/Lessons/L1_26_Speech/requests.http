@@ -1,0 +1,32 @@
+@host = http://localhost:5101
+
+### 1. Metinden konuşmaya: cevap bir MP3 dosyasıdır ve SampleFiles/speech.mp3 üzerine yazılır
+GET {{host}}/1-26/text-to-speech
+    ?text=Siparişiniz cuma günü saat üçte teslim edilecek.
+
+>>! ./SampleFiles/speech.mp3
+
+### 2. Konuşmadan metne: aynı dosyayı geri gönderir ve metni alır
+POST {{host}}/1-26/speech-to-text
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="speech.mp3"
+Content-Type: audio/mpeg
+
+< ./SampleFiles/speech.mp3
+--boundary--
+
+### Hata durumu: metin yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/1-26/text-to-speech
+
+### Hata durumu: MP3 olmayan dosya, bu yüzden 415 döner ve model çağrılmaz
+POST {{host}}/1-26/speech-to-text
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="requests.http"
+Content-Type: text/plain
+
+< ./requests.http
+--boundary--
