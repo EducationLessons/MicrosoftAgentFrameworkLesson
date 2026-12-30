@@ -1,0 +1,60 @@
+@host = http://localhost:5201
+
+### 1. Aynı iki mesaj: session olmadan agent treni unutur, session ile hatırlar
+GET {{host}}/2-17/with-and-without-session
+    ?first=Trenim 09:40'ta 5. perondan kalkıyor.
+    &second=Trenim ne zaman kalkıyor?
+
+### 2. Bora kendi session'ında bir şey öğrenemez, Ayşe'nin session'ında ise Ayşe'nin koltuğunu görür
+GET {{host}}/2-17/one-session-per-conversation
+    ?ayseSays=Ben Ayşe. Koltuğum 14C.
+    &boraAsks=Hangi koltuktayım?
+
+### 3. StateBag'deki değeri kodunuz okur, model görmez
+GET {{host}}/2-17/state-bag
+    ?bookingCode=TR-2051
+    &question=Rezervasyon kodum ne?
+
+### 4. Sohbet geçmişi session'ın içindedir, servisin verdiği bir ID yoktur
+GET {{host}}/2-17/where-history-lives
+    ?first=Trenim 09:40'ta 5. perondan kalkıyor.
+    &second=Hangi perondu?
+
+### 5. Session JSON'a çevrilir ve geri yüklenir
+GET {{host}}/2-17/save-and-restore
+    ?first=Trenim 09:40'ta 5. perondan kalkıyor.
+    &second=Trenim ne zaman kalkıyor?
+
+### 6a. Yeni bir konuşma başlatır ve bir ID döndürür
+POST {{host}}/2-17/continue-later
+    ?message=Trenim 09:40'ta 5. perondan kalkıyor.
+
+> {% client.global.set("conversationId", response.body["conversationId"]); %}
+
+### 6b. Aynı konuşma devam eder. Önce 6a'yı çalıştır. Arada AppHost'u yeniden başlatabilirsin
+POST {{host}}/2-17/continue-later
+    ?conversationId={{conversationId}}
+    &message=Trenim ne zaman kalkıyor?
+
+### 7a. Ayşe bir konuşma başlatır; session'ı store saklar
+POST {{host}}/2-17/use-session-store
+    ?conversationId=yolculuk-1
+    &message=Koltuğum 14C.
+X-User: ayse
+
+### 7b. Ayşe devam eder: agent koltuğu bilir
+POST {{host}}/2-17/use-session-store
+    ?conversationId=yolculuk-1
+    &message=Hangi koltuktayım?
+X-User: ayse
+
+### 7c. Bora aynı konuşma ID'sini gönderir, ama Ayşe'nin konuşmasını açamaz
+POST {{host}}/2-17/use-session-store
+    ?conversationId=yolculuk-1
+    &message=Hangi koltuktayım?
+X-User: bora
+
+### Hata durumu: böyle bir konuşma yok, bu yüzden 404 döner ve model çağrılmaz
+POST {{host}}/2-17/continue-later
+    ?conversationId=00000000-0000-0000-0000-000000000001
+    &message=Trenim ne zaman kalkıyor?
