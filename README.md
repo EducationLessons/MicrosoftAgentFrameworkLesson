@@ -92,6 +92,7 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.37 | [L2_37_CallingRemoteAgentsA2A](Part2.AgentFramework.Api/Lessons/L2_37_CallingRemoteAgentsA2A) | `/2-37/...` | A2A Agent in Microsoft Agent Framework: Call Remote Agents. Uzak agent ayrı bir projedir: [L2_37_CallingRemoteAgentsA2A.RemoteAgent](L2_37_CallingRemoteAgentsA2A.RemoteAgent). Önce dashboard'dan `legal-agent` kaynağını başlatın |
 | 2.38 | [L2_38_BackgroundResponses](Part2.AgentFramework.Api/Lessons/L2_38_BackgroundResponses) | `/2-38/...` | Background Responses in the Microsoft Agent Framework. OpenRouter background response desteklemez; bu yüzden 02, 03 ve 04 model çağırmayan taklit bir client kullanır. Yalnızca 01 modeli çağırır |
 | 2.39 | [L2_39_AgentHarness](Part2.AgentFramework.Api/Lessons/L2_39_AgentHarness) | `/2-39/...` | Agent Harness in Microsoft Agent Framework: Planning, Todos, and Looping. 01, aynı işi harness olmadan yapar; model çağrısı ve token sayısı karşılaştırılır. 04, 03'ün döndürdüğü `planId` ile çalışır |
+| 2.40 | [L2_40_EvaluatingAgents](Part2.AgentFramework.Api/Lessons/L2_40_EvaluatingAgents) | `/2-40/...` | Evaluating Agents in Microsoft Agent Framework. 04 yaklaşık 50 model çağrısı yapar |
 
 ### Bölüm 3: Yayınlama
 

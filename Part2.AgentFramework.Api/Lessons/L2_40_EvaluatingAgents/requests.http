@@ -1,0 +1,16 @@
+@host = http://localhost:5201
+
+### 1. Üç soru, birer çalıştırma: cevap ve yol kontrol edilir. Yaklaşık 7 model çağrısı. Birkaç kez gönderin: sonuç değişir
+GET {{host}}/2-40/check-the-path
+
+### 2. Aynı kontroller ve ayrıca bir hakem model. Yaklaşık 7 + 3 model çağrısı
+GET {{host}}/2-40/judge-the-answer
+
+### 3. Aynı soru beş kez. Yaklaşık 10-15 model çağrısı
+GET {{host}}/2-40/repeat-the-run?runs=5
+
+### 4. Talimatların iki sürümü: her biri için 3 soru x 4 çalıştırma. Yaklaşık 50 model çağrısı, yarım dakika
+GET {{host}}/2-40/compare-instructions
+
+### Hata durumu: runs çok büyük, 400 döner ve model çağrılmaz
+GET {{host}}/2-40/repeat-the-run?runs=50
