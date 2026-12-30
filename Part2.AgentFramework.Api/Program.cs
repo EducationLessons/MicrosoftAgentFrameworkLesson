@@ -33,6 +33,7 @@ using Part2.AgentFramework.Api.Lessons.L2_32_CheckpointsAndResuming;
 using Part2.AgentFramework.Api.Lessons.L2_33_DeclarativeWorkflows;
 using Part2.AgentFramework.Api.Lessons.L2_34_SequentialAndConcurrent;
 using Part2.AgentFramework.Api.Lessons.L2_35_Handoff;
+using Part2.AgentFramework.Api.Lessons.L2_36_GroupChatMagentic;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -99,5 +100,6 @@ app.MapLesson232();
 app.MapLesson233();
 app.MapLesson234();
 app.MapLesson235();
+app.MapLesson236();
 
 await app.RunAsync();

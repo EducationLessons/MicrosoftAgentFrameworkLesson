@@ -1,0 +1,26 @@
+@host = http://localhost:5201
+
+### 1. Group chat: manager sırayla söz verir, onaydan sonra da altı tur dolana kadar devam eder
+GET {{host}}/2-36/round-robin
+    ?product=Masa lambası, 45 EUR, ışığı ayarlanır, sıcak ışık
+
+### 2. Kendi kuralınız: denetçi onaylayınca konuşma biter
+GET {{host}}/2-36/stop-on-approval
+    ?product=Masa lambası, 45 EUR, ışığı ayarlanır, sıcak ışık
+
+### 3a. Magentic: manager plan yapar ve agent'ları seçer. Yaklaşık 10-15 model çağrısı, yarım dakika ya da daha uzun
+GET {{host}}/2-36/magentic-team
+    ?question=1043 numaralı sipariş kırık geldi. Aynı ürünü bu hafta yeniden gönderebilir miyiz?
+    &maxRounds=6
+
+### 3b. Magentic, tur sınırı çok düşük: çağrılar yapılır ama cevap gelmez
+GET {{host}}/2-36/magentic-team
+    ?question=1043 numaralı sipariş kırık geldi. Aynı ürünü bu hafta yeniden gönderebilir miyiz?
+    &maxRounds=2
+
+### 4. Aynı soru, tek agent
+GET {{host}}/2-36/one-agent
+    ?question=1043 numaralı sipariş kırık geldi. Aynı ürünü bu hafta yeniden gönderebilir miyiz?
+
+### Hata durumu: maxRounds çok büyük, 400 döner ve model çağrılmaz
+GET {{host}}/2-36/magentic-team?question=Merhaba&maxRounds=50
