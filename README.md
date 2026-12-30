@@ -64,6 +64,7 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.9 | [L2_09_ToolApproval](Part2.AgentFramework.Api/Lessons/L2_09_ToolApproval) | `/2-09/...` | Human-in-the-Loop Tool Approvals |
 | 2.10 | [L2_10_WebSearchCodeInterpreter](Part2.AgentFramework.Api/Lessons/L2_10_WebSearchCodeInterpreter) | `/2-10/...` | Web Search and Code Interpreter with Microsoft Agent Framework |
 | 2.13 | [L2_13_AgentAsTool](Part2.AgentFramework.Api/Lessons/L2_13_AgentAsTool) | `/2-13/...` | Using an Agent as a Tool in Microsoft Agent Framework |
+| 2.14 | [L2_14_AgentSkills](Part2.AgentFramework.Api/Lessons/L2_14_AgentSkills) | `/2-14/...` | Agent Skills. Klasörler: `Skills` (skill dosyaları) |
 
 ### Bölüm 3: Yayınlama
 

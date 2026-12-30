@@ -1,0 +1,30 @@
+@host = http://localhost:5201
+
+### 1a. Göreve uyan bir skill var: model önce meeting-notes'u yükler
+GET {{host}}/2-14/file-skill
+    ?task=Bu notları özetle: Yeni logo kabul edildi. Ali cuma gününe kadar web sitesini güncelleyecek. Elif kartvizitleri sipariş edecek. Bütçe belli değil.
+
+### 1b. Hiçbir skill uymuyor: hiçbir şey yüklenmez ve daha az token gider
+GET {{host}}/2-14/file-skill
+    ?task=Fransa'nın başkenti neresi?
+
+### 2. Cevap yandaki dosyada: model önce skill'i, sonra references/city-limits.md dosyasını okur
+GET {{host}}/2-14/reference-file
+    ?question=Paris'teki otelimin gecesi 210 euroydu. Şirket ne kadarını öder?
+
+### 3. Kodda tanımlı bir skill: nöbetçi, okunduğu anda hesaplanır
+GET {{host}}/2-14/code-skill
+    ?question=Yazıcım çalışmıyor. Bugün kime yazmalıyım?
+
+### 4a. Karar "hayır": script çalışmaz ve talep listesi boş kalır
+POST {{host}}/2-14/script-approval
+    ?task=42 euroluk taksi masrafımın geri ödenmesini istiyorum.
+    &approve=false
+
+### 4b. Karar "evet": script çalışır ve talep listede görünür
+POST {{host}}/2-14/script-approval
+    ?task=42 euroluk taksi masrafımın geri ödenmesini istiyorum.
+    &approve=true
+
+### Hata durumu: görev yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/2-14/file-skill
