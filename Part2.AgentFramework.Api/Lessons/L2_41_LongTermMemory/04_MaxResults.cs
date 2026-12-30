@@ -46,7 +46,7 @@ public static class MaxResults
         AgentSession session = await agent.CreateSessionAsync(cancellationToken);
         AgentResponse response = await agent.RunAsync(question, session, cancellationToken: cancellationToken);
 
-        // Provider'ın modele eklediği mesaj konuşma geçmişinde kalır. İlk satırı başlıktır, sonraki her satır bulunan bir mesajdır.
+        // Provider'ın modele eklediği mesaj konuşma geçmişinde kalır. İlk iki satırı başlıktır, sonraki her satır bulunan bir mesajdır.
         string[] memories =
         [
             .. (agent.GetService<InMemoryChatHistoryProvider>()?.GetMessages(session) ?? [])

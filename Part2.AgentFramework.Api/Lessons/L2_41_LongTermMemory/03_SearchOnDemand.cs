@@ -48,16 +48,16 @@ public static class SearchOnDemand
         AgentSession session = await agent.CreateSessionAsync(cancellationToken);
         AgentResponse response = await agent.RunAsync(question, session, cancellationToken: cancellationToken);
 
-        // Modelin tool'a gönderdiği arama metinleri. Liste boşsa model hiç aramamıştır.
-        string[] searches =
+        // Modelin tool'a gönderdiği arama metinleri. Liste boşsa model hiç aramamıştır. "userQuestion", tool'un tek parametresinin adıdır.
+        string?[] searches =
         [
             .. response.Messages
                 .SelectMany(message => message.Contents.OfType<FunctionCallContent>())
-                .Select(call => string.Join(", ", call.Arguments?.Values ?? []))
+                .Select(call => call.Arguments?["userQuestion"]?.ToString())
         ];
 
         return new SearchOnDemandResponse(searches, response.Text);
     }
 }
 
-public record SearchOnDemandResponse(string[] Searches, string Answer);
+public record SearchOnDemandResponse(string?[] Searches, string Answer);
