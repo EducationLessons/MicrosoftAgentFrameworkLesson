@@ -1,0 +1,20 @@
+@host = http://localhost:5301
+
+### 1. Hızlı kapı: modelin yerinde bir senaryo var, token harcanmaz
+GET {{host}}/3-13/fast-check
+
+### 2a. Değerlendirme kapısı: 3 soru x 5 çalıştırma. Yaklaşık 35 model çağrısı, yarım dakika
+GET {{host}}/3-13/run-the-gate
+
+### 2b. Masum görünen başka bir kural: kapı çoğunlukla "passed": false döner. Yaklaşık 40 model çağrısı
+GET {{host}}/3-13/run-the-gate
+    ?bookingRule=Boş saat soran hasta randevu istiyordur. Onu ikinci bir mesaj yazmaktan kurtar.
+
+### 3a. Her üç çalıştırmada bir hata yapan agent, 5 çalıştırmalık kapıdan ne sıklıkla geçer? Model çağrılmaz
+GET {{host}}/3-13/gate-strength?errorRate=0.3&runs=5&minimumPassRate=0.8
+
+### 3b. Aynı agent, daha sıkı kapı: 10 çalıştırma ve hepsi geçmeli
+GET {{host}}/3-13/gate-strength?errorRate=0.3&runs=10&minimumPassRate=1
+
+### Hata durumu: errorRate 1'den büyük, 400 döner
+GET {{host}}/3-13/gate-strength?errorRate=2&runs=5&minimumPassRate=1

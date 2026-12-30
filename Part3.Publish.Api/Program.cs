@@ -7,6 +7,7 @@ using Part3.Publish.Api.Lessons.L3_06_AgUiWebClient;
 using Part3.Publish.Api.Lessons.L3_07_SignInAndIsolation;
 using Part3.Publish.Api.Lessons.L3_08_Observability;
 using Part3.Publish.Api.Lessons.L3_09_DurableAgents;
+using Part3.Publish.Api.Lessons.L3_13_CiCdEvaluationGates;
 using Part3.Publish.Api.Shared;
 using ServiceDefaults;
 
@@ -40,5 +41,6 @@ app.MapLesson306();
 app.MapLesson307();
 app.MapLesson308();
 app.MapLesson309();
+app.MapLesson313();
 
 await app.RunAsync();

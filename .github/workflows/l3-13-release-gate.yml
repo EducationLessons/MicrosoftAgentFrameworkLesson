@@ -1,0 +1,88 @@
+# Ders 3.13. Yalnızca elle başlatılır: hiçbir push ya da pull request bu workflow'u çalıştırmaz.
+# Makale, gerçek bir projedeki tetikleyicileri (push, pull_request) gösterir.
+name: Ders 3.13 release gate
+
+on:
+  workflow_dispatch:
+
+# Job'lar kodu yalnızca okur.
+permissions:
+  contents: read
+
+# Yeni bir çalıştırma, aynı branch'teki eskisini durdurur; ikisi için birden ödemezsiniz.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fast-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Build, her uyarıda başarısız ol
+        run: dotnet build L3_13_CiCdEvaluationGates.Tests -c Release -warnaserror
+      - name: Model gerektirmeyen testleri çalıştır
+        run: dotnet test L3_13_CiCdEvaluationGates.Tests -c Release --no-build --filter "TestCategory!=Evaluation" -- RunConfiguration.TreatNoTestsAsError=true
+
+  evaluation-gate:
+    needs: fast-gate
+    # Fork'tan gelen bir pull request secret alamaz, bu yüzden değerlendirme orada çalışamaz.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Build
+        run: dotnet build L3_13_CiCdEvaluationGates.Tests -c Release
+      - name: Agent'ı değerlendir
+        run: dotnet test L3_13_CiCdEvaluationGates.Tests -c Release --no-build --filter "TestCategory=Evaluation" -- RunConfiguration.TreatNoTestsAsError=true
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          EVALUATION_REPORT: ${{ github.workspace }}/evaluation-report.json
+      - name: Raporu çalıştırma sayfasında göster
+        if: ${{ !cancelled() && hashFiles('evaluation-report.json') != '' }}
+        run: |
+          {
+            echo '```json'
+            cat evaluation-report.json
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Raporu sakla
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: evaluation-report
+          path: evaluation-report.json
+          retention-days: 30
+
+  package:
+    needs: evaluation-gate
+    if: github.ref == 'refs/heads/dotnet-ai-course'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - name: API'yi publish et
+        run: dotnet publish Part3.Publish.Api -c Release -o publish
+      - name: Paketi sakla
+        uses: actions/upload-artifact@v7
+        with:
+          name: part3-publish-api
+          path: publish
