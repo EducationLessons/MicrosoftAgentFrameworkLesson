@@ -10,10 +10,12 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.2" />
+    <PackageReference Include="Aspire.Hosting.Docker" Version="17.0.2" />
     <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
     <PackageReference Include="Aspire.Hosting.Qdrant" Version="17.0.2" />
     <PackageReference Include="Aspire.Hosting.Redis" Version="17.0.2" />
     <PackageReference Include="Aspire.Hosting.SqlServer" Version="17.0.2" />
+    <PackageReference Include="Aspire.Hosting.Yarp" Version="17.0.2" />
     <!-- Aspire.Hosting.SqlServer 17.0.2, bilinen bir güvenlik açığı (NU1903) olan Microsoft.Bcl.Cryptography 10.0.15 sürümünü getirir. -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <!-- Aspire 17.0.2, bilinen bir güvenlik açığı (NU1903) olan YamlDotNet 18.1.0 sürümünü getirir. -->

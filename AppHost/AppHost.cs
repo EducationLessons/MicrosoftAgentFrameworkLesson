@@ -1,8 +1,18 @@
+using AppHost;
+
 var builder = DistributedApplication.CreateBuilder(args);
+
+// Ders 3.10: "aspire publish" ve "aspire deploy" yalnızca o dersin container'larını üretir. Normal çalıştırma buraya girmez.
+if (builder.ExecutionContext.IsPublishMode)
+{
+    builder.AddLesson310Containers();
+    await builder.Build().RunAsync();
+    return;
+}
 
 var openRouterKey = builder.AddParameterFromConfiguration("openrouter-api-key", "OPENROUTER_API_KEY", secret: true);
 
-// Ders 1.13'ün Redis örneği (05) ve ders 2.18 için, Docker gerektirir. AppHost ile birlikte başlar; diğer dersler bu olmadan çalışır.
+// Ders 1.13'ün Redis örneği (05), ders 2.18 ve 3.10 için, Docker gerektirir. AppHost ile birlikte başlar; diğer dersler bu olmadan çalışır.
 // Persistent: AppHost kapanınca container silinmez. Sonraki çalıştırmada Aspire var olan container'ı kullanır.
 var cache = builder.AddRedis("cache")
     .WithLifetime(ContainerLifetime.Persistent);
@@ -76,6 +86,7 @@ var part3 = builder.AddDotnetProject("part3-publish", "../Part3.Publish.Api/Part
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
     .WithEnvironment("ConnectionStrings__durable-task-scheduler",
         ReferenceExpression.Create($"Endpoint={scheduler.GetEndpoint("grpc")};TaskHub=default;Authentication=None"))
+    .WithReference(cache)
     .WithHttpHealthCheck("/health");
 // Ders 3.5'in agent card'ları, diğer uygulamaların ulaşabileceği adresi içermelidir.
 part3.WithEnvironment("PublicUrl", part3.GetEndpoint("http"));

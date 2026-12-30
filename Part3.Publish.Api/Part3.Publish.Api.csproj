@@ -7,7 +7,13 @@
     <UserSecretsId>23f9e27e-9a48-4b14-8c89-1b22b2b9ad4e</UserSecretsId>
   </PropertyGroup>
 
+  <!-- Ders 3.10: container imajının temeli. Shell ve paket yöneticisi içermez. -->
+  <PropertyGroup>
+    <ContainerFamily>resolute-chiseled</ContainerFamily>
+  </PropertyGroup>
+
   <ItemGroup>
+    <PackageReference Include="Aspire.StackExchange.Redis" Version="17.0.2" />
     <PackageReference Include="Microsoft.Agents.AI" Version="1.29.0" />
     <PackageReference Include="Microsoft.Agents.AI.DurableTask" Version="1.16.1" />
     <PackageReference Include="Microsoft.Agents.AI.Hosting" Version="1.29.0-preview.261207.1" />

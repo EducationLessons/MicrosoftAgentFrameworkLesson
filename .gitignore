@@ -363,3 +363,5 @@ MigrationBackup/
 FodyWeavers.xsd
 # JetBrains HTTP Client token dosyası (ders 3.7)
 http-client.private.env.json
+# Ders 3.10: "aspire deploy" OpenRouter anahtarını bu klasördeki .env.Production dosyasına yazar
+aspire-output/

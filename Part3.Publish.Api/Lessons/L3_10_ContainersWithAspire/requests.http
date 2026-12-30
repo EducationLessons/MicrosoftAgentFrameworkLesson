@@ -1,0 +1,58 @@
+@host = http://localhost:5301
+@gateway = http://localhost:8310
+
+### 1. Hangi process cevap verdi? AppHost ile çalışırken container yoktur
+GET {{host}}/3-10/who-answered
+
+### 2a. Session bellekte: yeni bir konuşma başlatır
+POST {{host}}/3-10/chat-in-memory
+    ?message=Eğrelti otumun adı Bulut. Kaloriferin yanında duruyor.
+
+> {% client.global.set("hostMemoryId", response.body["conversationId"]); %}
+
+### 2b. Aynı konuşma. Tek process vardır, bu yüzden çalışır
+POST {{host}}/3-10/chat-in-memory
+    ?conversationId={{hostMemoryId}}
+    &message=Bitkimin adı ne ve nerede duruyor?
+
+### 3a. Session Redis'te: yeni bir konuşma başlatır (Docker gerekir)
+POST {{host}}/3-10/chat-in-redis
+    ?message=Eğrelti otumun adı Bulut. Kaloriferin yanında duruyor.
+
+> {% client.global.set("hostRedisId", response.body["conversationId"]); %}
+
+### 3b. Aynı konuşma. API yeniden başlasa da sürer
+POST {{host}}/3-10/chat-in-redis
+    ?conversationId={{hostRedisId}}
+    &message=Bitkimin adı ne ve nerede duruyor?
+
+### Hata durumu: bilinmeyen konuşma, 404 döner ve model çağrılmaz
+POST {{host}}/3-10/chat-in-redis
+    ?conversationId=11111111-1111-1111-1111-111111111111
+    &message=Bitkimin adı ne?
+
+### C1. Container'lar: önce kök klasörde "aspire deploy" çalıştırın (Docker gerekir). Bitince: "aspire destroy".
+# Hangi container cevap verdi? Birkaç kez gönderin: api-1 ve api-2 sırayla cevap verir
+GET {{gateway}}/3-10/who-answered
+
+### C2a. Session bellekte: yeni bir konuşma başlatır
+POST {{gateway}}/3-10/chat-in-memory
+    ?message=Eğrelti otumun adı Bulut. Kaloriferin yanında duruyor.
+
+> {% client.global.set("gatewayMemoryId", response.body["conversationId"]); %}
+
+### C2b. Aynı konuşma. İstek diğer container'a gider: 404. Hemen tekrar gönderin: bu kez 200
+POST {{gateway}}/3-10/chat-in-memory
+    ?conversationId={{gatewayMemoryId}}
+    &message=Bitkimin adı ne ve nerede duruyor?
+
+### C3a. Session Redis'te: yeni bir konuşma başlatır
+POST {{gateway}}/3-10/chat-in-redis
+    ?message=Eğrelti otumun adı Bulut. Kaloriferin yanında duruyor.
+
+> {% client.global.set("gatewayRedisId", response.body["conversationId"]); %}
+
+### C3b. Aynı konuşma. Hangi container cevap verirse versin çalışır
+POST {{gateway}}/3-10/chat-in-redis
+    ?conversationId={{gatewayRedisId}}
+    &message=Bitkimin adı ne ve nerede duruyor?
