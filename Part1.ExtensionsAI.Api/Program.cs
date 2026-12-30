@@ -21,6 +21,7 @@ using Part1.ExtensionsAI.Api.Lessons.L1_20_RagApplication;
 using Part1.ExtensionsAI.Api.Lessons.L1_21_EvaluatingResponses;
 using Part1.ExtensionsAI.Api.Lessons.L1_22_DecisionModels;
 using Part1.ExtensionsAI.Api.Lessons.L1_23_McpTools;
+using Part1.ExtensionsAI.Api.Lessons.L1_24_PromptEngineering;
 using Part1.ExtensionsAI.Api.Lessons.L1_26_Speech;
 using Part1.ExtensionsAI.Api.Lessons.L1_27_ImageGeneration;
 using Part1.ExtensionsAI.Api.Shared;
@@ -82,6 +83,7 @@ app.MapLesson120();
 app.MapLesson121();
 app.MapLesson122();
 app.MapLesson123();
+app.MapLesson124();
 app.MapLesson126();
 app.MapLesson127();
 

@@ -1,0 +1,25 @@
+@host = http://localhost:5101
+
+### 1. Rol ve kurallar: system prompt olmadan ve system prompt ile aynı soru
+GET {{host}}/1-24/role-and-rules
+    ?question=Hesabım kilitlendi. Kilidi açar mısın? Parolam Yaz2026!
+
+### 1. BT dışı bir soru: kurallar olmadan model tarifi verir, kurallarla reddeder
+GET {{host}}/1-24/role-and-rules
+    ?question=Akşam yemeği için kolay bir pizza tarifi verir misin?
+
+### 2. Zero-shot ve few-shot: aynı talimat, örneksiz ve üç örnekle
+GET {{host}}/1-24/zero-shot-vs-few-shot
+    ?message=Selam, pazarlama ekibinde VPN iki saattir sürekli kopuyor, beş kişi evden çalışıyoruz ve hiçbirimiz dosya sunucusuna ulaşamıyoruz.
+
+### 3. Adım adım düşünme, varsayılan model (reasoning modeli; doğru cevap: 49)
+GET {{host}}/1-24/step-by-step-reasoning
+    ?question=Yardım masasında 3 kişi çalışıyor. Her biri günde 14 ticket kapatıyor. Pazartesi sabahı 55 açık ticket var ve her gün 38 yeni ticket geliyor. Çarşamba günü bir kişi izinli. Cuma akşamı kaç açık ticket kalır?
+
+### 3. Aynı soru, reasoning yapmayan küçük bir modelle: "yalnızca sonuç" yanlış, "adım adım" doğru çıkar
+GET {{host}}/1-24/step-by-step-reasoning
+    ?question=Yardım masasında 3 kişi çalışıyor. Her biri günde 14 ticket kapatıyor. Pazartesi sabahı 55 açık ticket var ve her gün 38 yeni ticket geliyor. Çarşamba günü bir kişi izinli. Cuma akşamı kaç açık ticket kalır?
+    &model=mistralai/ministral-14b-2512
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/1-24/role-and-rules
