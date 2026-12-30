@@ -94,6 +94,7 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.38 | [L2_38_BackgroundResponses](Part2.AgentFramework.Api/Lessons/L2_38_BackgroundResponses) | `/2-38/...` | Background Responses in the Microsoft Agent Framework. OpenRouter background response desteklemez; bu yüzden 02, 03 ve 04 model çağırmayan taklit bir client kullanır. Yalnızca 01 modeli çağırır |
 | 2.39 | [L2_39_AgentHarness](Part2.AgentFramework.Api/Lessons/L2_39_AgentHarness) | `/2-39/...` | Agent Harness in Microsoft Agent Framework: Planning, Todos, and Looping. 01, aynı işi harness olmadan yapar; model çağrısı ve token sayısı karşılaştırılır. 04, 03'ün döndürdüğü `planId` ile çalışır |
 | 2.40 | [L2_40_EvaluatingAgents](Part2.AgentFramework.Api/Lessons/L2_40_EvaluatingAgents) | `/2-40/...` | Evaluating Agents in Microsoft Agent Framework. 04 yaklaşık 50 model çağrısı yapar |
+| 2.41 | [L2_41_LongTermMemory](Part2.AgentFramework.Api/Lessons/L2_41_LongTermMemory) | `/2-41/...` | Long-Term Memory Across Sessions in Microsoft Agent Framework. Her istek yeni bir session açar; istekleri `requests.http` sırasıyla gönderin. Bellek API durunca silinir |
 
 ### Bölüm 3: Yayınlama
 

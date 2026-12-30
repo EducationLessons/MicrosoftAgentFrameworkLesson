@@ -1,0 +1,62 @@
+@host = http://localhost:5201
+
+### 1a. Birinci session: Ayşe bir bilgi verir
+POST {{host}}/2-41/remember-across-sessions
+    ?userId=ayse
+    &message=Kedimin adı Pamuk ve tavuğa alerjisi var.
+
+### 1b. Yeni bir session: agent bilgiyi vector store'dan bulur
+POST {{host}}/2-41/remember-across-sessions
+    ?userId=ayse
+    &message=Kedim için hangi mamayı almamalıyım?
+
+### 1c. Başka bir kullanıcı: Ayşe'nin söyledikleri ona gelmez
+POST {{host}}/2-41/remember-across-sessions
+    ?userId=mehmet
+    &message=Kedimin adı ne?
+
+### 2. Aynı soru, iki arama kapsamı: yalnızca kullanıcının tüm session'larında arayan bilir
+GET {{host}}/2-41/storage-and-search-scope
+    ?userId=ayse
+    &question=Kedimin adı ne?
+
+### 3a. Arama bir tool: model, kullanıcıyla ilgili soruda bellekte arar
+GET {{host}}/2-41/search-on-demand
+    ?userId=ayse
+    &question=Kedimin neye alerjisi vardı?
+
+### 3b. Bellek gerektirmeyen soru: model aramaz
+GET {{host}}/2-41/search-on-demand
+    ?userId=ayse
+    &question=Kediler genelde günde kaç saat uyur?
+
+### 4a. Yeni bir kullanıcı, üç ayrı session'da üç bilgi verir
+POST {{host}}/2-41/remember-across-sessions
+    ?userId=zeynep
+    &message=Köpeğimin adı Karabaş ve 12 yaşında.
+
+###
+POST {{host}}/2-41/remember-across-sessions
+    ?userId=zeynep
+    &message=Muhabbet kuşumun adı Limon.
+
+###
+POST {{host}}/2-41/remember-across-sessions
+    ?userId=zeynep
+    &message=Balığımın adı Fıstık.
+
+### 4b. MaxResults = 1: modele yalnızca soruya en yakın tek mesaj eklenir
+GET {{host}}/2-41/max-results
+    ?userId=zeynep
+    &question=Evcil hayvanlarımın adları ne?
+    &maxResults=1
+
+### 4c. MaxResults = 6: üç bilgi de gelir, ama 4b'nin sorusu ve cevabı da artık bellektedir
+GET {{host}}/2-41/max-results
+    ?userId=zeynep
+    &question=Evcil hayvanlarımın adları ne?
+    &maxResults=6
+
+### Hata durumu: mesaj yok, bu yüzden 400 döner ve model çağrılmaz
+POST {{host}}/2-41/remember-across-sessions
+    ?userId=ayse
