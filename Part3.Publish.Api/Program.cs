@@ -1,3 +1,4 @@
+using Part3.Publish.Api.Lessons.L3_01_ChoosingHosting;
 using Part3.Publish.Api.Shared;
 using ServiceDefaults;
 
@@ -12,5 +13,7 @@ builder.Services.AddProblemDetails();
 var app = builder.Build();
 app.UseStatusCodePages();
 app.MapDefaultEndpoints();
+
+app.MapLesson301();
 
 await app.RunAsync();

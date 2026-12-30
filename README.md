@@ -94,4 +94,8 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 
 ### Bölüm 3: Yayınlama
 
-Proje: `Part3.Publish.Api`, http://localhost:5301. Henüz ders yok.
+Proje: `Part3.Publish.Api`, http://localhost:5301
+
+| Ders | Klasör | Route'lar | Makaleler (ve dosyaları) |
+|---|---|---|---|
+| 3.1 | [L3_01_ChoosingHosting](Part3.Publish.Api/Lessons/L3_01_ChoosingHosting) | `/3-01/...` | Where to Run Your Agent: Self-Hosted, Durable, or Foundry Hosted Agents. 3b'den önce dashboard'da `part3-publish` kaynağını yeniden başlatın |

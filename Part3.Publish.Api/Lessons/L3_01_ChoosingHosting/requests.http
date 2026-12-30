@@ -1,0 +1,31 @@
+@host = http://localhost:5301
+
+### 1a. Yeni bir konuşma başlatır ve bir ID döndürür
+POST {{host}}/3-01/chat
+    ?message=Salı günü Ankara'da bir toplantım var. Sabah treniyle gitmek istiyorum.
+
+> {% client.global.set("conversationId", response.body["conversationId"]); %}
+
+### 1b. Aynı konuşma devam eder. Önce 1a'yı çalıştırın
+POST {{host}}/3-01/chat
+    ?conversationId={{conversationId}}
+    &message=Hangi gün, hangi şehre gidiyorum?
+
+### 2. Uzun iş: plan yazılır, onay iki dakika beklenir, sonra mesaj yazılır. Cevap hemen gelir (202)
+POST {{host}}/3-01/start-trip-request
+    ?city=İzmir
+    &waitSeconds=120
+
+### 3a. Process'in bildikleri: bir konuşma ve onay bekleyen bir iş
+GET {{host}}/3-01/process-state
+
+### 3b. Şimdi dashboard'da part3-publish kaynağını yeniden başlatın ve tekrar gönderin: ikisi de yok
+GET {{host}}/3-01/process-state
+
+### 3c. Yeniden başlatmadan sonra aynı konuşma: 404 döner ve model çağrılmaz
+POST {{host}}/3-01/chat
+    ?conversationId={{conversationId}}
+    &message=Hangi gün, hangi şehre gidiyorum?
+
+### Hata durumu: mesaj yok, bu yüzden 400 döner ve model çağrılmaz
+POST {{host}}/3-01/chat
