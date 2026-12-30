@@ -1,0 +1,59 @@
+@host = http://localhost:5301
+
+### 1a. Bir işi kuyruğa koyar. Cevap hemen gelir (202), agent arkada çalışır
+POST {{host}}/3-03/start-job
+    ?orderNumber=1001
+    &complaint=Kahve makinem dokuz gündür yolda. Nerede kaldı?
+
+> {% client.global.set("jobId", response.body["jobId"]); %}
+
+### 1b. Aynı işin durumu: önce "running", yaklaşık on saniye sonra "done" ve sonuç
+GET {{host}}/3-03/job-state/{{jobId}}
+
+### 2a. Paralellik sınırı: 2a, 2b, 2c ve 2d'yi hızlıca art arda gönderin
+POST {{host}}/3-03/start-job
+    ?orderNumber=1001
+    &complaint=Kargom hâlâ gelmedi, param iade edilsin.
+
+### 2b.
+POST {{host}}/3-03/start-job
+    ?orderNumber=1002
+    &complaint=Lamba kutudan kırık çıktı.
+
+### 2c.
+POST {{host}}/3-03/start-job
+    ?orderNumber=1003
+    &complaint=İki kitap aldım, kutudan bir kitap çıktı.
+
+### 2d.
+POST {{host}}/3-03/start-job
+    ?orderNumber=1004
+    &complaint=Kulaklığı beğenmedim, iade etmek istiyorum.
+
+### 2e. Son on iş: aynı anda en fazla iki tanesi "running", diğerleri "waiting"
+GET {{host}}/3-03/latest-jobs
+
+### 3a. İlk iki deneme taklit bir hatayla biter, üçüncüsü başarılı olur ("attempts": 3)
+POST {{host}}/3-03/start-job
+    ?orderNumber=1002
+    &complaint=Lamba yanıp sönüyor.
+    &failuresToSimulate=2
+
+### 3b. Üç deneme de başarısız olur ("failed"). Servis çalışmaya devam eder: ardından 1a'yı gönderin
+POST {{host}}/3-03/start-job
+    ?orderNumber=1003
+    &complaint=İkinci kitap ne zaman gelecek?
+    &failuresToSimulate=3
+
+### 4a. Kapanış: önce 2a, 2b, 2c ve 2d'yi gönderin, hemen dashboard'da part3-publish kaynağını yeniden başlatın
+GET {{host}}/3-03/latest-jobs
+
+### 4b. Yeniden başlatmadan sonra: çalışan iki iş "done", kuyrukta bekleyen iki iş "lost"
+GET {{host}}/3-03/latest-jobs
+
+### 5. Zamanlayıcı: biten işlerden en geç bir dakika sonra yeni bir özet
+GET {{host}}/3-03/latest-summary
+
+### Hata durumu: şikâyet yok, bu yüzden 400 döner ve kuyruğa bir şey girmez
+POST {{host}}/3-03/start-job
+    ?orderNumber=1001

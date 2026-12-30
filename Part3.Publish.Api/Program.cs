@@ -1,5 +1,6 @@
 using Part3.Publish.Api.Lessons.L3_01_ChoosingHosting;
 using Part3.Publish.Api.Lessons.L3_02_HostingInAspNetCore;
+using Part3.Publish.Api.Lessons.L3_03_BackgroundServices;
 using Part3.Publish.Api.Lessons.L3_04_OpenAICompatibleEndpoints;
 using Part3.Publish.Api.Lessons.L3_05_PublishingOverA2A;
 using Part3.Publish.Api.Shared;
@@ -14,6 +15,7 @@ builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadReq
 builder.Services.AddProblemDetails();
 
 builder.AddLesson302();
+builder.AddLesson303();
 builder.AddLesson304();
 builder.AddLesson305();
 
@@ -23,6 +25,7 @@ app.MapDefaultEndpoints();
 
 app.MapLesson301();
 app.MapLesson302();
+app.MapLesson303();
 app.MapLesson304();
 app.MapLesson305();
 
