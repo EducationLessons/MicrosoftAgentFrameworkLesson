@@ -1,0 +1,16 @@
+@host = http://localhost:5101
+
+### 1. Bir prompt'tan tek bir görsel üret. Cevap bir PNG dosyasıdır
+GET {{host}}/1-27/generate-an-image
+    ?prompt=Gün doğumunda kayalık bir kıyıda küçük kırmızı bir deniz feneri, düz illüstrasyon
+
+### 2. Aynı prompt, bu kez 768x512 piksel ve JPEG
+GET {{host}}/1-27/size-and-format
+    ?prompt=Gün doğumunda kayalık bir kıyıda küçük kırmızı bir deniz feneri, düz illüstrasyon
+
+### 3. Görselin kendisi yerine indirme adresi. Adres 24 saat sonra geçersiz olur
+GET {{host}}/1-27/image-as-url
+    ?prompt=Gün doğumunda kayalık bir kıyıda küçük kırmızı bir deniz feneri, düz illüstrasyon
+
+### Hata durumu: prompt yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/1-27/generate-an-image

@@ -21,6 +21,7 @@ using Part1.ExtensionsAI.Api.Lessons.L1_20_RagApplication;
 using Part1.ExtensionsAI.Api.Lessons.L1_21_EvaluatingResponses;
 using Part1.ExtensionsAI.Api.Lessons.L1_22_DecisionModels;
 using Part1.ExtensionsAI.Api.Lessons.L1_23_McpTools;
+using Part1.ExtensionsAI.Api.Lessons.L1_27_ImageGeneration;
 using Part1.ExtensionsAI.Api.Shared;
 using ServiceDefaults;
 
@@ -49,6 +50,7 @@ builder.AddLesson120();
 builder.AddLesson121();
 builder.AddLesson122();
 builder.AddLesson123();
+builder.AddLesson127();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -78,5 +80,6 @@ app.MapLesson120();
 app.MapLesson121();
 app.MapLesson122();
 app.MapLesson123();
+app.MapLesson127();
 
 await app.RunAsync();

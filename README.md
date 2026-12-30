@@ -46,6 +46,7 @@ Proje: `Part1.ExtensionsAI.Api`, http://localhost:5101
 | 1.21 | [L1_21_EvaluatingResponses](Part1.ExtensionsAI.Api/Lessons/L1_21_EvaluatingResponses) | `/1-21/...` | Evaluating AI Responses with Microsoft.Extensions.AI.Evaluation. Klasörler: `WithoutModel` (01), `WithJudge` (02-04) |
 | 1.22 | [L1_22_DecisionModels](Part1.ExtensionsAI.Api/Lessons/L1_22_DecisionModels) | `/1-22/...` | IDecisionClient in .NET: Probability-Scored Ticket Triage You Can Unit Test |
 | 1.23 | [L1_23_McpTools](Part1.ExtensionsAI.Api/Lessons/L1_23_McpTools) | `/1-23/...` | Calling Tools with MCP (Model Context Protocol) |
+| 1.27 | [L1_27_ImageGeneration](Part1.ExtensionsAI.Api/Lessons/L1_27_ImageGeneration) | `/1-27/...` | Generating Images with IImageGenerator. Deneysel API (MEAI001) |
 
 ### Bölüm 2: Microsoft Agent Framework
 
