@@ -17,6 +17,7 @@ using Part2.AgentFramework.Api.Lessons.L2_16_CodeAct;
 using Part2.AgentFramework.Api.Lessons.L2_17_SessionsLocalState;
 using Part2.AgentFramework.Api.Lessons.L2_18_PersistingChatHistory;
 using Part2.AgentFramework.Api.Lessons.L2_19_ContextProviders;
+using Part2.AgentFramework.Api.Lessons.L2_20_Compaction;
 using Part2.AgentFramework.Api.Lessons.L2_21_RagWithAgent;
 using Part2.AgentFramework.Api.Lessons.L2_22_AgentMiddleware;
 using Part2.AgentFramework.Api.Shared;
@@ -65,6 +66,7 @@ app.MapLesson216();
 app.MapLesson217();
 app.MapLesson218();
 app.MapLesson219();
+app.MapLesson220();
 app.MapLesson221();
 app.MapLesson222();
 

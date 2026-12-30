@@ -1,0 +1,20 @@
+@host = http://localhost:5201
+
+### 1. Compaction yok: input token'lar her turda büyür, ama agent ilk mesajı hatırlar
+POST {{host}}/2-20/without-compaction
+    ?lastQuestion=Bütçemiz ne kadardı?
+
+### 2a. Son üç tur: maliyet artık büyümez, ama ilk mesajdaki bütçe modele gitmez
+POST {{host}}/2-20/sliding-window
+    ?lastQuestion=Bütçemiz ne kadardı?
+
+### 2b. Sessiz kayıp: model tekerlekli sandalyeyi bilmeden öneri yapar
+POST {{host}}/2-20/sliding-window
+    ?lastQuestion=Son öğleden sonramız için bir yürüyüş rotası öner.
+
+### 3. Özet: eski mesajların yerine modelin yazdığı kısa metin gider
+POST {{host}}/2-20/summarize-old-turns
+    ?lastQuestion=Bütçemiz ne kadardı?
+
+### Hata durumu: son soru yok, bu yüzden 400 döner ve model çağrılmaz
+POST {{host}}/2-20/without-compaction

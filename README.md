@@ -72,6 +72,7 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.17 | [L2_17_SessionsLocalState](Part2.AgentFramework.Api/Lessons/L2_17_SessionsLocalState) | `/2-17/...` | Session (01-03); Local Session State (04-07). Klasörler: `Conversation` (01-03), `SavedState` (04-07) |
 | 2.18 | [L2_18_PersistingChatHistory](Part2.AgentFramework.Api/Lessons/L2_18_PersistingChatHistory) | `/2-18/...` | Persisting Chat History with Microsoft Agent Framework. Docker gerektirir: `cache` (Redis) kaynağı AppHost ile birlikte başlar |
 | 2.19 | [L2_19_ContextProviders](Part2.AgentFramework.Api/Lessons/L2_19_ContextProviders) | `/2-19/...` | Context Providers |
+| 2.20 | [L2_20_Compaction](Part2.AgentFramework.Api/Lessons/L2_20_Compaction) | `/2-20/...` | Compaction for Long Conversations in Microsoft Agent Framework |
 | 2.21 | [L2_21_RagWithAgent](Part2.AgentFramework.Api/Lessons/L2_21_RagWithAgent) | `/2-21/...` | Adding RAG to an Agent in Microsoft Agent Framework |
 | 2.22 | [L2_22_AgentMiddleware](Part2.AgentFramework.Api/Lessons/L2_22_AgentMiddleware) | `/2-22/...` | Agent Middleware (01); Adding Middleware to Agents (02-04); Chat-Level Middleware (05, 06). Klasörler: `Layers` (01), `AgentLayer` (02-04), `ChatLayer` (05, 06) |
 
