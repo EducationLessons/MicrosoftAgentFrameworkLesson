@@ -2,10 +2,15 @@ using AppHost;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-// Ders 3.10: "aspire publish" ve "aspire deploy" yalnızca o dersin container'larını üretir. Normal çalıştırma buraya girmez.
+// Ders 3.10: "aspire publish" ve "aspire deploy" yalnızca o dersin (ya da ders 3.12'nin) container'larını üretir. Normal çalıştırma buraya girmez.
 if (builder.ExecutionContext.IsPublishMode)
 {
-    builder.AddLesson310Containers();
+    // Ders 3.12: "-- --target kubernetes" ya da "-- --target container-apps". Hedef verilmezse ders 3.10'un modeli üretilir.
+    if (!builder.AddLesson312Target())
+    {
+        builder.AddLesson310Containers();
+    }
+
     await builder.Build().RunAsync();
     return;
 }

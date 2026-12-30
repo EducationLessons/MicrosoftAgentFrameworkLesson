@@ -1,0 +1,39 @@
+# Bu istekler AppHost ile çalışır. Kubernetes'te denemek için host'u http://localhost:5080 yapın (komutlar kubernetes.md dosyasındadır).
+@host = http://localhost:5301
+
+### 1. Agent'ın cevabı parça parça gelir. İlk satır pod'un adıdır (burada bilgisayarınızın adı)
+GET {{host}}/3-12/stream-from-pod
+    ?place=Galata Kulesi
+
+### 2a. Saniyede bir satır, model çağrılmaz. Kubernetes'te bu sırada yeni bir sürüm kurun: satırlar "duruyor" olur ama cevap tamamlanır
+GET {{host}}/3-12/slow-answer
+    ?seconds=10
+
+### 2b. Geçersiz süre: 400 döner
+GET {{host}}/3-12/slow-answer
+    ?seconds=999
+
+### 3a. Liveness: yalnızca process'e bakar
+GET {{host}}/3-12/live
+
+### 3b. Readiness: Redis cevap veriyor mu? Dashboard'da cache'i durdurup yeniden deneyin: 503 döner
+GET {{host}}/3-12/ready
+
+### 4a. Yeni bir konuşma başlatır ve Redis'e kaydeder
+POST {{host}}/3-12/shared-chat
+    ?message=Merhaba, ben Elif. İstanbul'da iki saatim var.
+
+> {% client.global.set("lesson312ConversationId", response.body["conversationId"]); %}
+
+### 4b. Aynı konuşma, hangi pod cevap verirse versin devam eder. Önce 4a'yı çalıştırın
+POST {{host}}/3-12/shared-chat
+    ?conversationId={{lesson312ConversationId}}
+    &message=Adım ne, ne kadar zamanım var?
+
+### 4c. Bilinmeyen konuşma: 404 döner ve model çağrılmaz
+POST {{host}}/3-12/shared-chat
+    ?conversationId=11111111-1111-1111-1111-111111111111
+    &message=Neredeyim?
+
+### Hata durumu: yer yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/3-12/stream-from-pod

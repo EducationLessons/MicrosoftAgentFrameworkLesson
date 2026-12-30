@@ -9,6 +9,7 @@ using Part3.Publish.Api.Lessons.L3_08_Observability;
 using Part3.Publish.Api.Lessons.L3_09_DurableAgents;
 using Part3.Publish.Api.Lessons.L3_10_ContainersWithAspire;
 using Part3.Publish.Api.Lessons.L3_11_FoundryHostedAgents;
+using Part3.Publish.Api.Lessons.L3_12_ContainerAppsAndKubernetes;
 using Part3.Publish.Api.Lessons.L3_13_CiCdEvaluationGates;
 using Part3.Publish.Api.Shared;
 using ServiceDefaults;
@@ -30,6 +31,7 @@ builder.AddLesson307();
 builder.AddLesson308();
 builder.AddLesson309();
 builder.AddLesson310();
+builder.AddLesson312();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -46,6 +48,7 @@ app.MapLesson308();
 app.MapLesson309();
 app.MapLesson310();
 app.MapLesson311();
+app.MapLesson312();
 app.MapLesson313();
 
 await app.RunAsync();
