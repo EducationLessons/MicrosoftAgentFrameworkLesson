@@ -1,0 +1,17 @@
+# Hangi tool çağrılarının çalışabileceğini belirler. Model bu dosyayı görmez ve değiştiremez.
+apiVersion: governance.toolkit/v1
+version: "1.0"
+name: room-policy
+
+# Hiçbir kurala uymayan çağrı reddedilir. cancel_all_bookings için kural yoktur, bu yüzden hiç çalışmaz.
+default_action: deny
+
+rules:
+  - name: allow-room-search
+    condition: "tool_name == 'find_free_rooms'"
+    action: allow
+
+  # Argüman kuralı: en fazla 2 saatlik rezervasyona izin verilir.
+  - name: allow-short-booking
+    condition: "tool_name == 'book_room' and hours <= 2"
+    action: allow

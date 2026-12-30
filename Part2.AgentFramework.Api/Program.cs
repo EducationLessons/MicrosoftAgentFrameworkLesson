@@ -22,6 +22,7 @@ using Part2.AgentFramework.Api.Lessons.L2_21_RagWithAgent;
 using Part2.AgentFramework.Api.Lessons.L2_22_AgentMiddleware;
 using Part2.AgentFramework.Api.Lessons.L2_23_ScopeAndSharedState;
 using Part2.AgentFramework.Api.Lessons.L2_24_GuardrailsOverridesExceptions;
+using Part2.AgentFramework.Api.Lessons.L2_25_GoverningMcpCalls;
 using Part2.AgentFramework.Api.Lessons.L2_26_PromptInjection;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
@@ -45,6 +46,7 @@ builder.AddLesson218();
 builder.AddLesson221();
 builder.AddLesson222();
 builder.AddLesson224();
+builder.AddLesson225();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -75,6 +77,7 @@ app.MapLesson221();
 app.MapLesson222();
 app.MapLesson223();
 app.MapLesson224();
+app.MapLesson225();
 app.MapLesson226();
 
 await app.RunAsync();

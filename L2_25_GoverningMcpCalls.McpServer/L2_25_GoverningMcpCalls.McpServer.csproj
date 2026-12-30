@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AgentGovernance.Extensions.ModelContextProtocol" Version="5.0.0" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
+    <!-- Microsoft.AgentGovernance, bilinen bir güvenlik açığı (NU1903) olan YamlDotNet 18.1.0 sürümünü getirir. -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Kural dosyası uygulamayla birlikte kopyalanır; sunucu onu çıktı klasöründen okur. -->
+    <None Update="policy.yaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ServiceDefaults\ServiceDefaults.csproj" />
+  </ItemGroup>
+
+</Project>

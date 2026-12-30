@@ -43,10 +43,16 @@ var skillsMcpServer = builder.AddDotnetProject("skills-mcp-server", "../L2_15_Sk
     .WithHttpHealthCheck("/health")
     .WithExplicitStart();
 
+// Yalnızca ders 2.25 için. Dashboard'dan başlatılır; diğer dersler bu olmadan çalışır.
+var governedMcpServer = builder.AddDotnetProject("governed-mcp-server", "../L2_25_GoverningMcpCalls.McpServer/L2_25_GoverningMcpCalls.McpServer.csproj")
+    .WithHttpHealthCheck("/health")
+    .WithExplicitStart();
+
 builder.AddDotnetProject("part2-agent-framework", "../Part2.AgentFramework.Api/Part2.AgentFramework.Api.csproj")
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
     .WithReference(roomsMcpServer)
     .WithReference(skillsMcpServer)
+    .WithReference(governedMcpServer)
     .WithReference(cache)
     .WithHttpHealthCheck("/health");
 
