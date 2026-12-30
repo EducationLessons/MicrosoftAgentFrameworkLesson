@@ -1,0 +1,28 @@
+@host = http://localhost:5201
+
+### 1. Builder'ın kontrolleri: beş hatadan üçü yakalanır
+GET {{host}}/2-29/builder-checks
+
+### 2. RunAsync ve RunStreamingAsync: ilk çıktı ne zaman gelir?
+GET {{host}}/2-29/ways-to-run?orderId=1042
+
+### 3a. Superstep'ler: WriteEmail, AskWarehouse'u bekler
+GET {{host}}/2-29/supersteps?orderId=1042
+
+### 3b. Superstep'ler: hızlı yol tek executor'dır, artık beklemez
+GET {{host}}/2-29/supersteps?orderId=1042&combined=true
+
+### 4. Aynı workflow'u iki müşteri için çalıştırmanın dört yolu
+GET {{host}}/2-29/reuse-workflow
+
+### 5a. Paylaşılan workflow, ilk müşteri: 50
+GET {{host}}/2-29/shared-workflow?orderId=1042
+
+### 5b. Paylaşılan workflow, ikinci müşteri: 520
+GET {{host}}/2-29/shared-workflow?orderId=1044
+
+### 6. Sub-workflow: içerideki executor'lar da listede görünür
+GET {{host}}/2-29/sub-workflow?orderId=1042
+
+### Hata durumu: sipariş yok, bu yüzden 404 döner ve workflow başlamaz
+GET {{host}}/2-29/shared-workflow?orderId=9999

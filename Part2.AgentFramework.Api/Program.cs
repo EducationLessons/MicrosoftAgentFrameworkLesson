@@ -26,6 +26,7 @@ using Part2.AgentFramework.Api.Lessons.L2_25_GoverningMcpCalls;
 using Part2.AgentFramework.Api.Lessons.L2_26_PromptInjection;
 using Part2.AgentFramework.Api.Lessons.L2_27_AgentsVsWorkflows;
 using Part2.AgentFramework.Api.Lessons.L2_28_ExecutorsEdgesEvents;
+using Part2.AgentFramework.Api.Lessons.L2_29_BuilderAndExecution;
 using Part2.AgentFramework.Api.Lessons.L2_31_HumanInTheLoopWorkflow;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
@@ -85,6 +86,7 @@ app.MapLesson225();
 app.MapLesson226();
 app.MapLesson227();
 app.MapLesson228();
+app.MapLesson229();
 app.MapLesson231();
 
 await app.RunAsync();
