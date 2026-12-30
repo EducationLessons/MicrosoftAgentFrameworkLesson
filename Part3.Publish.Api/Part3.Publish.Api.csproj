@@ -10,6 +10,7 @@
     <PackageReference Include="Microsoft.Agents.AI" Version="1.29.0" />
     <PackageReference Include="Microsoft.Agents.AI.Hosting" Version="1.29.0-preview.261207.1" />
     <PackageReference Include="Microsoft.Agents.AI.Hosting.OpenAI" Version="1.29.0-alpha.261207.1" />
+    <PackageReference Include="Microsoft.Agents.AI.Hosting.A2A.AspNetCore" Version="1.29.0-preview.261207.1" />
     <PackageReference Include="Microsoft.Extensions.AI" Version="11.1.0" />
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.1.0" />
   </ItemGroup>

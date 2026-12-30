@@ -1,0 +1,57 @@
+@host = http://localhost:5301
+@delivery = {{host}}/3-05/delivery-help
+@return = {{host}}/3-05/return-help
+
+### 1. Agent'a A2A mesajı gönderir (HTTP+JSON)
+POST {{delivery}}/message:send
+Content-Type: application/json
+A2A-Version: 1.0
+
+{ "message": { "messageId": "m-1", "role": "ROLE_USER", "parts": [{ "text": "Avusturya'ya hızlı teslimat kaç para ve ne kadar sürer?" }] } }
+
+### 1b. Aynı soru, stream olarak. Cevap tek parça gelir
+POST {{delivery}}/message:stream
+Content-Type: application/json
+A2A-Version: 1.0
+
+{ "message": { "messageId": "m-2", "role": "ROLE_USER", "parts": [{ "text": "Standart teslimat ne kadar sürer?" }] } }
+
+### 2. Agent card. Model çağrılmaz
+GET {{host}}/.well-known/agent-card.json
+
+### 3. Aynı agent, JSON-RPC ile
+POST {{delivery}}
+Content-Type: application/json
+A2A-Version: 1.0
+
+{ "jsonrpc": "2.0", "id": 1, "method": "SendMessage", "params": { "message": { "messageId": "m-3", "role": "ROLE_USER", "parts": [{ "text": "15:00'te verilen hızlı sipariş ne zaman yola çıkar?" }] } } }
+
+### 4a. İkinci agent eksik bilgiyi sorar ve bir context ID döndürür
+POST {{return}}/message:send
+Content-Type: application/json
+A2A-Version: 1.0
+
+{ "message": { "messageId": "m-4", "role": "ROLE_USER", "parts": [{ "text": "Bir müşteri kulaklığını iade etmek istiyor." }] } }
+
+> {% client.global.set("contextId", JSON.parse(typeof response.body === "string" ? response.body : JSON.stringify(response.body)).message.contextId); %}
+
+### 4b. Aynı konuşma devam eder. Önce 4a'yı çalıştırın
+POST {{return}}/message:send
+Content-Type: application/json
+A2A-Version: 1.0
+
+{ "message": { "messageId": "m-5", "role": "ROLE_USER", "contextId": "{{contextId}}", "parts": [{ "text": "10 gün önce geldi ve kutusu hâlâ kapalı." }] } }
+
+### 5. İkinci card token ister. 4a ise token olmadan da cevap verdi: card hiçbir şeyi korumaz
+GET {{return}}/.well-known/agent-card.json
+
+### 6. Gerçek bir A2A client'ı: card'ı okur, sonra agent'a sorar
+GET {{host}}/3-05/call-with-client
+    ?question=60 euroluk siparişte teslimat ücretsiz mi?
+
+### Hata durumu: bu agent yalnızca metin kabul eder, bu yüzden 400 döner ve model çağrılmaz
+POST {{delivery}}/message:send
+Content-Type: application/json
+A2A-Version: 1.0
+
+{ "message": { "messageId": "m-6", "role": "ROLE_USER", "parts": [{ "raw": "aGk=", "mediaType": "image/png" }] } }

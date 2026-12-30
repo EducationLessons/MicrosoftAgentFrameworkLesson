@@ -65,8 +65,10 @@ builder.AddDotnetProject("part2-agent-framework", "../Part2.AgentFramework.Api/P
     .WithReference(cache)
     .WithHttpHealthCheck("/health");
 
-builder.AddDotnetProject("part3-publish", "../Part3.Publish.Api/Part3.Publish.Api.csproj")
+var part3 = builder.AddDotnetProject("part3-publish", "../Part3.Publish.Api/Part3.Publish.Api.csproj")
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
     .WithHttpHealthCheck("/health");
+// Ders 3.5'in agent card'ları, diğer uygulamaların ulaşabileceği adresi içermelidir.
+part3.WithEnvironment("PublicUrl", part3.GetEndpoint("http"));
 
 await builder.Build().RunAsync();
