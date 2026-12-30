@@ -1,0 +1,52 @@
+@host = http://localhost:5201
+
+### 1a. Tek istekte bütün akış: workflow durur, sorar ve cevapla devam eder
+GET {{host}}/2-31/ask-and-continue
+    ?orderId=1044
+    &approved=true
+
+### 1b. Ucuz sipariş: soru sorulmaz, kararı kural verir
+GET {{host}}/2-31/ask-and-continue
+    ?orderId=1042
+    &approved=true
+
+### 2a. İadeyi başlat: 202 döner ve çalıştırma yöneticiyi bekler
+POST {{host}}/2-31/start-refund
+    ?orderId=1044
+
+> {% client.global.set("refundId", response.body["refundId"]); %}
+
+### 2b. Ucuz sipariş: beklemeden 200 döner
+POST {{host}}/2-31/start-refund
+    ?orderId=1042
+
+### 3a. Yönetici onaylar. Önce 2a'yı çalıştır
+POST {{host}}/2-31/decide-refund/{{refundId}}
+Content-Type: application/json
+
+{ "approved": true, "reason": "Ürün hasarlı geldi." }
+
+### 3b. Hata durumu: ikinci karar, bu yüzden 409 döner ve ilk karar geçerli kalır
+POST {{host}}/2-31/decide-refund/{{refundId}}
+Content-Type: application/json
+
+{ "approved": false, "reason": "Fikrimi değiştirdim." }
+
+### 3c. Hata durumu: bilinmeyen ID, bu yüzden 404. API'yi yeniden başlatınca bekleyen iadelere de bu olur
+POST {{host}}/2-31/decide-refund/unknown
+Content-Type: application/json
+
+{ "approved": true }
+
+### 4a. Kısa süreli iade: karar için yalnızca 5 saniye var
+POST {{host}}/2-31/start-refund
+    ?orderId=1044
+    &secondsToAnswer=5
+
+> {% client.global.set("lateRefundId", response.body["refundId"]); %}
+
+### 4b. Hata durumu: 4a'dan en az 6 saniye sonra gönder. Süre doldu, bu yüzden 409
+POST {{host}}/2-31/decide-refund/{{lateRefundId}}
+Content-Type: application/json
+
+{ "approved": true, "reason": "Tatildeydim." }
