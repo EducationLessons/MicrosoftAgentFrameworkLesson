@@ -1,0 +1,36 @@
+@host = http://localhost:5201
+
+### 1. Üç katman tek bir çalıştırmada: çalıştırma bir kez, tool bir kez, model iki kez
+GET {{host}}/2-22/three-layers
+    ?question=Gece Treni bugün saat kaçta?
+
+### 2. Çalıştırmanın süresi: dashboard'da part2-agent-framework kaynağının Console sayfasına bakın
+GET {{host}}/2-22/measure-run
+    ?question=Gece Treni bugün saat kaçta?
+
+### 3. Streaming fonksiyonu olmadan cevap tek parça gelir
+GET {{host}}/2-22/keep-streaming
+    ?question=Gece Treni ve Deniz Feneri bugün saat kaçta?
+
+### 4a. İzin verilen tool çalışır
+GET {{host}}/2-22/block-tool
+    ?question=Deniz Feneri bugün saat kaçta?
+
+### 4b. Engellenen tool çalışmaz, model nedenini öğrenir
+GET {{host}}/2-22/block-tool
+    ?question=K-118 kodlu rezervasyonumu iptal et.
+
+### 5a. Tool gerekmez: bir model çağrısı
+GET {{host}}/2-22/each-model-call
+    ?question=Merhaba!
+
+### 5b. Tool gerekir: aynı çalıştırmada iki model çağrısı
+GET {{host}}/2-22/each-model-call
+    ?question=Gece Treni bugün saat kaçta?
+
+### 6. Tool döngüsünün üstündeki middleware bir kez, altındaki her model çağrısında çalışır
+GET {{host}}/2-22/around-the-tool-loop
+    ?question=Gece Treni bugün saat kaçta?
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/2-22/three-layers
