@@ -80,6 +80,7 @@ Proje: `Part2.AgentFramework.Api`, http://localhost:5201
 | 2.25 | [L2_25_GoverningMcpCalls](Part2.AgentFramework.Api/Lessons/L2_25_GoverningMcpCalls) | `/2-25/...` | Governing MCP Tool Calls in .NET with the Agent Governance Toolkit. MCP sunucusu ayrı bir projedir: [L2_25_GoverningMcpCalls.McpServer](L2_25_GoverningMcpCalls.McpServer), kurallar onun `policy.yaml` dosyasındadır. Önce dashboard'dan `governed-mcp-server` kaynağını başlatın |
 | 2.26 | [L2_26_PromptInjection](Part2.AgentFramework.Api/Lessons/L2_26_PromptInjection) | `/2-26/...` | Prompt Injection and Agent Safety in Microsoft Agent Framework. `misled=true` gerçek model yerine, maildeki isteğe uyan sabit bir senaryo kullanır |
 | 2.27 | [L2_27_AgentsVsWorkflows](Part2.AgentFramework.Api/Lessons/L2_27_AgentsVsWorkflows) | `/2-27/...` | What Are Workflows? From Idea to Goal in Agentic Systems (01, 02); Microsoft Agent Framework Workflows Overview (03, 04). Klasörler: `Concept` (01, 02), `Overview` (03, 04) |
+| 2.28 | [L2_28_ExecutorsEdgesEvents](Part2.AgentFramework.Api/Lessons/L2_28_ExecutorsEdgesEvents) | `/2-28/...` | Microsoft Agent Framework Workflows: Executors (01-04); Microsoft Agent Framework Workflows: Edges (05-09); Microsoft Agent Framework Workflows: Events (10-12). Model çağrısı yoktur. Klasörler: `Executors` (01-04), `Edges` (05-09), `Events` (10-12) |
 
 ### Bölüm 3: Yayınlama
 

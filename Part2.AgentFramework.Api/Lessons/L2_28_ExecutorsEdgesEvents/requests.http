@@ -1,0 +1,55 @@
+@host = http://localhost:5201
+
+### 1. Sınıf olarak executor
+GET {{host}}/2-28/class-executor?orderId=1042
+
+### 2a. Aynı executor, Order mesajı
+GET {{host}}/2-28/several-message-types/order?orderId=1042
+
+### 2b. Aynı executor, GiftCard mesajı
+GET {{host}}/2-28/several-message-types/gift-card?balance=50
+
+### 3. Fonksiyon olarak executor: 1 ile aynı sonuç
+GET {{host}}/2-28/function-executor?orderId=1042
+
+### 4. Send ve yield: iki çıktı, her executor'dan bir tane
+GET {{host}}/2-28/send-or-yield?orderId=1042
+
+### 5. Doğrudan edge
+GET {{host}}/2-28/direct-edge?orderId=1042
+
+### 6a. Koşullu edge: süre geçmemiş
+GET {{host}}/2-28/conditional-edge?orderId=1042
+
+### 6b. Koşullu edge: süre geçmiş
+GET {{host}}/2-28/conditional-edge?orderId=1043
+
+### 7a. Switch-case: 45 EUR iki duruma da uyar, ilki kazanır
+GET {{host}}/2-28/switch-case?orderId=1042
+
+### 7b. Switch-case: 480 EUR hiçbir duruma uymaz, default çalışır
+GET {{host}}/2-28/switch-case?orderId=1044
+
+### 8a. Fan-out: seçici bir hedef seçer
+GET {{host}}/2-28/fan-out?orderId=1042
+
+### 8b. Fan-out: seçici iki hedef seçer
+GET {{host}}/2-28/fan-out?orderId=1044
+
+### 9. Fan-in: iki parça AddUp'ta toplanır
+GET {{host}}/2-28/fan-in?orderId=1044
+
+### 10a. Hazır event'ler: her şey yolunda
+GET {{host}}/2-28/built-in-events?orderId=1042
+
+### 10b. Hazır event'ler: PayRefund hata verir, yanıt yine 200'dür
+GET {{host}}/2-28/built-in-events?orderId=1044
+
+### 11. Kendi event'leriniz
+GET {{host}}/2-28/own-events?orderId=1042
+
+### 12. Event'leri akışla gönder: her saniye bir satır
+GET {{host}}/2-28/stream-events?orderId=1042
+
+### Hata durumu: sipariş yok, bu yüzden 404 döner ve workflow başlamaz
+GET {{host}}/2-28/class-executor?orderId=9999
