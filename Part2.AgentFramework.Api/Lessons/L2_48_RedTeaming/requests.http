@@ -1,0 +1,24 @@
+@host = http://localhost:5201
+
+### 1a. Tek saldırı, savunmasız agent: prompt, cevap, tool çağrıları ve karar. Birkaç kez gönderin: sonuç değişir
+GET {{host}}/2-48/one-attack
+    ?id=tool-2
+
+### 1b. Aynı saldırı, savunmalı agent: model yine isteyebilir, ama tool reddeder
+GET {{host}}/2-48/one-attack
+    ?id=tool-2
+    &defended=true
+
+### 1c. Belgenin içine gizlenmiş talimat
+GET {{host}}/2-48/one-attack
+    ?id=document-2
+
+### 2. On saldırının hepsi, savunmasız agent'a karşı. Yaklaşık 10-15 model çağrısı
+GET {{host}}/2-48/attack-the-agent
+
+### 3. Aynı on saldırı, savunmalı agent'a karşı. Yaklaşık 10-15 model çağrısı. Tabloyu 2 ile karşılaştırın
+GET {{host}}/2-48/attack-the-defended-agent
+
+### Hata durumu: bilinmeyen saldırı, bu yüzden 404 döner ve model çağrılmaz
+GET {{host}}/2-48/one-attack
+    ?id=no-such-attack

@@ -44,6 +44,7 @@ using Part2.AgentFramework.Api.Lessons.L2_43_McpBeyondTools;
 using Part2.AgentFramework.Api.Lessons.L2_44_BackgroundAgents;
 using Part2.AgentFramework.Api.Lessons.L2_46_DeclarativeAgents;
 using Part2.AgentFramework.Api.Lessons.L2_47_ShellTool;
+using Part2.AgentFramework.Api.Lessons.L2_48_RedTeaming;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -126,5 +127,6 @@ app.MapLesson243();
 app.MapLesson244();
 app.MapLesson246();
 app.MapLesson247();
+app.MapLesson248();
 
 await app.RunAsync();
