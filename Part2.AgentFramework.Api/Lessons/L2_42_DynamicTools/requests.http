@@ -1,0 +1,21 @@
+@host = http://localhost:5201
+
+### 1. Agent tek tool ile başlar: ilk model çağrısında 1 tool, loader çalıştıktan sonra 5 tool var
+GET {{host}}/2-42/load-tools-on-demand
+    ?question=1001 numaralı siparişim ne durumda?
+
+### 2. Aynı soru iki agent'a: yirmi tool'un hepsi ile loader tool arasındaki input token farkı
+GET {{host}}/2-42/compare-tokens
+    ?question=1001 numaralı siparişim ne durumda?
+
+### 2b. Tool gerektirmeyen bir soru: loader tool'lu agent hiçbir grubu yüklemez
+GET {{host}}/2-42/compare-tokens
+    ?question=Teşekkürler, iyi günler!
+
+### 3. Aynı session'da iki soru: ikinci çalıştırma yine tek tool ile başlar ve grubu yeniden yükler
+GET {{host}}/2-42/next-run-starts-over
+    ?question=1001 numaralı siparişim ne durumda?
+    &followUp=Peki o siparişte hangi ürünler var?
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/2-42/load-tools-on-demand
