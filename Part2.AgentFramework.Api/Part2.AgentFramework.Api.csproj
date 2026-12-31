@@ -30,6 +30,8 @@
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.1.0" />
     <PackageReference Include="ModelContextProtocol" Version="2.5.0" />
     <PackageReference Include="ModelContextProtocol.Extensions.Skills" Version="2.5.0" />
+    <!-- Yalnızca ön sürüm olarak vardır. Neo4j.Driver 5.28.0 sürümünü kendisi getirir; driver'ın 6.x sürümleriyle derlenmez. -->
+    <PackageReference Include="Neo4j.AgentFramework.GraphRAG" Version="0.1.0-preview.2" />
     <!-- Microsoft.Agents.AI.Mcp, ModelContextProtocol 2.5.0 ile uyuşmayan (NU1608) 2.4.0 sürümünü getirir. -->
     <PackageReference Include="ModelContextProtocol.Extensions.Tasks" Version="2.5.0" />
     <!-- Microsoft.Agents.AI.Mcp, bilinen bir güvenlik açığı (NU1903) olan YamlDotNet 18.1.0 sürümünü getirir. -->

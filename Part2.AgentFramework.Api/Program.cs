@@ -46,6 +46,7 @@ using Part2.AgentFramework.Api.Lessons.L2_45_McpApps;
 using Part2.AgentFramework.Api.Lessons.L2_46_DeclarativeAgents;
 using Part2.AgentFramework.Api.Lessons.L2_47_ShellTool;
 using Part2.AgentFramework.Api.Lessons.L2_48_RedTeaming;
+using Part2.AgentFramework.Api.Lessons.L2_49_GraphRag;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -77,6 +78,7 @@ builder.AddLesson241();
 builder.AddLesson243();
 builder.AddLesson245();
 builder.AddLesson247();
+builder.AddLesson249();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -131,5 +133,6 @@ app.MapLesson245();
 app.MapLesson246();
 app.MapLesson247();
 app.MapLesson248();
+app.MapLesson249();
 
 await app.RunAsync();

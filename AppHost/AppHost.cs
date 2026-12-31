@@ -84,8 +84,20 @@ var legalAgent = builder.AddDotnetProject("legal-agent", "../L2_37_CallingRemote
 // Agent card, diğer uygulamaların ulaşabileceği adresi içermelidir.
 legalAgent.WithEnvironment("PublicUrl", legalAgent.GetEndpoint("http"));
 
+// Yalnızca ders 2.49 için, Docker gerektirir. Dashboard'dan başlatılır; diğer dersler bu olmadan çalışır.
+// Community sürümüdür, lisans anahtarı gerekmez. Volume yok: container silinince graph da silinir, ders onu bir endpoint ile yeniden yükler.
+var graphPassword = builder.AddParameter("neo4j-password", new GenerateParameterDefault { MinLength = 32, Special = false }, secret: true);
+var graphDatabase = builder.AddContainer("neo4j", "neo4j", "2026.11.0-community")
+    .WithEnvironment("NEO4J_AUTH", ReferenceExpression.Create($"neo4j/{graphPassword}"))
+    .WithEndpoint(targetPort: 7687, name: "bolt", scheme: "bolt")
+    .WithHttpEndpoint(targetPort: 7474, name: "browser")
+    .WithHttpHealthCheck("/", endpointName: "browser")
+    .WithExplicitStart();
+
 builder.AddDotnetProject("part2-agent-framework", "../Part2.AgentFramework.Api/Part2.AgentFramework.Api.csproj")
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
+    .WithEnvironment("Neo4j__Uri", graphDatabase.GetEndpoint("bolt"))
+    .WithEnvironment("Neo4j__Password", graphPassword)
     .WithReference(roomsMcpServer)
     .WithReference(skillsMcpServer)
     .WithReference(governedMcpServer)

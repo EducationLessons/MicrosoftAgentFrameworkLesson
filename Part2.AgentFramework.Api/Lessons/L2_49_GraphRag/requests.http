@@ -1,0 +1,25 @@
+@host = http://localhost:5201
+
+# Önce dashboard'dan "neo4j" kaynağını başlatın ve "Healthy" olmasını bekleyin.
+
+### 1. Graph'i yükler: 10 node, 11 ilişki ve bir vector index. Neo4j her başladığında bir kez gönderin
+POST {{host}}/2-49/load-graph
+
+### 2. Yalnızca vector search: cevap bir ilişkide olduğu için agent bilemez. "context" modele giden metinleri gösterir
+GET {{host}}/2-49/vector-search-only
+    ?question=Liman Sipariş projesinde kimler çalışıyor?
+
+### 2. Cevap bir node'un metnindeyse vector search yeter
+GET {{host}}/2-49/vector-search-only
+    ?question=Patika Haritası ne zaman yayına giriyor?
+
+### 3. Aynı soru, bu kez ilişkilerle: "context" içinde artık "relations" var
+GET {{host}}/2-49/follow-relations
+    ?question=Liman Sipariş projesinde kimler çalışıyor?
+
+### 3. Sınır: sorgu yalnızca bir ilişki uzağa bakar. Müşteri iki ilişki uzaktadır, bu yüzden cevap eksik kalabilir
+GET {{host}}/2-49/follow-relations
+    ?question=Elif Kaya hangi müşteriler için çalışıyor?
+
+### Hata durumu: soru yok, bu yüzden 400 döner; ne Neo4j ne de model çağrılır
+GET {{host}}/2-49/vector-search-only
