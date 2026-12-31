@@ -11,5 +11,6 @@ public static class Lesson
         AskTheAgent.Map(lesson);
         ApproveOrReject.Map(lesson);
         NoDecision.Map(lesson);
+        AlwaysApprove.Map(lesson);
     }
 }

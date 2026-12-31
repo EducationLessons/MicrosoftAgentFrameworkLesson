@@ -49,5 +49,11 @@ POST {{host}}/2-09/no-decision
     ?task=Kırmızı odayı rezerve et.
     &nextQuestion=Hangi odalar boş?
 
+### 4. "Her zaman onayla": ilk rezervasyon sorar, ikincisi sormaz, başka bir tool (SendInvitation) yine sorar
+POST {{host}}/2-09/always-approve
+    ?task=Mavi odayı rezerve et.
+    &sameTool=Yeşil odayı rezerve et.
+    &otherTool=Kırmızı oda için ayse@example.com adresine davet gönder.
+
 ### Hata durumu: görev yok, bu yüzden 400 döner ve model çağrılmaz
 POST {{host}}/2-09/ask-the-agent
