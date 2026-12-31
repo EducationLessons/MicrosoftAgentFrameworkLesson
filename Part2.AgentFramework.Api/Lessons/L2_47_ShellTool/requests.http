@@ -1,0 +1,33 @@
+@host = http://localhost:5201
+
+### 1. Agent'a dosyalar hakkında bir soru sor: cevap yerine bir onay ID'si ve çalıştırmak istediği komut gelir
+POST {{host}}/2-47/ask-about-files
+    ?question=Çalışma klasöründe hangi dosyalar var ve toplantı notlarında sürüm için ne yazıyor?
+
+> {% client.global.set("approvalId", response.body["approvalId"]); %}
+
+### 2a. Komutu onayla: komut şimdi çalışır. Agent bir komut daha isterse yeni bir ID gelir, bu isteği yeniden gönder
+POST {{host}}/2-47/approve-command
+Content-Type: application/json
+
+{ "approvalId": "{{approvalId}}", "approved": true }
+
+> {% client.global.set("approvalId", response.body["approvalId"]); %}
+
+### 2b. Komutu reddet: önce 1'i yeniden çalıştır. Hiçbir komut çalışmaz ve agent bunu açıklar
+POST {{host}}/2-47/approve-command
+Content-Type: application/json
+
+{ "approvalId": "{{approvalId}}", "approved": false }
+
+### 3. Tutan sınırlar: onay zorunluluğu, tam shell yolu, allow list, timeout, çıktı sınırı (model çağrılmaz)
+GET {{host}}/2-47/test-the-guards
+
+### 4. Tutmayan sınırlar: klasörün dışındaki dosya okunur, allow list aşılır (model çağrılmaz)
+GET {{host}}/2-47/leave-the-folder
+
+### 5. Aynı komutlar bir container'da: klasörün dışındaki dosya artık yoktur (Docker gerektirir, model çağrılmaz)
+GET {{host}}/2-47/run-in-container
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+POST {{host}}/2-47/ask-about-files

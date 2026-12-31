@@ -43,6 +43,7 @@ using Part2.AgentFramework.Api.Lessons.L2_42_DynamicTools;
 using Part2.AgentFramework.Api.Lessons.L2_43_McpBeyondTools;
 using Part2.AgentFramework.Api.Lessons.L2_44_BackgroundAgents;
 using Part2.AgentFramework.Api.Lessons.L2_46_DeclarativeAgents;
+using Part2.AgentFramework.Api.Lessons.L2_47_ShellTool;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -72,6 +73,7 @@ builder.AddLesson237();
 builder.AddLesson238();
 builder.AddLesson241();
 builder.AddLesson243();
+builder.AddLesson247();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -123,5 +125,6 @@ app.MapLesson242();
 app.MapLesson243();
 app.MapLesson244();
 app.MapLesson246();
+app.MapLesson247();
 
 await app.RunAsync();
