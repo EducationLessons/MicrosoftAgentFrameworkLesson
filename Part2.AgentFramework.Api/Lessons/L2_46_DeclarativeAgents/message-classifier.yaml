@@ -1,0 +1,19 @@
+# outputSchema cevabın biçimini belirler: agent düz metin yerine bu alanları içeren JSON döndürür.
+kind: Prompt
+name: MessageClassifier
+description: Misafir mesajlarını sınıflandırır.
+instructions: Deniz Otel'e gelen misafir mesajını sınıflandır.
+outputSchema:
+  properties:
+    topic:
+      type: string
+      required: true
+      description: "Şunlardan biri: rezervasyon, oda, ödeme, diğer."
+    urgent:
+      type: boolean
+      required: true
+      description: Misafirin bugün yardıma ihtiyacı varsa true.
+    summary:
+      type: string
+      required: true
+      description: Mesajın tek kısa cümlelik özeti.

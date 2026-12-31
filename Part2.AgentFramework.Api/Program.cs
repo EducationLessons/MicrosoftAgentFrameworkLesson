@@ -42,6 +42,7 @@ using Part2.AgentFramework.Api.Lessons.L2_41_LongTermMemory;
 using Part2.AgentFramework.Api.Lessons.L2_42_DynamicTools;
 using Part2.AgentFramework.Api.Lessons.L2_43_McpBeyondTools;
 using Part2.AgentFramework.Api.Lessons.L2_44_BackgroundAgents;
+using Part2.AgentFramework.Api.Lessons.L2_46_DeclarativeAgents;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
 
@@ -121,5 +122,6 @@ app.MapLesson241();
 app.MapLesson242();
 app.MapLesson243();
 app.MapLesson244();
+app.MapLesson246();
 
 await app.RunAsync();

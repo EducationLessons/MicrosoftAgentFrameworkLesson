@@ -1,0 +1,76 @@
+@host = http://localhost:5201
+
+### 1. Agent'ı hotel-assistant.yaml dosyasından oluştur ve çalıştır
+GET {{host}}/2-46/load-from-yaml
+    ?question=Odama saat kaçta girebilirim?
+
+### 2. Aynı kod, kısa cevap veren tanım ile
+GET {{host}}/2-46/swap-definition
+    ?question=Kahvaltı saat kaçta?
+    &file=hotel-assistant.yaml
+
+### 2b. Aynı kod, ikinci dosya ile: başka model, başka talimatlar. Kod değişmedi, uygulama yeniden başlamadı
+GET {{host}}/2-46/swap-definition
+    ?question=Kahvaltı saat kaçta?
+    &file=hotel-assistant-detailed.yaml
+
+### 2c. Listede olmayan bir dosya: 404 döner ve model çağrılmaz
+GET {{host}}/2-46/swap-definition
+    ?question=Kahvaltı saat kaçta?
+    &file=appsettings.json
+
+### 3. Tool'un adı YAML dosyasında, fonksiyonun kendisi C# kodunda
+GET {{host}}/2-46/function-tool
+    ?question=Çift kişilik oda geceliği ne kadar?
+
+### 4. Cevabın biçimi YAML dosyasındaki outputSchema'dan gelir
+GET {{host}}/2-46/output-schema
+    ?message=Klimam çalışmıyor ve oda çok sıcak, bu gece uyuyamam. Lütfen hemen birini gönderin!
+
+### 5. Geçerli bir tanım: agent oluşur, model çağrılmaz
+POST {{host}}/2-46/check-definition
+Content-Type: text/plain
+
+kind: Prompt
+name: SpaAssistant
+instructions: Spa randevuları hakkındaki soruları cevapla.
+model:
+  options:
+    temperature: 0.3
+
+### 5b. Yanlış yazılmış bir alan ("instruction"): hata vermez, ama agent'ın talimatı yoktur
+POST {{host}}/2-46/check-definition
+Content-Type: text/plain
+
+kind: Prompt
+name: SpaAssistant
+instruction: Spa randevuları hakkındaki soruları cevapla.
+
+### Hata durumu: girinti bozuk, yani metin geçerli bir YAML değil: 400
+POST {{host}}/2-46/check-definition
+Content-Type: text/plain
+
+kind: Prompt
+name: SpaAssistant
+  instructions: Spa randevuları hakkındaki soruları cevapla.
+
+### Hata durumu: "kind: Prompt" yok, yani bu bir agent tanımı değil: 400
+POST {{host}}/2-46/check-definition
+Content-Type: text/plain
+
+name: SpaAssistant
+instructions: Spa randevuları hakkındaki soruları cevapla.
+
+### Hata durumu: bilinmeyen bir tool türü: 400
+POST {{host}}/2-46/check-definition
+Content-Type: text/plain
+
+kind: Prompt
+name: SpaAssistant
+instructions: Spa randevuları hakkındaki soruları cevapla.
+tools:
+  - kind: database
+    name: FindAppointment
+
+### Hata durumu: soru yok, bu yüzden 400 döner ve model çağrılmaz
+GET {{host}}/2-46/load-from-yaml
