@@ -1,0 +1,39 @@
+@host = http://localhost:5201
+
+### Önce Aspire dashboard'unda "booking-mcp-server" kaynağını başlat
+
+### 1. Resource: uygulama odanın kurallarını okur ve agent'a bağlam olarak verir
+GET {{host}}/2-43/read-resources
+    ?room=Liman
+    &question=Liman odasını 4 kişilik bir toplantı için ayırabilir miyim?
+
+### 2. Prompt: sunucu hazır istek metnini verir, agent onunla çalışır
+GET {{host}}/2-43/use-prompt
+    ?topic=Müşteri sunumu
+    &people=6
+
+### 3a. Elicitation: sunucu "kimin adına?" diye sorar. Cevap verilmediği için oda ayrılmaz
+GET {{host}}/2-43/elicitation
+    ?request=Orman odasını saat 15:00 için ayır.
+
+### 3b. Aynı istek, bu kez kullanıcının cevabıyla: oda ayrılır
+GET {{host}}/2-43/elicitation
+    ?request=Orman odasını saat 15:00 için ayır.
+    &organizer=Ayşe Kaya
+
+### 4a. Authorization header'ı ile: sunucu tool adlarını döndürür. Model çağrılmaz
+GET {{host}}/2-43/authorization-header
+    ?sendKey=true
+
+### 4b. Header olmadan: sunucu 401 döndürür, bu endpoint de 502 döner
+GET {{host}}/2-43/authorization-header
+    ?sendKey=false
+
+### Hata durumu: sunucuda böyle bir resource yok, bu yüzden 404 döner ve model çağrılmaz
+GET {{host}}/2-43/read-resources
+    ?room=Deniz
+    &question=Bu odanın kuralları neler?
+
+### Hata durumu: soru yok, bu yüzden 400 döner; bağlantı kurulmaz ve model çağrılmaz
+GET {{host}}/2-43/read-resources
+    ?room=Liman

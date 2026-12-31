@@ -9,6 +9,7 @@
   <Project Path="L2_15_SkillsFromMcp.McpServer/L2_15_SkillsFromMcp.McpServer.csproj" />
   <Project Path="L2_25_GoverningMcpCalls.McpServer/L2_25_GoverningMcpCalls.McpServer.csproj" />
   <Project Path="L2_37_CallingRemoteAgentsA2A.RemoteAgent/L2_37_CallingRemoteAgentsA2A.RemoteAgent.csproj" />
+  <Project Path="L2_43_McpBeyondTools.McpServer/L2_43_McpBeyondTools.McpServer.csproj" />
   <Project Path="L3_11_FoundryHostedAgents.HostedAgent/L3_11_FoundryHostedAgents.HostedAgent.csproj" />
   <Project Path="L3_13_CiCdEvaluationGates.Tests/L3_13_CiCdEvaluationGates.Tests.csproj" />
   <Project Path="Part1.ExtensionsAI.Api/Part1.ExtensionsAI.Api.csproj" />

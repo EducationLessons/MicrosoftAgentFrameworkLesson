@@ -63,6 +63,14 @@ var governedMcpServer = builder.AddDotnetProject("governed-mcp-server", "../L2_2
     .WithHttpHealthCheck("/health")
     .WithExplicitStart();
 
+// Yalnızca ders 2.43 için. Dashboard'dan başlatılır; diğer dersler bu olmadan çalışır.
+// Anahtar ilk çalıştırmada üretilir ve user secrets'ta saklanır; kodda ya da ayar dosyasında yer almaz.
+var bookingMcpKey = builder.AddParameter("booking-mcp-key", new GenerateParameterDefault { MinLength = 32, Special = false }, secret: true, persist: true);
+var bookingMcpServer = builder.AddDotnetProject("booking-mcp-server", "../L2_43_McpBeyondTools.McpServer/L2_43_McpBeyondTools.McpServer.csproj")
+    .WithEnvironment("Mcp__ApiKey", bookingMcpKey)
+    .WithHttpHealthCheck("/health")
+    .WithExplicitStart();
+
 // Yalnızca ders 2.37 için. Dashboard'dan başlatılır; diğer dersler bu olmadan çalışır.
 var legalAgent = builder.AddDotnetProject("legal-agent", "../L2_37_CallingRemoteAgentsA2A.RemoteAgent/L2_37_CallingRemoteAgentsA2A.RemoteAgent.csproj")
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
@@ -76,6 +84,8 @@ builder.AddDotnetProject("part2-agent-framework", "../Part2.AgentFramework.Api/P
     .WithReference(roomsMcpServer)
     .WithReference(skillsMcpServer)
     .WithReference(governedMcpServer)
+    .WithReference(bookingMcpServer)
+    .WithEnvironment("BookingMcp__ApiKey", bookingMcpKey)
     .WithReference(legalAgent)
     .WithReference(cache)
     .WithHttpHealthCheck("/health");

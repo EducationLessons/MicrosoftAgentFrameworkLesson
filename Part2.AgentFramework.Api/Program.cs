@@ -39,6 +39,7 @@ using Part2.AgentFramework.Api.Lessons.L2_38_BackgroundResponses;
 using Part2.AgentFramework.Api.Lessons.L2_39_AgentHarness;
 using Part2.AgentFramework.Api.Lessons.L2_40_EvaluatingAgents;
 using Part2.AgentFramework.Api.Lessons.L2_41_LongTermMemory;
+using Part2.AgentFramework.Api.Lessons.L2_43_McpBeyondTools;
 using Part2.AgentFramework.Api.Lessons.L2_44_BackgroundAgents;
 using Part2.AgentFramework.Api.Shared;
 using ServiceDefaults;
@@ -68,6 +69,7 @@ builder.AddLesson233();
 builder.AddLesson237();
 builder.AddLesson238();
 builder.AddLesson241();
+builder.AddLesson243();
 
 var app = builder.Build();
 app.UseStatusCodePages();
@@ -115,6 +117,7 @@ app.MapLesson238();
 app.MapLesson239();
 app.MapLesson240();
 app.MapLesson241();
+app.MapLesson243();
 app.MapLesson244();
 
 await app.RunAsync();
