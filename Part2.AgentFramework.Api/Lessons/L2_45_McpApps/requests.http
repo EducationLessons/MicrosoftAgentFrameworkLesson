@@ -1,0 +1,21 @@
+@host = http://localhost:5201
+
+### Önce Aspire dashboard'unda "schedule-mcp-server" kaynağını başlat
+
+### 1. Tool ve "_meta.ui" alanı: host, göstereceği sayfanın adresini buradan okur. Model çağrılmaz
+GET {{host}}/2-45/tool-with-ui
+
+### 2. UI resource'u: sayfanın HTML'i ve "text/html;profile=mcp-app" türü. Model çağrılmaz
+GET {{host}}/2-45/read-ui-resource
+
+### 3. Tool sonucu: düz metin ve sayfanın çizdiği veri. Model çağrılmaz
+GET {{host}}/2-45/call-the-tool
+    ?room=Orman
+
+### 4. Agent tool'u çağırır; cevapla birlikte host'un göstereceği sayfanın adresi döner
+GET {{host}}/2-45/ask-the-agent
+    ?question=Orman odası bugün saat kaçta boş?
+
+### Hata durumu: böyle bir oda yok, bu yüzden 404 döner. Model çağrılmaz
+GET {{host}}/2-45/call-the-tool
+    ?room=Deniz

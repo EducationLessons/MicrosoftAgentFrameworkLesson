@@ -71,6 +71,11 @@ var bookingMcpServer = builder.AddDotnetProject("booking-mcp-server", "../L2_43_
     .WithHttpHealthCheck("/health")
     .WithExplicitStart();
 
+// Yalnızca ders 2.45 için. Dashboard'dan başlatılır; diğer dersler bu olmadan çalışır.
+var scheduleMcpServer = builder.AddDotnetProject("schedule-mcp-server", "../L2_45_McpApps.McpServer/L2_45_McpApps.McpServer.csproj")
+    .WithHttpHealthCheck("/health")
+    .WithExplicitStart();
+
 // Yalnızca ders 2.37 için. Dashboard'dan başlatılır; diğer dersler bu olmadan çalışır.
 var legalAgent = builder.AddDotnetProject("legal-agent", "../L2_37_CallingRemoteAgentsA2A.RemoteAgent/L2_37_CallingRemoteAgentsA2A.RemoteAgent.csproj")
     .WithEnvironment("OpenRouter__ApiKey", openRouterKey)
@@ -86,6 +91,7 @@ builder.AddDotnetProject("part2-agent-framework", "../Part2.AgentFramework.Api/P
     .WithReference(governedMcpServer)
     .WithReference(bookingMcpServer)
     .WithEnvironment("BookingMcp__ApiKey", bookingMcpKey)
+    .WithReference(scheduleMcpServer)
     .WithReference(legalAgent)
     .WithReference(cache)
     .WithHttpHealthCheck("/health");

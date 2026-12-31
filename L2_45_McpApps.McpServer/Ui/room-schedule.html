@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Oda programı</title>
+  <style>
+    /* Host kendi renklerini CSS değişkenleriyle verir; yoksa buradaki varsayılanlar kullanılır. */
+    body { font: 14px system-ui, sans-serif; margin: 12px; color: var(--color-text-primary, #1f2328); background: var(--color-background-primary, #ffffff); }
+    button { margin-right: 6px; padding: 4px 12px; cursor: pointer; }
+    button.selected { font-weight: 700; }
+    #hours { display: flex; gap: 4px; margin: 12px 0; }
+    .hour { flex: 1; padding: 10px 0; text-align: center; border-radius: 4px; color: #ffffff; }
+    .free { background: #1a7f37; }
+    .booked { background: #cf222e; }
+  </style>
+</head>
+<body>
+  <div id="rooms"></div>
+  <div id="hours"></div>
+  <div id="status">Host bekleniyor...</div>
+
+  <script>
+    // Sayfa host ile postMessage üzerinden JSON-RPC mesajlarıyla konuşur. MCP sunucusuna doğrudan ulaşamaz.
+    let nextId = 1;
+    const pending = new Map();
+
+    function request(method, params) {
+      const id = nextId++;
+      window.parent.postMessage({ jsonrpc: '2.0', id, method, params }, '*');
+      return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
+    }
+
+    function notify(method, params) {
+      window.parent.postMessage({ jsonrpc: '2.0', method, params }, '*');
+    }
+
+    window.addEventListener('message', event => {
+      const message = event.data;
+      if (!message || message.jsonrpc !== '2.0') return;
+
+      if (pending.has(message.id)) {
+        // Sayfanın gönderdiği bir isteğin cevabı.
+        const { resolve, reject } = pending.get(message.id);
+        pending.delete(message.id);
+        message.error ? reject(new Error(message.error.message)) : resolve(message.result);
+      } else if (message.method === 'ui/notifications/tool-result') {
+        // Host, modelin çağırdığı tool'un sonucunu sayfaya iletir.
+        render(message.params);
+      }
+    });
+
+    // Sonuçtaki structuredContent'i çizer: her oda için bir düğme, her saat için bir kutu.
+    function render(result) {
+      const schedule = result.structuredContent;
+      const status = document.getElementById('status');
+      if (result.isError || !schedule) {
+        status.textContent = result.content?.[0]?.text ?? 'Sonuç yok.';
+        return;
+      }
+
+      document.getElementById('rooms').replaceChildren(...schedule.rooms.map(name => {
+        const button = document.createElement('button');
+        button.textContent = name;
+        button.className = name === schedule.room ? 'selected' : '';
+        button.onclick = () => showRoom(name);
+        return button;
+      }));
+
+      document.getElementById('hours').replaceChildren(...schedule.hours.map(slot => {
+        const box = document.createElement('div');
+        box.textContent = slot.hour + ':00';
+        box.className = 'hour ' + (slot.booked ? 'booked' : 'free');
+        return box;
+      }));
+
+      status.textContent = schedule.room + ' odası: yeşil saatler boş, kırmızı saatler dolu.';
+      // Host, iframe'in yüksekliğini bu bildirime göre ayarlar.
+      notify('ui/notifications/size-changed', { height: document.documentElement.scrollHeight });
+    }
+
+    // Düğmeye basılınca sayfa tool'u host üzerinden kendisi çağırır. Model araya girmez.
+    async function showRoom(room) {
+      render(await request('tools/call', { name: 'show_room_schedule', arguments: { room } }));
+    }
+
+    // Önce sayfa kendini tanıtır. Host, "initialized" bildirimini almadan sayfaya veri göndermez.
+    async function start() {
+      await request('ui/initialize', {
+        protocolVersion: '2026-01-26',
+        appInfo: { name: 'room-schedule', version: '1.0.0' },
+        appCapabilities: {}
+      });
+      notify('ui/notifications/initialized', {});
+    }
+
+    start();
+  </script>
+</body>
+</html>
